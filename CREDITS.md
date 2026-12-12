@@ -13,6 +13,7 @@ Stacks City is an original game. Its design, names, map and art direction were m
 | [Inter](https://github.com/rsms/inter) by Rasmus Andersson | Lettering on number plates and liveries, drawn into `vehicles/atlas.png` | SIL Open Font License 1.1 |
 | [ez-tree](https://github.com/dgreenheck/ez-tree) leaf images by Daniel Greenheck | `town/leaves.webp` (oak, ash and aspen sprigs, recoloured and packed with leaves painted for the game) | MIT, see `town/LICENSE.txt` |
 | [Poly Haven](https://polyhaven.com) bark textures, as shipped with ez-tree | `town/bark_o*`, `town/bark_w*` (brown and willow bark, resized) | CC0 1.0, see `town/LICENSE.txt` |
+| [supabase-js](https://github.com/supabase/supabase-js) 2.120.0 by Supabase | `vendor/supabase.js` (the published browser build, unchanged), used for sign-in, cloud saves and leaderboards | MIT, see `vendor/supabase/LICENSE` |
 | Trees built for this game | `town/veg.bin` (rain tree, mahogany, mango, flame tree, coconut and areca palms, banana, shrubs) and `town/bark_p*` | Part of the game |
 
 ### Why the trees were built for the game

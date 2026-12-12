@@ -31,6 +31,8 @@ Upload the game's files to any static host (GitHub Pages, Netlify, Cloudflare Pa
 - `index.html`
 - `people/` (the models and their licence)
 - `vehicles/` and `town/` (vehicles, trees and their textures, with licences)
+- `cloud.js` and `vendor/` (sign-in and cloud saves)
+- `vercel.json` (redirect from the old address and security headers, on Vercel only)
 
 The page loads Three.js 0.186.0 from jsDelivr and the Schibsted Grotesk font from Google Fonts, so visitors need internet access to those.
 
@@ -118,6 +120,19 @@ Press I to open the Camera and light panel. It holds four car views (close chase
 
 The game saves in your browser's local storage. It keeps three save slots, and each one can be exported as a code and imported again.
 
+## Accounts and cloud saves
+
+Signing in is optional. Open **Sign in** on the title screen or **Account** on the phone to sign in with Google, GitHub or an emailed link or code. While you are signed in:
+
+- your three save slots (credits, cars, homes, goals, race medals and the rest) are copied to the cloud a few seconds after each save, and come down to any device you sign in on
+- if another device saved the game you are playing more recently, the game asks which one to keep instead of replacing it
+- your best time in each street race goes on that race's leaderboard, under the name you choose in Account; anyone can read the leaderboards
+- Account can delete your cloud data or your whole account
+
+Saves always stay in the browser first, so the game keeps working offline or when the cloud cannot be reached.
+
+The backend is a Supabase project. Its database has four tables (`profiles`, `saves`, `races`, `race_times`), each with row-level security so a player can only read and change their own profile and saves, and only add or improve their own race times. A trigger keeps only a player's better time and turns away times faster than the race allows. The page holds only the project's publishable key.
+
 ## Project layout
 
 ```
@@ -129,6 +144,9 @@ vehicles/           the vehicle fleet (fleet.bin) and its shared textures
 vehicles/LICENSE.txt  CC0 and in-house terms for the vehicles
 town/               trees (veg.bin), leaf sprites and bark textures
 town/LICENSE.txt    MIT, CC0 and in-house terms for the town models
+cloud.js            sign-in, cloud saves and leaderboards (Supabase)
+vendor/             supabase-js 2.120.0 (MIT) and its licence
+vercel.json         redirect from app.socraticstep.com and security headers
 scripts/serve.mjs   local static server with no dependencies
 scripts/check.mjs   checks the files and the main script
 CREDITS.md          third-party work and licences

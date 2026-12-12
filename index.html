@@ -430,6 +430,11 @@ body.coarse .pvit:not(.low){display:none}
 .appb .row .bt{max-width:100%}
 @media (pointer:coarse){.appb .bt button,.appb .act{min-height:44px;padding:0 14px}}
 @media (prefers-reduced-motion:reduce){.slim.over{animation:none}}
+.acct{display:grid;gap:10px}.acct .prov{display:grid;grid-template-columns:1fr 1fr;gap:8px}.acct .prov button{min-height:44px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600}
+.acct input[type=email],.acct input[type=text]{min-height:42px;border:1px solid var(--line);border-radius:4px;padding:0 12px;font:inherit;font-size:16px;width:100%;box-sizing:border-box;background:#fff;color:var(--ink)}
+.acct .em{display:grid;grid-template-columns:1fr auto;gap:8px}.acct .err{color:#b3261e}.acct .who{font-size:13px;color:var(--mute)}
+.lb{display:grid;gap:4px;margin:0;padding:0;list-style:none}.lb li{display:grid;grid-template-columns:28px 1fr auto auto;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:5px;padding:7px 10px;font-size:14px}
+.lb li.me{outline:2px solid var(--graph)}.lb li i{font-style:normal;color:var(--mute);font-variant-numeric:tabular-nums}.lb li em{font-style:normal;font-variant-numeric:tabular-nums;font-weight:600}
 </style>
 </head>
 <body>
@@ -499,7 +504,7 @@ body.coarse .pvit:not(.low){display:none}
   <section class="fmap phone" id="phone" hidden><div class="fmc phc"><div class="fmh"><h3 id="phn">Menu</h3><p id="phs"></p><button id="phx" type="button">Back to the game</button></div>
     <div class="apps"><button type="button" id="dmap"><b>City map</b><span>Go anywhere (M)</span></button><button type="button" id="djobs"><b>Jobs</b><span>Earn credits (J)</span></button><button type="button" id="dgar"><b>Garage</b><span>Your vehicles (G)</span></button><button type="button" id="dhom"><b>Homes</b><span>Rent or buy (H)</span></button>
       <button type="button" id="dchr"><b>Character</b><span>Look and stats (K)</span></button><button type="button" id="dlicb"><b>Licence</b><span>Points and fines (L)</span></button><button type="button" id="dcity"><b>Run the city</b><span>Time, weather, people (P)</span></button><button type="button" id="dlib"><b>The library</b><span>Go to the course library</span></button>
-      <button type="button" id="dview"><b>Camera and light</b><span>Views, brightness, time, lights (I)</span></button><button type="button" id="dcam"><b>Camera</b><span>Change the view (C)</span></button><button type="button" id="dreset"><b>Back to the road</b><span>If you get stuck (R)</span></button><button type="button" id="dcarb"><b>Car</b><span>Condition, lights, radio (X)</span></button><button type="button" id="dgoal"><b>Goals</b><span>Things to do (B)</span></button><button type="button" id="dsav"><b>Saves</b><span>Slots, export, import</span></button><button type="button" id="dset"><b>Settings</b><span>Sound and quality</span></button><button type="button" id="dcred"><b>Credits</b><span>Sources and licences</span></button><button type="button" id="dquit"><b>Save and quit</b><span>Back to the title</span></button></div></div></section>
+      <button type="button" id="dview"><b>Camera and light</b><span>Views, brightness, time, lights (I)</span></button><button type="button" id="dcam"><b>Camera</b><span>Change the view (C)</span></button><button type="button" id="dreset"><b>Back to the road</b><span>If you get stuck (R)</span></button><button type="button" id="dcarb"><b>Car</b><span>Condition, lights, radio (X)</span></button><button type="button" id="dgoal"><b>Goals</b><span>Things to do (B)</span></button><button type="button" id="dsav"><b>Saves</b><span>Slots, export, import</span></button><button type="button" id="dacct"><b>Account</b><span>Sign in and cloud saves</span></button><button type="button" id="dset"><b>Settings</b><span>Sound and quality</span></button><button type="button" id="dcred"><b>Credits</b><span>Sources and licences</span></button><button type="button" id="dquit"><b>Save and quit</b><span>Back to the title</span></button></div></div></section>
   <section class="fmap" id="appp" hidden><div class="fmc apc"><div class="fmh"><h3 id="appt">App</h3><p id="apps"></p><button id="appx" type="button">Close</button></div><div class="appb" id="appb"></div></div></section>
   <section class="ttl" id="ttl" hidden><div class="ttc" id="ttc"></div></section>
 </div>
@@ -2981,7 +2986,7 @@ async function buildExterior(THREE,{renderer,low}){
   /* jobs that keep you moving between the library and its hubs */
   const SLOTK=i=>i===0?'stacks-city':'stacks-city-'+i;let SLOT=0;try{SLOT=Math.min(2,Math.max(0,(+localStorage.getItem('stacks-city-last'))|0))}catch(e){}
   const STATS={cr:0,hrs:0,jobs:0};try{Object.assign(STATS,JSON.parse(localStorage.getItem(SLOTK(SLOT))||'{}'))}catch(e){}
-  const SAVEI={n:0};const saveStats=()=>{try{STATS.at=Date.now();localStorage.setItem(SLOTK(SLOT),JSON.stringify(STATS));localStorage.setItem('stacks-city-last',String(SLOT));SAVEI.n++}catch(e){}};let flash='';
+  const SAVEI={n:0},CLOUDH={save:null,del:null,race:null};const saveStats=()=>{try{STATS.at=Date.now();localStorage.setItem(SLOTK(SLOT),JSON.stringify(STATS));localStorage.setItem('stacks-city-last',String(SLOT));SAVEI.n++}catch(e){}if(CLOUDH.save&&STATS.started)try{CLOUDH.save(SLOT)}catch(e){}};let flash='';
   const DEST=()=>{const h=pk3(HUBS);return r3()<.25?{x:ZC.x,z:ZC.z+6,n:'the library'}:{x:h.x,z:h.z,n:'the '+SUBN(h.i)+' hub',hub:h.i}};
   function jobStart(k){jobStop(true);const px=ppos.x,pz=ppos.z;let J;
     if(k==='ride'){const c=[];for(let i=0;i<pplOn;i++){const a=AG[i];if(a.hid||a.ctl||a.kid||a.child||a.pr&ROB)continue;const d=Math.hypot(a.x-px,a.z-pz);if(d>120&&d<520)c.push(i)}if(!c.length)return null;const i=pk3(c),a=AG[i];a.ctl=1;a.st='do';a.mv=0;a.pose=4;
@@ -3484,7 +3489,7 @@ async function buildExterior(THREE,{renderer,low}){
     try{localStorage.setItem('stacks-city-last',String(i))}catch(e){}if(STATS.started){applyAll();if(STATS.h!=null){CLK.h=STATS.h;LIFE.lastH=-1;lightAt(CLK.h,true)}}return!!STATS.started}
   function pickSlot(i){SLOT=i}
   function saveTo(i){SLOT=i;saveStats();return slotInfo(i)}
-  function delSlot(i){try{localStorage.removeItem(SLOTK(i))}catch(e){}if(i===SLOT){for(const k of Object.keys(STATS))delete STATS[k];Object.assign(STATS,{cr:0,hrs:0,jobs:0})}}
+  function delSlot(i){try{localStorage.removeItem(SLOTK(i))}catch(e){}if(CLOUDH.del)try{CLOUDH.del(i)}catch(e){}if(i===SLOT){for(const k of Object.keys(STATS))delete STATS[k];Object.assign(STATS,{cr:0,hrs:0,jobs:0})}}
   const b64e=t=>btoa(unescape(encodeURIComponent(t))),b64d=t=>decodeURIComponent(escape(atob(t)));
   function exportSave(i){const s=i===SLOT?STATS:readSlot(i);if(!s||!s.started)return null;return JSON.stringify({app:'stacks-city',v:15,at:Date.now(),stats:s,passport:[...VIS]})}
   function saveCode(i){const j=exportSave(i);return j?'SC1.'+b64e(j):null}
@@ -3505,6 +3510,11 @@ async function buildExterior(THREE,{renderer,low}){
   function importSave(txt,i){let o=null;txt=String(txt||'').trim();try{if(txt.startsWith('SC1.'))txt=b64d(txt.slice(4).replace(/\s+/g,''));o=JSON.parse(txt)}catch(e){return'bad'}
     if(!o||o.app!=='stacks-city'||!o.stats)return'bad';const s=cleanSave(o.stats);if(!s)return'bad';try{localStorage.setItem(SLOTK(i),JSON.stringify(s))}catch(e){return'full'}
     if(Array.isArray(o.passport)){for(const v of o.passport)if(Number.isInteger(v)&&v>=0&&v<8)VIS.add(v);try{localStorage.setItem('stacks-passport',JSON.stringify([...VIS]))}catch(e){}}return useSlot(i)?'ok':'bad'}
+  /* what the cloud module may touch: clean copies of slots in and out, and race bests */
+  function cloudOut(i){const s=i===SLOT?STATS:readSlot(i);if(!s||!s.started)return null;const c=cleanSave(s);return c?{data:c,passport:[...VIS],at:c.at}:null}
+  function cloudIn(i,data,pass){const c=cleanSave(data);if(!c||!(i>=0&&i<3))return false;try{localStorage.setItem(SLOTK(i),JSON.stringify(c))}catch(e){return false}
+    if(Array.isArray(pass)){for(const v of pass)if(Number.isInteger(v)&&v>=0&&v<8)VIS.add(v);try{localStorage.setItem('stacks-passport',JSON.stringify([...VIS]))}catch(e){}}return true}
+  function raceBests(){const o={};for(let i=0;i<3;i++){const s=i===SLOT?STATS:readSlot(i);if(!s||!s.started||!s.race)continue;for(const k of['0','1','2']){const r=s.race[k];if(r&&r.best>0&&(!o[k]||r.best<o[k].best))o[k]={best:r.best,m:Math.max(r.m|0,o[k]?o[k].m:0)}}}return o}
   function v14Step(dt){chaseStep(dt);flatStep();sirenStep();intStep()}
   /* ---------- car condition, energy, food, street races, horn, headlights, radio and goals ---------- */
   const V5={smT:0,hornT:0,lastM:null,race:null,gT:0,warnE:0,lastCd:0,gpad:0};
@@ -3553,7 +3563,7 @@ async function buildExterior(THREE,{renderer,low}){
     if(!r.go)return;const d=Math.hypot(ppos.x-c.x,ppos.z-c.z);if(d>700)return raceStop('Race abandoned: you went too far off the course');if(r.t>R.par[0]*3)return raceStop('Race abandoned: out of time');
     if(d<12){r.cp++;beep(720,1040,.12);if(r.cp>=R.cps.length)raceEnd(R,r.t)}}
   function raceEnd(R,T){const m=T<=R.par[2]?3:T<=R.par[1]?2:T<=R.par[0]?1:0;STATS.race=STATS.race||{};const old=STATS.race[R.i]||{best:0,m:0};const best=!old.best||T<old.best;
-    let pay=0;if(m>old.m)pay=R.pay[m-1];else if(m)pay=20;STATS.race[R.i]={best:best?Math.round(T*10)/10:old.best,m:Math.max(m,old.m)};STATS.cr+=pay;if(m)gMark('race');saveStats();V5.race=null;cRing.visible=cBeam.visible=false;
+    let pay=0;if(m>old.m)pay=R.pay[m-1];else if(m)pay=20;STATS.race[R.i]={best:best?Math.round(T*10)/10:old.best,m:Math.max(m,old.m)};STATS.cr+=pay;if(m)gMark('race');saveStats();if((best||m>old.m)&&CLOUDH.race)try{CLOUDH.race(R.i,STATS.race[R.i].best,STATS.race[R.i].m)}catch(e){}V5.race=null;cRing.visible=cBeam.visible=false;
     flash=`Finished ${R.n} in ${fmtT(T)}. ${m?['Bronze','Silver','Gold'][m-1]+' medal'+(pay?': +'+pay+' credits':''):'No medal this time'}${best?'. New best time':''}`}
   /* horn */
   function hornSnd(){const C=SND.ctx;if(!C||STATS.snd===0)return;try{const t=C.currentTime,g=C.createGain(),lp=C.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1700;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.13,t+.02);g.gain.setValueAtTime(.13,t+.34);g.gain.linearRampToValueAtTime(0,t+.42);lp.connect(g);g.connect(C.destination);
@@ -3723,7 +3733,7 @@ async function buildExterior(THREE,{renderer,low}){
 
   return{scene,cam,update,refl:()=>{try{RFL.draw()}catch(e){RFL.off=true;console.warn('Wet road reflections turned off:',e&&e.message)}},game:{begin,end,tick,reset,cam:()=>{if(G.walk)G.fp=!G.fp;else{G.cm=((G.cm|0)+1)%4;CAMX.sc=null;CAMX.oy=CAMX.op=0}return G.walk?(G.fp?'first person':'over the shoulder'):['close chase','far chase','front view','street cameras'][G.cm]},lookBack:v=>{CAMX.back=v?1:0},camx:CAMX,lampMode:()=>lampMode,map,G,walk:toggleWalk,look,travel,visit,visited:VIS,hubs:HUBS,
     clock:CLK,setClock,setSpeed:s=>{CLK.sp=s},setWeather,setTraffic:f=>{trafF=f;return setTraffic(f)},setCrowd,signals:o=>{sigOn=o},transit:(m,b,mt=true)=>{mgOn=m;busOn=b;mtOn=mt;setTraffic(trafF)},lamps:m=>{lampMode=m;lightAt(CLK.h)},
-    life:{CHARS,LOOKS,PICKS:RBPICK,VEH,HOMES,DEAL,HQ,LIMIT,CAMS,newGame,applyAll,buyCar,sellCar,setCar,buyHome,rentHome,moveIn,endRent,sleep,hqPay,owned,homeOf,vehOf,chOf,route:(x,z,n)=>{LIFE.route=x==null?null:{x,z,n}},susp:()=>susp()?until(STATS.susp):null,wanted:()=>v4CH.on?v4CH.heat:0,enter:intEnter,leave:intLeave,nap:napHour,studyHome,preview,sndInit,beep,units:()=>v4CH.u.filter(n=>!n.back&&!n.off).map(n=>n.p),slotInfo,useSlot,pickSlot,saveTo,delSlot,exportSave,saveCode,importSave,slot:()=>SLOT,chase:v4CH,int:INT,home:()=>LIFE.home,save:saveStats,applyCar,cond:condOf,repairCost,repair:repairCar,tow:towCar,eat,FOOD,races:raceInfo,raceStart,raceStop,horn,lights:setLights,radio:setRadio,stations:STNS.map(s=>s.n),goals:goalList,gMark},
+    life:{cloud:{H:CLOUDH,out:cloudOut,in:cloudIn,raceBests},CHARS,LOOKS,PICKS:RBPICK,VEH,HOMES,DEAL,HQ,LIMIT,CAMS,newGame,applyAll,buyCar,sellCar,setCar,buyHome,rentHome,moveIn,endRent,sleep,hqPay,owned,homeOf,vehOf,chOf,route:(x,z,n)=>{LIFE.route=x==null?null:{x,z,n}},susp:()=>susp()?until(STATS.susp):null,wanted:()=>v4CH.on?v4CH.heat:0,enter:intEnter,leave:intLeave,nap:napHour,studyHome,preview,sndInit,beep,units:()=>v4CH.u.filter(n=>!n.back&&!n.off).map(n=>n.p),slotInfo,useSlot,pickSlot,saveTo,delSlot,exportSave,saveCode,importSave,slot:()=>SLOT,chase:v4CH,int:INT,home:()=>LIFE.home,save:saveStats,applyCar,cond:condOf,repairCost,repair:repairCar,tow:towCar,eat,FOOD,races:raceInfo,raceStart,raceStop,horn,lights:setLights,radio:setRadio,stations:STNS.map(s=>s.n),goals:goalList,gMark},
     event:cityEvent,watch,takeover,callCar,ride:rideStart,rideToggle,metroFirst:i=>{const S=MNET[i]&&MNET[i].ST[0],T=S&&S.T[0];return T?{n:S.n,x:T.x,z:T.z}:null},mtEta,busFirst:i=>{const s=BUSL[i]&&BUSL[i].S[0];return s?{n:s.n,x:s.B.T.x,z:s.B.T.z}:null},busEta,jobStart,jobStop,study,stats:STATS,hhmm,roles:ROLE,census,find:ro=>{const i=findRole(ro);if(i>=0)watch(i);return i},dbg:{v26:{MNET,MSTA,MTR,MXS,MZ,MCR,MBD,MI,mtEta,mtP,metroD,mtOn:()=>mtOn},v25:{BUSL,BSTOP,BSV,busEta},v24:{RFL,GLW,WX,ENVB},v22:{det:DET,str:STR,trees:()=>TREES&&{n:TREES.n,cnt:TREES.cnt,st:TREES.st,kinds:TREES.kinds}},v21:{DMG:()=>DMG,npcHurt,heroKB:()=>heroKB(),DEB,PUF,wreck},v20:{TG,TL,TY,VT,VF:()=>!!VF,vRelocate,SPRK,LIFE,hero:()=>({body:curBody,heroM,hw:heroCol.hw,CO:[...CO],spin:G.spin,slip:G.slip,vis:hero.body.children.filter(c=>c.visible).length})},v19:{TXS,PLN,SHIPS,FER,XC,FLY,TUN,BUSL,FARE,yAt,BOARD,stationAt},v17:{renderer,chaseStart,chaseEnd,IX,IZ,CAMX,carCam,colAt,COL,RIV,INT,INSIDE,sun,hemi,lightAt,intStep,BRI,camBlock,bonnet,STATS},RG,gather,nearL:()=>near,hit,hN,W,ppos,AG,SIG,PN,PE,SPOT,SEAT,STALL,NPC,TRAINS,BOARD,WX,EVT,SITES,CARTS,BUSK,POSTS,FIRE,PARKW,FOC}}}}
 
 
@@ -4643,10 +4653,11 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
   const face=(id,alt)=>el('img',{className:'face',src:`people/face/${id}.webp`,alt:alt||'',width:48,height:62,loading:'lazy',decoding:'async'});
   const picksOf=id=>LF.PICKS[id]||LF.PICKS.visitor;
   function lookRow(cur,ids,f){const r=el('div',{className:'swr looks'},el('em',{textContent:'Look'}));ids.forEach((id,n)=>r.append(el('button',{type:'button',className:id===cur?'on':'',title:'Look '+(n+1),ariaLabel:'Look '+(n+1)+(id===cur?', chosen':''),on:()=>f(id)},face(id))));return r}
-  function title(screen){closeAll();inTitle=true;if(pvOn&&!(screen==='new'&&NG.step===2)){pvOn=false;LF.preview(null)}drv.classList.add('intitle');paused=true;ttl.hidden=false;ttc.textContent='';if(GM.G.watch<0)GM.watch('next');
+  function title(screen){closeAll();inTitle=true;ttlScr=screen||null;if(pvOn&&!(screen==='new'&&NG.step===2)){pvOn=false;LF.preview(null)}drv.classList.add('intitle');paused=true;ttl.hidden=false;ttc.textContent='';if(GM.G.watch<0)GM.watch('next');
     if(!screen){ttc.append(el('p',{className:'tk',textContent:'An open world city'}),el('h1',{textContent:'Stacks City'}),el('p',{className:'ts',textContent:'Pick who you are, what you drive and where you live. Earn credits, keep your licence clean, and find the course library somewhere in town.'}));
-      const tb=el('div',{className:'tb'});if(ST.started)tb.append(btn(`Continue as ${ST.name||'you'}`,()=>startGame(false),'pri'));tb.append(btn('New game',()=>{Object.assign(NG,{step:anySlot()?0:1,slot:freeSlot(),name:'',perk:'student',look:null,car:'arc',home:'hostel',buy:false});title('new')},ST.started?'':'pri'),btn('Load or import',()=>title('load')),btn('Credits',()=>title('cred')));
+      const tb=el('div',{className:'tb'});if(ST.started)tb.append(btn(`Continue as ${ST.name||'you'}`,()=>startGame(false),'pri'));tb.append(btn('New game',()=>{Object.assign(NG,{step:anySlot()?0:1,slot:freeSlot(),name:'',perk:'student',look:null,car:'arc',home:'hostel',buy:false});title('new')},ST.started?'':'pri'),btn('Load or import',()=>title('load')),btn(acctLabel(),()=>title('acct')),btn('Credits',()=>title('cred')));
       ttc.append(tb);(tb.querySelector('button')).focus({preventScroll:true});return}
+    if(screen==='acct'){const cd=el('div',{className:'card'});cd.append(el('h2',{textContent:'Account'}));accountUI(cd,()=>title('acct'));cd.append(el('div',{className:'nav'},btn('Back',()=>title(null),'pri')));ttc.append(cd);return}
     if(screen==='load'||screen==='cred'){const cd=el('div',{className:'card'});if(screen==='load'){cd.append(el('h2',{textContent:'Load or import'}),el('p',{textContent:'Three save slots live in this browser. Export a slot to keep it safe or move it to another device.'}));savesUI(cd,false,()=>title('load'))}else{cd.append(el('h2',{textContent:'Credits'}));creditsUI(cd)}cd.append(el('div',{className:'nav'},btn('Back',()=>title(null),'pri')));ttc.append(cd);cd.querySelector('button').focus({preventScroll:true});return}
     const cd=el('div',{className:'card'}),nav=el('div',{className:'nav'}),c=LF.chOf(NG.perk),lk=NG.look||{top:c.top,bot:c.bot,skin:c.skin},cash=1200+(NG.perk==='visitor'?600:0);
     const back=btn('Back',()=>{NG.step--;title(NG.step>0||(NG.step===0&&anySlot())?'new':null)});
@@ -4671,14 +4682,54 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
   function startGame(fresh){ttl.hidden=true;inTitle=false;drv.classList.remove('intitle');GM.watch(-1);paused=false;LF.applyAll();const h=LF.home();if(h)GM.travel(h.x,h.z);
     $('dpass').textContent=`Hubs ${GM.visited.size}/8`;lastPts=lastWant=lastPl=lastSlim=lastPull='';lastCr=-1;lastSv=-1;lastMe='';
     flashTip(fresh?`Welcome, ${ST.name}. Your home is the green beacon. Open the menu (Esc) for jobs, the garage, homes and your licence.`:`Welcome back, ${ST.name}. You are at home.`);canvas.focus({preventScroll:true})}
-  function quitToTitle(){ST.h=GM.clock.h;LF.save();closeAll();title(null)}
+  function quitToTitle(){ST.h=GM.clock.h;LF.save();if(CL)CL.flush();closeAll();title(null)}
   /* wiring */
   $('dmenu').onclick=()=>phone.hidden?openPhone():closePhone();$('phx').onclick=closePhone;$('appx').onclick=closeApp;
   $('dgar').onclick=()=>renderGarage(false);$('dhom').onclick=renderHomes;$('dchr').onclick=renderChar;$('dlicb').onclick=()=>renderLic(false);
   $('dlib').onclick=()=>{closeAll();if(go(-8,31))flashTip('The yellow ring takes you inside the library. Drive or walk into it.')};$('dquit').onclick=quitToTitle;
-  $('dplace').onclick=()=>openPlace(lastT2&&lastT2.place);$('dsav').onclick=renderSaves;$('dcarb').onclick=renderCar;$('dgoal').onclick=renderGoals;$('dset').onclick=renderSettings;$('dcred').onclick=renderCredits;
+  $('dplace').onclick=()=>openPlace(lastT2&&lastT2.place);$('dsav').onclick=renderSaves;$('dacct').onclick=renderAccount;$('dcarb').onclick=renderCar;$('dgoal').onclick=renderGoals;$('dset').onclick=renderSettings;$('dcred').onclick=renderCredits;
   addEventListener('pointerdown',()=>LF.sndInit(),{passive:true});addEventListener('keydown',()=>LF.sndInit());
-function anySlot(){for(let i=0;i<3;i++)if(!LF.slotInfo(i).empty)return true;return false}
+/* ---------- account: Supabase sign-in, cloud saves and leaderboards (cloud.js) ---------- */
+  let CL=null,ttlScr=null,clSig='',confSeen='';const ACC={email:'',code:'',name:null,msg:'',delAsk:0};
+  const provN={google:'Google',github:'GitHub',email:'email'};
+  function acctLabel(){const v=CL&&CL.cloudView();return v&&v.signedIn?`Account: ${v.name||'signed in'}`:'Sign in'}
+  const fms=ms=>{const t=ms/1000,m=Math.floor(t/60);return`${m}:${(t-m*60).toFixed(1).padStart(4,'0')}`};
+  function boardUI(i){const box=el('div',{className:'acct'},el('b',{textContent:'Leaderboard'}));const msg=note('Loading the leaderboard…');box.append(msg);
+    if(!CL){msg.textContent='The leaderboard is not available right now.';return box}
+    CL.board(i).then(r=>{if(!r.ok){msg.textContent=r.err||'The leaderboard could not be loaded.';return}const v=CL.cloudView();
+      msg.textContent=r.rows.length?(v.signedIn?(r.me?`You are number ${r.me.rank} with ${fms(r.me.best_ms)}.`:'Finish this race to get on the board.'):'Sign in from Account to post your times here.'):(v.signedIn?'No times yet. Be the first.':'No times yet. Sign in from Account to post yours.');
+      if(r.rows.length){const ol=el('ol',{className:'lb'});r.rows.forEach((x,n)=>ol.append(el('li',{className:x.me?'me':''},el('i',{textContent:String(n+1)}),el('span',{textContent:x.name}),el('i',{textContent:MED[x.medal]||''}),el('em',{textContent:fms(x.ms)}))));box.append(ol)}}).catch(()=>{msg.textContent='The leaderboard could not be loaded.'});return box}
+  function accountUI(b,redraw){const v=CL?CL.cloudView():{state:'loading'},box=el('div',{className:'acct'});b.append(box);
+    if(v.state==='off'||v.state==='loading'){box.append(note('Connecting to the cloud…'));return}
+    if(v.state==='unavailable'){box.append(note(v.err||'The cloud is not available right now. Your game still saves in this browser.'));return}
+    const err=el('p',{className:'note err',ariaLive:'polite',textContent:v.err||ACC.msg||''});ACC.msg='';
+    if(!v.signedIn){
+      box.append(note('Sign in to keep your three save slots in the cloud, carry them to other devices and post your race times. You can also play without an account: your saves stay in this browser.'));
+      if(v.mailTo){const code=el('input',{type:'text',inputMode:'numeric',autocomplete:'one-time-code',maxLength:10,placeholder:'Code from the email',ariaLabel:'Sign-in code',value:ACC.code});code.addEventListener('input',()=>ACC.code=code.value);
+        box.append(note(`We sent a sign-in email to ${v.mailTo}. Open the link in it on this device, or type the code from it here.`),el('div',{className:'em'},code,btn(v.busy?'Checking…':'Sign in',()=>{CL.emailCode(code.value).then(e=>{if(!e)ACC.code=''})},'pri',v.busy)),err,
+          el('div',{className:'bt'},btn('Send it again',()=>CL.emailLink(v.mailTo),'',v.busy),btn('Use another email',()=>CL.cancelEmail())));return}
+      const pv=el('div',{className:'prov'},btn('Continue with Google',()=>CL.signInWith('google')),btn('Continue with GitHub',()=>CL.signInWith('github')));
+      const em=el('input',{type:'email',autocomplete:'email',placeholder:'you@example.com',ariaLabel:'Email address',value:ACC.email});em.addEventListener('input',()=>ACC.email=em.value);
+      const send=()=>CL.emailLink(em.value);em.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();send()}});
+      box.append(pv,el('b',{textContent:'Or use your email'}),el('div',{className:'em'},em,btn(v.busy?'Sending…':'Email me a link',send,'pri',v.busy)),err);return}
+    if(ACC.name==null)ACC.name=v.name||'';
+    box.append(el('p',{className:'who',textContent:`Signed in with ${provN[v.provider]||v.provider}${v.email?' as '+v.email:''}. ${v.busy?'Syncing…':v.lastSync?'Your saves are in the cloud.':''}`}));
+    for(const c of v.conflicts)box.append(el('div',{className:'slot'},el('div',null,el('b',{textContent:`Slot ${c.slot+1} has a newer cloud save`}),el('span',{textContent:`${c.name} · Day ${c.day} · ${fmtCr(c.cr)} · ${whenSaved(c.at)}. The game you are playing is older.`})),
+      el('div',{className:'bt'},btn('Load the cloud save',()=>{CL.keepCloud(c.slot).then(()=>{closeAll();startGame(false)})},'pri'),btn('Keep this game',()=>CL.keepLocal(c.slot)))));
+    const nm=el('input',{type:'text',maxLength:18,value:ACC.name,ariaLabel:'Name on the leaderboards'});nm.addEventListener('input',()=>ACC.name=nm.value);
+    box.append(el('b',{textContent:'Name on the leaderboards'}),el('div',{className:'em'},nm,btn('Save name',()=>CL.setName(nm.value).then(e=>{ACC.msg=e||'Name saved.';ACC.name=null;redraw()}))),err);
+    box.append(el('div',{className:'bt'},btn('Sync now',()=>CL.syncAll()),btn('Sign out',()=>CL.signOut().then(()=>{ACC.name=null;redraw()}))));
+    box.append(el('b',{textContent:'Your data'}),note('Deleting your cloud data removes your cloud saves and race times. Deleting your account removes everything, including your sign-in. Saves in this browser stay either way.'),
+      el('div',{className:'bt'},ACC.delAsk===1?btn('Sure? Delete cloud data',()=>CL.deleteCloudData().then(e=>{ACC.delAsk=0;ACC.msg=e||'Your cloud saves and race times are deleted.';redraw()})):btn('Delete cloud data',()=>{ACC.delAsk=1;redraw()}),
+        ACC.delAsk===2?btn('Sure? Delete my account',()=>CL.deleteAccount().then(e=>{ACC.delAsk=0;ACC.msg=e||'Your account is deleted.';redraw()})):btn('Delete my account',()=>{ACC.delAsk=2;redraw()})))}
+  function renderAccount(){openApp('Account','Sign in, cloud saves and leaderboards.',b=>accountUI(b,reApp))}
+  function cloudChanged(v){const sig=[v.state,v.signedIn,v.mailTo,v.err,v.busy,v.name,v.conflicts.length,!!v.lastSync].join('|');if(sig!==clSig){clSig=sig;
+      if(inTitle&&ttc&&!ttl.hidden&&(ttlScr==='acct'||ttlScr==null))title(ttlScr);else if(!appP.hidden&&$('appt').textContent==='Account')reApp()}
+    const cs=v.conflicts.map(c=>c.slot).join(',');if(cs&&cs!==confSeen&&!inTitle)flashTip(`Your cloud save for slot ${v.conflicts[0].slot+1} is newer than this game. Open Account on your phone to choose which to keep.`);confSeen=cs}
+  import('./cloud.js').then(m=>{CL=m;const H=LF.cloud.H;H.save=i=>m.saved(i);H.del=i=>m.deleted(i);H.race=(r,t,md)=>m.raced(r,t,md).then(ok=>{if(ok)setTimeout(()=>flashTip('Your time is on the leaderboard.'),5200)});
+    m.onCloud(cloudChanged);return m.initCloud({exportSlot:LF.cloud.out,importSlot:LF.cloud.in,raceBests:LF.cloud.raceBests,slot:()=>LF.slot(),playing:()=>!inTitle&&!!ST.started,
+      reloadSlot:()=>{LF.useSlot(LF.slot());if(inTitle)title(ttlScr)}})}).catch(()=>{CL=null});
+  function anySlot(){for(let i=0;i<3;i++)if(!LF.slotInfo(i).empty)return true;return false}
   function freeSlot(){for(let i=0;i<3;i++)if(LF.slotInfo(i).empty)return i;return LF.slot()}
   let delAsk=-1;
   function say(t){const s=$('iomsg');if(s&&(inTitle||!appP.hidden))s.textContent=t;else flashTip(t)}
@@ -4691,7 +4742,7 @@ function anySlot(){for(let i=0;i<3;i++)if(!LF.slotInfo(i).empty)return true;retu
         acts.push(btn('Export',()=>exportUI(io,i,()=>importUI(io,redraw))));
         acts.push(delAsk===i?btn('Sure? Delete',()=>{LF.delSlot(i);delAsk=-1;if(s.cur&&inGame){closeAll();title(null);return}redraw()}):btn('Delete',()=>{delAsk=i;redraw()}))}
       sl.append(el('div',{className:'slot'+(s.cur?' cur':'')},el('div',null,el('b',{textContent:`Slot ${i+1}${s.cur&&!s.empty?' · in use':''}`}),el('span',{textContent:s.empty?'Empty':`${s.name}, ${s.t.toLowerCase()} · Day ${s.day} · ${fmtCr(s.cr)} · ${s.home} · ${whenSaved(s.at)}`})),el('div',{className:'bt'},...acts)))}
-    b.append(el('p',{className:'note',id:'iomsg',ariaLive:'polite'}),sl,io);importUI(io,redraw)}
+    const cv=CL?CL.cloudView():null;b.append(el('p',{className:'note',id:'iomsg',ariaLive:'polite'}),note(cv&&cv.signedIn?`Signed in as ${cv.name||cv.email}: these slots are also kept in the cloud.`:'Sign in from Account to keep these slots in the cloud and play them on other devices.'),sl,io);importUI(io,redraw)}
   function importUI(io,redraw){io.textContent='';let to=freeSlot();
     const ta=el('textarea',{placeholder:'Paste a save code (it starts with SC1.) or the text of an exported file',ariaLabel:'Save code to import'});
     const fi=el('input',{type:'file',accept:'.json,application/json,text/plain',ariaLabel:'Save file to import'});
@@ -4710,7 +4761,7 @@ function anySlot(){for(let i=0;i<3;i++)if(!LF.slotInfo(i).empty)return true;retu
   const CREDITS=[['bridge-mind/leonida','MIT','route finding on the road network, chase levels, enterable homes, saving each part of the game'],['appleweiping/overdrive-city','MIT','line of sight checks, heat that drops only out of sight, getting caught when stopped next to an officer'],['pranshuparmar/neon-mayhem','Apache 2.0','ramming, boxing in, roadblocks and spike strips, searching the last place you were seen, sirens with Web Audio, rooms you can walk into, thinning the crowd when frames are slow'],['comanjoni/svrljig-auto-theft','MIT','police reacting when someone is hit, saving in the browser'],['swift502/Sketchbook','MIT','a separate setup for each vehicle, getting in and out'],['Mugen87/yuka','MIT','pursuit steering for police cars'],['2600th/Kinema','MIT','vehicles built in code, game feel'],['Faizankhan17623/OpenCity','no licence, ideas only','save slots on the start screen']];
   function creditsUI(b){b.append(note('Stacks City is an original game: its design, names, map and art were made for it. These open source projects taught the techniques behind the chase, vehicles, homes and saves. No code was copied from them.'));
     const ul=el('ul',{className:'cred'});for(const[n,l,w]of CREDITS)ul.append(el('li',null,el('a',{href:'https://github.com/'+n,target:'_blank',rel:'noopener noreferrer',textContent:n}),el('span',{textContent:` (${l}): ${w}.`})));
-    b.append(ul,note('Built with Three.js (MIT). Everyone in the city is a Microsoft Rocketbox avatar (MIT licence, Microsoft 2020): 26 bodies, from street clothes to police, medics, builders, firefighters, chefs and children, moved by Rocketbox motion capture (walking, running, sitting, talking, texting, working, dancing). The portraits on the character screen are cut from Rocketbox preview renders.'),note('Trees are built for the game with leaf images from ez-tree by Daniel Greenheck (MIT licence) and bark textures from Poly Haven (CC0). See town/LICENSE.txt.'),note('The car radio plays original music that your browser generates as you drive.'),note('Every vehicle, from city EVs and robotaxis to buses, fire engines and e-bikes, is modelled in code for this game, with its own glass, cabin, lamps and wheels. The generator uses three-mesh-bvh by Garrett Johnson (MIT) as a build tool, and plates and liveries are set in Inter by Rasmus Andersen (SIL Open Font License). See vehicles/LICENSE.txt.'),note('The look, Meridian, is an original art direction for an international city: glass, steel and pale concrete, backlit English signs, LED street light and one cool signal colour for what you can use. Type is Schibsted Grotesk by Schibsted (SIL Open Font License). The painted outline pass follows the depth edge technique Maxime Heckel describes for Moebius style rendering.'))}
+    b.append(ul,note('Built with Three.js (MIT). Sign-in, cloud saves and leaderboards use supabase-js by Supabase (MIT). Everyone in the city is a Microsoft Rocketbox avatar (MIT licence, Microsoft 2020): 26 bodies, from street clothes to police, medics, builders, firefighters, chefs and children, moved by Rocketbox motion capture (walking, running, sitting, talking, texting, working, dancing). The portraits on the character screen are cut from Rocketbox preview renders.'),note('Trees are built for the game with leaf images from ez-tree by Daniel Greenheck (MIT licence) and bark textures from Poly Haven (CC0). See town/LICENSE.txt.'),note('The car radio plays original music that your browser generates as you drive.'),note('Every vehicle, from city EVs and robotaxis to buses, fire engines and e-bikes, is modelled in code for this game, with its own glass, cabin, lamps and wheels. The generator uses three-mesh-bvh by Garrett Johnson (MIT) as a build tool, and plates and liveries are set in Inter by Rasmus Andersen (SIL Open Font License). See vehicles/LICENSE.txt.'),note('The look, Meridian, is an original art direction for an international city: glass, steel and pale concrete, backlit English signs, LED street light and one cool signal colour for what you can use. Type is Schibsted Grotesk by Schibsted (SIL Open Font License). The painted outline pass follows the depth edge technique Maxime Heckel describes for Moebius style rendering.'))}
   /* v17: the Camera and light app */
   const VIEWN=['Close chase','Far chase','Front view','Street cameras'];
   function renderView(){openApp('Camera and light','Changes are kept with your game. Press I to open this.',b=>{
@@ -4758,7 +4809,7 @@ function anySlot(){for(let i=0;i<3;i++)if(!LF.slotInfo(i).empty)return true;retu
   function renderRace(i){const R=LF.races()[i];if(!R)return;openApp(R.n,`Street race · ${(R.L/1000).toFixed(1)} km · ${R.cps} checkpoints`,b=>{
     b.append(note('Drive through each pink ring in order and come back to the start. Speed limits and red lights are not fined during a race, but crashes still damage your car.'));
     for(let m=3;m>=1;m--)b.append(row(['','#b08d57','#b8bcc2','#e8b62e'][m],MED[m],`Under ${fT(R.par[m-1])} · ${R.m>=m?'won':fmtCr(R.pay[m-1])+' the first time'}`,[]));
-    b.append(note(R.best?`Your best: ${fT(R.best)} (${MED[R.m]}).`:'You have not raced here yet.'));
+    b.append(note(R.best?`Your best: ${fT(R.best)} (${MED[R.m]}).`:'You have not raced here yet.'));b.append(boardUI(i));
     b.append(el('div',{className:'bt'},btn('Start the race',()=>{const r=LF.raceStart(i);if(r==='ok'){closeApp();flashTip('Get ready. Go on green.')}else flashTip(r==='car'?'You need to be in your car.':r==='police'?'Not while the police want you.':'Drive to the start first.')},'pri'),btn('Not now',closeApp)))})}
   function renderGoals(){const L=LF.goals(),n=L.filter(g=>g.done).length;openApp('Goals',`${n} of ${L.length} done · ${credSub()}`,b=>{
     b.append(note('Each goal pays credits once. Your next goal shows on the screen when you have no job or route.'));
