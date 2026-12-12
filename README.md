@@ -85,9 +85,18 @@ The city runs its transport on its own, whether or not you ride it.
 - **Maglev:** as before, from its stations.
 - **Harbour ferry:** a round trip from the Sea Port pier. 12 credits.
 - **Flights:** board a plane at the City Airport gate for a sightseeing loop that takes off and lands on the runway. Press E in the air to skip to landing. 80 credits.
-- **Garden Flyover** lifts Garden Avenue over a busy junction on the way to the airport, and the **Runway Underpass** takes the road under the airfield to the cargo centre. Both have their own traffic. You can't get out of your car on the flyover or inside the underpass.
+- **Garden Flyover** lifts Garden Avenue over a busy junction on the way to the airport, and the **Runway Underpass** takes the road under the airfield to the cargo centre. Both carry city traffic. You can't get out of your car on the flyover or inside the underpass.
 
 Beyond the river, the **Sea Port** has a container terminal with working cranes, three container ships that come and go, a fish market, a port authority, a lighthouse, a water works and a fuel and charge stop. South of the city, **City Airport** has a terminal with jet bridges, a control tower, hangars, a runway hotel, a car park, the city bus depot and a cargo centre.
+
+## Traffic and vehicles
+
+About 120 vehicles drive the city on desktop and about 50 on phones: cars, taxis, SUVs, vans, delivery trucks, pickups, flatbeds, a garbage truck, fire engines, ambulances, police cars, a digger, CNG autos, cycle rickshaws and motorbikes, plus the three bus lines. Cars come from the Kenney Car Kit, reshaped and retextured; the CNG autos, rickshaws, motorbikes and buses were built for the game.
+
+- **Roads:** every street is a lane graph with one lane each way. Vehicles keep left, turn on curves through junctions, stop at red and amber signals, queue behind each other, give way at junctions with no signals, and take the Garden Flyover and the Runway Underpass. Rickshaws and the digger stay off both.
+- **Service vehicles:** ambulances, fire engines and police cars go out on calls now and then, with flashing lights, and drive through red lights.
+- **Borrowing:** walk up to a car and press F to drive it away in its own model and paint. CNG autos, rickshaws, motorbikes, buses and service vehicles can't be borrowed.
+- **Crashes:** a hit depends on the mass of both vehicles. A truck shoves you aside and a rickshaw barely slows you. Off-centre hits spin both vehicles, your car slides for a moment, sparks fly, and a vehicle you knock into others pushes them on.
 
 ## Camera and light
 
@@ -104,6 +113,8 @@ index.html          the game: page, styles and code
 people/             3D people: Rocketbox avatars (GLB and glTF in JS modules) with packed
                     textures, motion-capture packs (anim_m.js, anim_f.js), portraits
 people/LICENSE.txt  MIT licence for the people models
+vehicles/           the vehicle fleet (fleet.bin) and its shared textures
+vehicles/LICENSE.txt  CC0 and in-house terms for the vehicles
 scripts/serve.mjs   local static server with no dependencies
 scripts/check.mjs   checks the files and the main script
 CREDITS.md          third-party work and licences

@@ -9,6 +9,12 @@ Stacks City is an original game. Its design, names, map and art direction were m
 | [Microsoft Rocketbox avatars](https://github.com/microsoft/Microsoft-Rocketbox) | `people/p*`, `people/q*` (26 avatars: 10 adults in street clothes, 14 work outfits, 2 children; converted to glTF, weapons removed, textures packed into one image each) | MIT, see `people/LICENSE.txt` |
 | [Microsoft Rocketbox animations](https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations) | `people/anim_m.js`, `people/anim_f.js` (15 motion-capture clips per gender, resampled and packed) | MIT, see `people/LICENSE.txt` |
 | Rocketbox preview renders | `people/face/` (portraits cropped for the character screen) | MIT, see `people/LICENSE.txt` |
+| [Kenney Car Kit](https://kenney.nl/assets/car-kit) | `vehicles/fleet.bin` (17 cars, vans, trucks and service vehicles, reshaped to real proportions with new textures) | CC0 1.0, see `vehicles/LICENSE.txt` |
+| Vehicles built for this game | `vehicles/fleet.bin` (CNG auto-rickshaw, cycle rickshaw, two motorbikes, city bus) and the textures in `vehicles/` | Part of the game |
+
+### Why the Kenney Car Kit
+
+The city needed every kind of vehicle in one consistent style, with a licence that allows a public repository and commercial use and no real brands. The Kenney Car Kit is CC0, covers cars, taxis, vans, delivery trucks, pickups, a garbage truck, a fire engine, an ambulance and a police car, and shares one texture across all of them, so the whole fleet draws in a few calls. Its models were stretched to real sizes and given new materials. Nothing free covered the vehicles of a Bengal street, so the CNG autos, cycle rickshaws, motorbikes and the city bus were built for the game. Left out: Quaternius vehicle packs (CC0, but too few service vehicles), rickshaw and CNG models on model sites (licence or author could not be confirmed on the source page), and kits with real brands and logos.
 
 ### Why Rocketbox
 
@@ -35,6 +41,8 @@ These open-source projects taught techniques used in the game. No code was copie
 | [Mugen87/yuka](https://github.com/Mugen87/yuka) | MIT | Pursuit steering for police cars |
 | [2600th/Kinema](https://github.com/2600th/Kinema) | MIT | Vehicles built in code, game feel |
 | [Faizankhan17623/OpenCity](https://github.com/Faizankhan17623/OpenCity) | No licence (ideas only) | Save slots on the start screen |
+| [volkhin/RoadTrafficSimulator](https://github.com/volkhin/RoadTrafficSimulator) | MIT | Lanes as a graph of junctions, curved turns through a junction, signals per direction |
+| [traffic-simulation.de](https://traffic-simulation.de/) by Martin Treiber | Ideas only | Car following with a safe gap and smooth braking, as in the Intelligent Driver Model |
 
 ## Art direction
 
