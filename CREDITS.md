@@ -9,19 +9,19 @@ Stacks City is an original game. Its design, names, map and art direction were m
 | [Microsoft Rocketbox avatars](https://github.com/microsoft/Microsoft-Rocketbox) | `people/p*`, `people/q*` (26 avatars: 10 adults in street clothes, 14 work outfits, 2 children; converted to glTF, weapons removed, textures packed into one image each) | MIT, see `people/LICENSE.txt` |
 | [Microsoft Rocketbox animations](https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations) | `people/anim_m.js`, `people/anim_f.js` (15 motion-capture clips per gender, resampled and packed) | MIT, see `people/LICENSE.txt` |
 | Rocketbox preview renders | `people/face/` (portraits cropped for the character screen) | MIT, see `people/LICENSE.txt` |
-| [Kenney Car Kit](https://kenney.nl/assets/car-kit) | `vehicles/fleet.bin` (17 cars, vans, trucks and service vehicles, reshaped to real proportions with new textures) | CC0 1.0, see `vehicles/LICENSE.txt` |
-| Vehicles built for this game | `vehicles/fleet.bin` (CNG auto-rickshaw, cycle rickshaw, two motorbikes, city bus) and the textures in `vehicles/` | Part of the game |
+| Vehicles built for this game | `vehicles/fleet.bin` and the textures in `vehicles/` (23 cars, city EVs, robotaxis, vans, trucks, service vehicles, a bus, a digger, motorbikes and an e-bike, all modelled in code by `tools/vehicles`) | Part of the game, see `vehicles/LICENSE.txt` |
+| [Inter](https://github.com/rsms/inter) by Rasmus Andersson | Lettering on number plates and liveries, drawn into `vehicles/atlas.png` | SIL Open Font License 1.1 |
 | [ez-tree](https://github.com/dgreenheck/ez-tree) leaf images by Daniel Greenheck | `town/leaves.webp` (oak, ash and aspen sprigs, recoloured and packed with leaves painted for the game) | MIT, see `town/LICENSE.txt` |
 | [Poly Haven](https://polyhaven.com) bark textures, as shipped with ez-tree | `town/bark_o*`, `town/bark_w*` (brown and willow bark, resized) | CC0 1.0, see `town/LICENSE.txt` |
 | Trees built for this game | `town/veg.bin` (rain tree, mahogany, mango, flame tree, coconut and areca palms, banana, shrubs) and `town/bark_p*` | Part of the game |
 
 ### Why the trees were built for the game
 
-A Bengal street needs rain trees, mahogany, mango, flame trees, coconut and areca palms and banana plants. Free tree packs with a clear licence (Quaternius and Kenney nature kits, CC0) are stylised low-poly and almost all temperate, and model sites rarely confirm the licence on the source page. So the game builds its own trees from one script, following the branch-and-leaf-card approach of ez-tree (MIT), with leaf images from ez-tree and CC0 bark from Poly Haven. Each tree has a detailed near version that sways in the wind and a light far version, so the whole town can be planted. Facade details (balconies, window grills, sunshades, AC units, washing lines, roof water tanks, shop signs) and street items (kerbs, foot overbridges, electric poles with wires, benches, bins and road markings) are drawn in code to match the Brick and Monsoon look.
+The city is planted with warm-climate street trees: rain trees, mahogany, mango, flame trees, coconut and areca palms and banana plants. Free tree packs with a clear licence (Quaternius and Kenney nature kits, CC0) are stylised low-poly and almost all temperate, and model sites rarely confirm the licence on the source page. So the game builds its own trees from one script, following the branch-and-leaf-card approach of ez-tree (MIT), with leaf images from ez-tree and CC0 bark from Poly Haven. Each tree has a detailed near version that sways in the wind and a light far version, so the whole town can be planted. Facade details (aluminium sunshades, glass balconies, rooftop plant rooms, backlit shop signs) and street items (granite kerbs, foot overbridges, LED street lights, benches, bins, bike lanes and road markings) are drawn in code to match the Meridian look.
 
-### Why the Kenney Car Kit
+### Why the vehicles were built in code
 
-The city needed every kind of vehicle in one consistent style, with a licence that allows a public repository and commercial use and no real brands. The Kenney Car Kit is CC0, covers cars, taxis, vans, delivery trucks, pickups, a garbage truck, a fire engine, an ambulance and a police car, and shares one texture across all of them, so the whole fleet draws in a few calls. Its models were stretched to real sizes and given new materials. Nothing free covered the vehicles of a Bengal street, so the CNG autos, cycle rickshaws, motorbikes and the city bus were built for the game. Left out: Quaternius vehicle packs (CC0, but too few service vehicles), rickshaw and CNG models on model sites (licence or author could not be confirmed on the source page), and kits with real brands and logos.
+The city needed every kind of vehicle in one realistic style, with real glass, a cabin you can see into, working lamps, alloy wheels and liveries, under a licence that allows a public repository and commercial use, and with no real brands. Free kits were either stylised (Kenney Car Kit and Quaternius vehicle packs, CC0) or had unclear licences or real brands (most model sites). So every vehicle is modelled by the scripts in `tools/vehicles`: bodies are lofted from cross sections, cut with shut lines and given glass, seats, dashboards, mirrors, plates and wheels, then packed into one file that the whole fleet shares. Earlier versions used the Kenney Car Kit (CC0); none of it remains.
 
 ### Why Rocketbox
 
@@ -32,7 +32,7 @@ The game needed realistic people that can live in a public repository and a comm
 | Work | Source | Licence |
 | --- | --- | --- |
 | [Three.js](https://github.com/mrdoob/three.js) 0.186.0 | jsDelivr CDN | MIT |
-| [Anek Bangla](https://github.com/EkType/Anek) by Ek Type | Google Fonts | SIL Open Font License 1.1 |
+| [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk) by Schibsted | Google Fonts | SIL Open Font License 1.1 |
 
 ## Projects studied for techniques
 
@@ -54,4 +54,4 @@ These open-source projects taught techniques used in the game. No code was copie
 
 ## Art direction
 
-The look, Brick and Monsoon, is an original art direction drawn from Dhaka rickshaw painting and Bengal modernist brick architecture. The painted outline pass follows the depth edge technique Maxime Heckel describes for Moebius-style rendering. The car radio plays original music that the browser generates as you drive.
+The look, Meridian, is an original art direction for a futuristic international city: glass, aluminium and pale concrete towers, granite kerbs, coloured bike lanes and warm LED street light, with graphite glass menus and a single teal accent. Real cities were used only as a bar for realism; nothing was copied from any game or place. The painted outline pass follows the depth edge technique Maxime Heckel describes for Moebius-style rendering. The car radio plays original music that the browser generates as you drive.

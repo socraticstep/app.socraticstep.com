@@ -4,22 +4,22 @@ Vehicle models in this folder
 fleet.bin holds the 3D vehicles of Stacks City, packed into one binary file.
 atlas.png, paint.png, orm.png and lights.png are their shared textures.
 
-1. Cars, vans, trucks and service vehicles
+All 23 vehicles were modelled in code for this game:
 
-   sedan, sedan-sports, hatchback-sports, suv, suv-luxury, taxi, van, delivery,
-   delivery-flat, truck, truck-flat, garbage-truck, firetruck, ambulance, police,
-   race-future, tractor-shovel
+   sedan, taxi, police, sedan-sports, hatchback-sports, suv, suv-luxury,
+   race-future, city-ev, robotaxi, van, delivery, delivery-flat, truck,
+   truck-flat, ambulance, garbage-truck, firetruck, bus, tractor-shovel,
+   bike, bike2, ebike
 
-   Based on the Car Kit by Kenney (www.kenney.nl), released under
-   Creative Commons Zero (CC0 1.0): https://creativecommons.org/publicdomain/zero/1.0/
-   For this game they were reshaped to real-world proportions, given new
-   paint, glass, chrome, tyre and lamp textures, and had their brand-free
-   markings redrawn. Kenney asks for no credit; it is given here with thanks.
+They are part of the game and share the repository's terms. The generator
+that builds them is in tools/vehicles.
 
-2. CNG auto-rickshaw, cycle rickshaw, two motorbikes with riders, city bus
+Third-party work used to make them:
 
-   Built for Stacks City from scratch. They are part of the game and share the
-   repository's terms. The rickshaw panel art is original and draws on the
-   tradition of Dhaka rickshaw painting.
+- The lettering on number plates, liveries and signs in atlas.png is set in
+  Inter by Rasmus Andersson, under the SIL Open Font License 1.1
+  (https://openfontlicense.org). Only rendered text is included, not the font.
+- three-mesh-bvh (MIT) was used as a build tool. No part of it ships here.
 
-None of the vehicles carries a real brand, badge or logo.
+None of the vehicles carries a real brand, badge or logo, and none copies the
+design of a real vehicle or of a vehicle from another game.

@@ -30,7 +30,7 @@ Upload the game's files to any static host (GitHub Pages, Netlify, Cloudflare Pa
 - `people/` (the models and their licence)
 - `vehicles/` and `town/` (vehicles, trees and their textures, with licences)
 
-The page loads Three.js 0.186.0 from jsDelivr and the Anek Bangla font from Google Fonts, so visitors need internet access to those.
+The page loads Three.js 0.186.0 from jsDelivr and the Schibsted Grotesk font from Google Fonts, so visitors need internet access to those.
 
 ## Controls
 
@@ -92,20 +92,21 @@ Beyond the river, the **Sea Port** has a container terminal with working cranes,
 
 ## Traffic and vehicles
 
-About 120 vehicles drive the city on desktop and about 50 on phones: cars, taxis, SUVs, vans, delivery trucks, pickups, flatbeds, a garbage truck, fire engines, ambulances, police cars, a digger, CNG autos, cycle rickshaws and motorbikes, plus the three bus lines. Cars come from the Kenney Car Kit, reshaped and retextured; the CNG autos, rickshaws, motorbikes and buses were built for the game.
+About 120 vehicles drive the city on desktop and about 50 on phones: cars, taxis, SUVs, vans, delivery trucks, pickups, flatbeds, a garbage truck, fire engines, ambulances, police cars, a digger, small city EVs, driverless robotaxis, motorbikes and e-bikes, plus the three bus lines. Every vehicle is modelled in code for the game (see `tools/vehicles`), with tinted glass you can see the cabin through, seats and a dashboard, headlamps and tail lamps that light up at night, alloy wheels, number plates and liveries.
 
-- **Roads:** every street is a lane graph with one lane each way. Vehicles keep left, turn on curves through junctions, stop at red and amber signals, queue behind each other, give way at junctions with no signals, and take the Garden Flyover and the Runway Underpass. Rickshaws and the digger stay off both.
+- **Roads:** every street is a lane graph with one lane each way. Vehicles keep left, turn on curves through junctions, stop at red and amber signals, queue behind each other, give way at junctions with no signals, and take the Garden Flyover and the Runway Underpass. E-bikes and the digger stay off both.
 - **Service vehicles:** ambulances, fire engines and police cars go out on calls now and then, with flashing lights, and drive through red lights.
-- **Borrowing:** walk up to a car and press F to drive it away in its own model and paint. CNG autos, rickshaws, motorbikes, buses and service vehicles can't be borrowed.
-- **Crashes:** a hit depends on the mass of both vehicles. A truck shoves you aside and a rickshaw barely slows you. Off-centre hits spin both vehicles, your car slides for a moment, sparks fly, and a vehicle you knock into others pushes them on.
-- **Damage:** bodies crumple where they are hit, deeper the faster the hit, and the paint scrapes. Your headlights and tail lights can be smashed (a smashed pair leaves you with no beam), bumpers fall off in hard hits, and a bent front wheel pulls the steering. Paint chips, trim and glass scatter and settle on the road, with a crash sound made in code. Your car leans on impact, smokes when badly damaged and catches fire when wrecked. Repairs at Northline Motors put the body back.
-- **Traffic damage:** a hit vehicle dents too, slows down and smokes; a hard hit wrecks it. A wreck rolls to the kerb so traffic can pass, and is towed away once you are out of sight. CNG autos and rickshaws hit hard from the side tip over, and motorbikes go down. Damaged traffic is repaired once you are far away.
+- **Borrowing:** walk up to a car and press F to drive it away in its own model and paint. Robotaxis and city EVs can be borrowed too. Motorbikes, e-bikes, buses and service vehicles can't.
+- **Crashes:** a hit depends on the mass of both vehicles. A truck shoves you aside and an e-bike barely slows you. Off-centre hits spin both vehicles, your car slides for a moment, sparks fly, and a vehicle you knock into others pushes them on.
+- **Damage:** bodies crumple where they are hit, deeper the faster the hit, and the paint scrapes. Your headlights and tail lights can be smashed (a smashed pair leaves you with no beam), bumpers fall off in hard hits, a bent front wheel pulls the steering, and a hard hit cracks the glass. Paint chips, trim and glass scatter and settle on the road, with a crash sound made in code. Your car leans on impact, smokes when badly damaged and catches fire when wrecked. Repairs at Northline Motors put the body back.
+- **Traffic damage:** a hit vehicle dents too, slows down and smokes; a hard hit wrecks it. A wreck rolls to the kerb so traffic can pass, and is towed away once you are out of sight. Motorbikes and e-bikes go down when hit. Damaged traffic is repaired once you are far away.
 
 ## The town
 
 - **Trees:** about 2,500 trees of 8 kinds in 14 shapes: rain trees, mahogany and flame trees along the avenues, coconut and areca palms by the river and the port, mango, banana and shrubs in parks, yards and roof gardens. Near trees are full models that sway in the wind; distant ones switch to lighter versions. Their trunks block cars and people.
-- **Buildings:** brick and concrete blocks carry sunshades over windows, iron window grills, balconies with railings, AC units, washing lines, roof water tanks, stair huts and dishes. Shopfronts have painted signboards in Bangla and English that light up at night.
-- **Streets:** kerbs line every road, with yellow and black kerbs on the main avenues. Long avenues have steel foot overbridges with ad panels (scenery for now, they can't be climbed). Side streets have electric poles with sagging wires and transformers. Benches, bins, stop lines, lane arrows and 60 km/h signs at junctions complete the street.
+- **Buildings:** glass, aluminium fin, fibre-cement and pale concrete facades, with aluminium sunshades, glass balcony railings, rooftop plant rooms and dishes. Shopfronts have backlit signs in English (a café, a pharmacy, a bakery, opticians and more) that light up at night.
+- **Roads:** asphalt with blotches, polished wheel tracks, sealed cracks and worn paint, green bike lanes with bicycle markings on the main streets, and a bump map so the surface catches the light. On phones the roads use the colour texture only.
+- **Streets:** grey granite kerbs and paver pavements line every road. LED street lights throw a warm pool of light on the road at night. Long avenues have steel foot overbridges with ad panels (scenery for now, they can't be climbed). Cables run underground, so there are no poles or wires. Benches, bins, stop lines, lane arrows and 60 km/h signs at junctions complete the street.
 
 ## Camera and light
 
