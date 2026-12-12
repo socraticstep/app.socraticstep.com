@@ -1,6 +1,6 @@
 # Stacks City
 
-A 3D open-world city that runs in the browser. You pick a character, a car and a home, then drive, walk or ride the maglev around the city. The course library is one place inside it, along with eight subject learning hubs. The city has people at work, traffic, weather, police and fines, races, and homes you can walk into.
+A 3D open-world city that runs in the browser. You pick a character, a car and a home, then drive, walk or take the city's transport around it: buses, a metro, the maglev, a harbour ferry and flights from the city airport. The course library is one place inside it, along with eight subject learning hubs. The city has people at work, traffic, weather, police and fines, races, and homes you can walk into.
 
 Built with [Three.js](https://threejs.org). The whole game is one page (`index.html`), so there is no build step.
 
@@ -75,6 +75,19 @@ The page loads Three.js 0.186.0 from jsDelivr and the Anek Bangla font from Goog
 | B | Goals |
 
 A game controller works too. On a phone, use the on-screen controls.
+
+## Getting around
+
+The city runs its transport on its own, whether or not you ride it.
+
+- **City buses:** three lines (Airport Line, Harbour Line, Old Town Circle) stop at their own stops for a few seconds. Stand at a stop and press E to wait, then E again to get off at the next stop. A ride costs 2 credits.
+- **Metro:** the Red line and the Blue line run underground and shuttle between their stations. Use a station kiosk the same way. 4 credits.
+- **Maglev:** as before, from its stations.
+- **Harbour ferry:** a round trip from the Sea Port pier. 12 credits.
+- **Flights:** board a plane at the City Airport gate for a sightseeing loop that takes off and lands on the runway. Press E in the air to skip to landing. 80 credits.
+- **Garden Flyover** lifts Garden Avenue over a busy junction on the way to the airport, and the **Runway Underpass** takes the road under the airfield to the cargo centre. Both have their own traffic. You can't get out of your car on the flyover or inside the underpass.
+
+Beyond the river, the **Sea Port** has a container terminal with working cranes, three container ships that come and go, a fish market, a port authority, a lighthouse, a water works and a fuel and charge stop. South of the city, **City Airport** has a terminal with jet bridges, a control tower, hangars, a runway hotel, a car park, the city bus depot and a cargo centre.
 
 ## Camera and light
 
