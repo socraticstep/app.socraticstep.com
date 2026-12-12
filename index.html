@@ -335,6 +335,8 @@ body.inlib .wheel{opacity:1!important;visibility:visible!important}
 .chars button,.picks button{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;text-align:left;padding:10px;border-radius:5px;background:#fff;border:2px solid var(--line);color:var(--ink)}
 .chars button.on,.picks button.on{border-color:var(--graph);box-shadow:inset 0 0 0 2px var(--sig)}
 .chars button[disabled],.picks button[disabled]{opacity:.45;cursor:default}
+.face{grid-row:span 2;width:40px;height:52px;border-radius:4px;object-fit:cover;background:#e9e4da;display:block}
+.swr.looks button{width:46px;height:58px;border-radius:5px;padding:0;overflow:hidden;background:#e9e4da}.swr.looks button .face{width:100%;height:100%;border-radius:0}
 .fig{grid-row:span 2;width:30px;height:58px;position:relative}.fig i{position:absolute;left:50%;transform:translateX(-50%);border-radius:3px}
 .fig .h{top:0;width:14px;height:14px;border-radius:50%;background:var(--s)}.fig .t{top:15px;width:24px;height:22px;background:var(--t)}.fig .l{top:37px;width:18px;height:21px;background:var(--b)}
 .chars b,.picks b{font-size:15px}.chars span,.picks span{font-size:12px;color:var(--mute);grid-column:2}
@@ -1429,7 +1431,7 @@ function buildExterior(THREE,{renderer,low}){
     DRN.forEach((d,i)=>{const dx=d.tx-d.x,dz=d.tz-d.z,l=Math.hypot(dx,dz);if(l<3){d.tx=Math.max(-440,Math.min(990,d.x+q2(-220,220)));d.tz=Math.max(-430,Math.min(430,d.z+q2(-220,220)))}else{d.x+=dx/l*d.v*dt;d.z+=dz/l*d.v*dt}
       q4.setFromAxisAngle(Y,Math.atan2(-dz,dx));m4.compose(_v.set(d.x,d.y+.5*Math.sin(t*2+d.ph),d.z),q4,one);for(const m of drnI)m.setMatrixAt(i,m4)});
     for(const m of drnI)m.instanceMatrix.needsUpdate=true;
-    pplU.value=t;simPeople(dt,ppos);sigStep(dt);cityLife(dt,t)}
+    pplU.value=t;simPeople(dt,ppos);rbStep(dt);sigStep(dt);cityLife(dt,t)}
   /* ---------- the living city: a street graph for walkers, people with jobs and daily routines, traffic signals, weather ---------- */
   const CLK={h:10,sp:30,run:false,tm:0};
   const DIST=[['Tech Park',220,580,-400,-160,'#cdd3dc'],['Downtown',220,580,-160,48,'#d5cdc4'],['Medical',100,220,-280,-45,'#dbe1e3'],['Central Station',100,220,-45,48,'#d5cdc4'],
@@ -1748,7 +1750,7 @@ function buildExterior(THREE,{renderer,low}){
       let x=a.x,z=a.z;if(me&&me.on&&a.st==='walk'&&!a.kid){const dx=x-me.x,dz=z-me.z,d=Math.hypot(dx,dz),r=me.w?1.1:me.v>6?0:3.4;if(d<r&&d>.01){x+=dx/d*(r-d);z+=dz/d*(r-d);a.x=x;a.z=z}}
       q4.setFromAxisAngle(Y,a.ry);_pm.compose(_v.set(x,0,z),q4,a.sc!==1?_ks.setScalar(a.sc):one);pplI.setMatrixAt(i,_pm)}
     if(ch){aPose.needsUpdate=true;aMv.needsUpdate=true}pplI.instanceMatrix.needsUpdate=true}
-  function setProp(i,b){AG[i].pr=b;aProp.array[i]=b;aProp.needsUpdate=true}
+  function setProp(i,b){AG[i].pr=b;if(typeof rbProp==='function')rbProp(i);else{aProp.array[i]=b;aProp.needsUpdate=true}}
   function census(){const c={};for(let i=0;i<pplOn;i++){const a=AG[i];if(a.off)continue;const k=a.ro;if(!c[k])c[k]={n:0,near:0,out:0};c[k].n++;if(!a.hid){c[k].out++;if(Math.hypot(a.x-FOC.x,a.z-FOC.z)<300)c[k].near++}}return c}
   function findRole(ro){focusAt();let b=-1,bd=1e18;for(let i=0;i<pplOn;i++){const a=AG[i];if(a.ro!==ro||a.hid||a.off||a.ctl)continue;const d=Math.hypot(a.x-FOC.x,a.z-FOC.z);if(d<bd){bd=d;b=i}}return b}
   /* a person you can wear: same build as everyone in the street */
@@ -1802,7 +1804,7 @@ function buildExterior(THREE,{renderer,low}){
 
   const G={on:false,x:0,z:0,h:0,vx:0,vz:0,vf:0,steer:0,acc:0,lat:0,cm:0,shake:0,zone:false,cy:0,hub:-1,walk:false,fp:false,watch:-1,ride:null,job:null};
   const W={x:0,z:0,h:0,p:0,bob:0,sp:0,face:0,ph:0,mx:0,mz:1};
-  const VP={top:34,acc:10,grip:10};const ME={name:'You',title:null,ro:10,top:'#2f5d50',bot:'#2b2e31',skin:'#c68b62',sub:0,stall:null,pr:0};
+  const VP={top:34,acc:10,grip:10};const ME={name:'You',title:null,ro:10,top:'#2f5d50',bot:'#2b2e31',skin:'#c68b62',sub:0,stall:null,pr:0,av:null};
   const WB=2.72,CO=[-1.45,0,1.45],CR=.98,ZC=V(1,0,19.8);
   function physics(dt,inp){let fx=Math.cos(G.h),fz=-Math.sin(G.h),rx=-fz,rz=fx;
     let vf=G.vx*fx+G.vz*fz,vl=G.vx*rx+G.vz*rz;
@@ -1833,6 +1835,76 @@ function buildExterior(THREE,{renderer,low}){
   /* your own character: the same build as everyone in the street, animated by hand */
   const AV=makeAvatar();AV.visible=false;AV.userData.dyn=1;scene.add(AV);
   function dressAV(){const m=AV.userData.mt;m.top.color.set(ME.top);m.bot.color.set(ME.bot);m.skin.color.set(ME.skin)}
+  /* ---------- realistic people: Microsoft Rocketbox avatars (MIT) moved by its motion-capture clips ----------
+     Everyone near the camera is a skinned, textured person; far away the crowd stays one instanced mesh, so phones keep up. */
+  const RBG={p0:'f',p1:'f',p2:'f',p3:'f',p4:'f',p5:'m',p6:'m',p7:'m',p8:'m',p9:'m',q0:'m',q1:'m',q2:'f',q3:'m',q4:'m',q5:'m',q6:'m',q7:'m',q8:'f',q9:'m',q10:'m',q11:'f',q12:'m',q13:'f',q14:'m',q15:'f'};
+  const RBCAS=['p0','p5','p1','p6','p2','p7','p3','p8','p4','p9'];
+  const RBPOOL={'Officer':['q0'],'Traffic officer':['q1'],'Medic':['q2','q3'],'Construction worker':['q4'],'Technician':['q4','q9'],'Firefighter':['q5'],'Security guard':['q6'],'Gardener':['q7'],
+    'Street cleaner':['q7'],'Food vendor':['q8'],'Courier':['q9'],'Mail carrier':['q9'],'Office worker':['q10','q11','q10','q11','p1','p7'],'Teacher':['q11','q10','p3','p6'],'Runner':['q12','q13'],
+    'Librarian':['p2','p8','q11'],'Child':['q14','q15']};
+  const RBPICK={student:['p7','p5','p6','p8'],medic:['q2','p1'],courier:['q9','p9'],driver:['p0','p4','p3'],teacher:['q11','p2'],visitor:['p8','p9','p6']};
+  const RBIDLE=['idle','look','wait','idle','listen','talk','idle','phone'];
+  const _rbS=new THREE.Sphere(new THREE.Vector3(),1.5);
+  var RB={st:0,TPL:{},load:{},Q:{},C:{},slots:[],t:0,me:null,meId:null,keep:DOG};
+  const rbOf=i=>{const a=AG[i];if(a.av&&RBG[a.av])return a.av;const p=RBPOOL[ROLE[a.ro].n]||RBCAS;return a.av=p[(i*7919+13)%p.length]};
+  async function rbBoot(){if(RB.st)return;RB.st=1;try{
+      const[{GLTFLoader},SU,{MeshoptDecoder},pm,pf]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/utils/SkeletonUtils.js'),import('three/addons/libs/meshopt_decoder.module.js'),import('./people/anim_m.js'),import('./people/anim_f.js')]);
+      RB.gl=new GLTFLoader();RB.gl.setMeshoptDecoder(MeshoptDecoder);RB.SU=SU;RB.tl=new THREE.TextureLoader();RB.P={m:pm,f:pf};RB.st=2}catch(e){RB.st=-1;console.warn('people',e)}}
+  /* the motion packs: delta-coded 16-bit keys, decoded once per gender; only the hip height is scaled per body */
+  function rbDec(g){if(RB.Q[g])return RB.Q[g];const pk=RB.P[g],M=pk.meta,s=atob(pk.data),u=new Uint8Array(s.length);for(let k=0;k<s.length;k++)u[k]=s.charCodeAt(k);const d=new Int16Array(u.buffer),out={};
+    for(const c of M.clips){const tr=[];let root=null;
+      for(const[b,kind,n,off]of c.t){const sz=kind?3:4,m=n===1?2:n,tm=new Float32Array(m),v=new Float32Array(m*sz),acc=[0,0,0,0];
+        for(let f=0;f<n;f++){for(let j=0;j<sz;j++){acc[j]+=d[off+f*sz+j];v[f*sz+j]=kind?acc[j]/10:acc[j]/32767}tm[f]=f/c.f}
+        if(n===1){tm[1]=c.d;for(let j=0;j<sz;j++)v[sz+j]=v[j]}
+        if(!kind)for(let f=0;f<m;f++){const o=f*4,l=Math.hypot(v[o],v[o+1],v[o+2],v[o+3])||1;for(let j=0;j<4;j++)v[o+j]/=l}
+        const nm=M.bones[b]+(kind?'.position':'.quaternion');if(kind)root={nm,tm,v};else tr.push(new THREE.QuaternionKeyframeTrack(nm,tm,v))}
+      out[c.k]={tr,root,d:c.d,s:c.s}}
+    return RB.Q[g]=out}
+  function rbClips(id){if(RB.C[id])return RB.C[id];const T=RB.TPL[id],Q=rbDec(T.g),out={};
+    for(const k in Q){const q=Q[k],tr=q.tr.slice();if(q.root){const v=q.root.v.slice();for(let i=1;i<v.length;i+=3)v[i]*=T.r;tr.push(new THREE.VectorKeyframeTrack(q.root.nm,q.root.tm,v))}
+      out[k]={clip:new THREE.AnimationClip(k,q.d,tr),s:q.s*T.r}}
+    return RB.C[id]=out}
+  async function rbGlb(id){if(id[0]==='q')return RB.gl.loadAsync(`people/${id}.glb`);const s=atob((await import(`./people/${id}.js`)).default),u=new Uint8Array(s.length);for(let k=0;k<s.length;k++)u[k]=s.charCodeAt(k)&255;return RB.gl.parseAsync(u.buffer,'')}
+  function rbTpl(id){if(RB.TPL[id])return RB.TPL[id];if(RB.load[id]||RB.st!==2)return null;RB.load[id]=1;
+    Promise.all([rbGlb(id),RB.tl.loadAsync(`people/${id}.webp`)]).then(([g,tex])=>{tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
+      const m=new THREE.MeshStandardMaterial({map:tex,roughness:.82,metalness:0,alphaTest:.5,side:THREE.DoubleSide});g.scene.traverse(o=>{if(o.isMesh)o.material=m});
+      const root=g.scene.getObjectByName('Bip01');RB.TPL[id]={sc:g.scene,g:RBG[id],r:root?root.position.y/RB.P[RBG[id]].meta.refY:1}}).catch(e=>{console.warn('person',id,e);RB.load[id]=2});
+    return null}
+  function rbMake(id){const T=RB.TPL[id],av=RB.SU.clone(T.sc),w=new THREE.Group();w.add(av);w.scale.setScalar(.01);w.userData.dyn=1;
+    av.traverse(o=>{if(o.isSkinnedMesh){o.castShadow=!low;o.receiveShadow=true;o.frustumCulled=false}});return{id,w,av,mx:new THREE.AnimationMixer(av),act:{},cur:null,old:null,k:'',ag:-1,lod:0,acc:0}}
+  function rbPlay(s,k,ts){const C=rbClips(s.id),c=C[k]?k:'idle';let a=s.act[c];if(!a){a=s.act[c]=s.mx.clipAction(C[c].clip)}a.timeScale=ts;if(s.k===c)return;
+    a.reset();a.time=c==='walk'||c==='run'||c==='slow'?0:Math.random()*C[c].clip.duration;a.play();if(s.old&&s.old!==a)s.old.stop();s.old=null;
+    if(s.cur&&s.cur!==a){if(s.k){s.cur.crossFadeTo(a,.3,false);s.old=s.cur}else s.cur.stop()}s.cur=a;s.k=c}
+  /* what a citizen's body is doing, from the same state the instanced crowd shows */
+  function rbState(a,i){const run=a.mv===2,walk=a.st==='walk'||(a.kid&&a.st==='walk');
+    if(walk){const sp=a.kid?(a.kid.spd||1.2):(a.spd||1.2);return run||sp>2.6?['run',sp]:[sp<.9?'slow':'walk',sp]}
+    switch(a.pose){case 1:return['sit'];case 2:return[a.P&&a.P.k==='garden'?'crouch':'work'];case 4:return['phone'];case 5:return['wave'];case 8:return['dance'];case 9:return['work'];case 3:return['idle']}
+    if(a.st==='do'&&a.P&&a.P.k==='watch')return['clap'];return[RBIDLE[(i*31+(a.P?a.P.s.length:0))%RBIDLE.length]]}
+  function rbProp(i){if(!RB)return;const a=AG[i];aProp.array[i]=a.rbs?(a.pr&RB.keep)|4096:a.pr;aProp.needsUpdate=true}
+  function rbFree(s){if(s.ag>=0){const a=AG[s.ag];if(a&&a.rbs===s){a.rbs=null;rbProp(s.ag)}}s.ag=-1;s.w.visible=false}
+  function rbAssign(){const MAX=low?10:28,R=low?28:44,cx=cam.position.x,cz=cam.position.z;
+    FRU.setFromProjectionMatrix(_fm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));const want=[];
+    for(let i=0;i<pplOn;i++){const a=AG[i];if(a.off||a.hid||a.pr&(ROB|BIKE)||a.pose===6)continue;const d=Math.hypot(a.x-cx,a.z-cz);if(d>R)continue;
+      _rbS.center.set(a.x,1,a.z);if(d>5&&!FRU.intersectsSphere(_rbS))continue;want.push([d,i])}
+    want.sort((p,q)=>p[0]-q[0]);if(want.length>MAX)want.length=MAX;const on=new Set(want.map(w=>w[1]));
+    for(const s of RB.slots)if(s.ag>=0&&(!on.has(s.ag)||AG[s.ag].av!==s.id))rbFree(s);
+    let made=0;for(const[,i]of want){const a=AG[i];if(a.rbs)continue;const id=rbOf(i);let s=RB.slots.find(s=>s.ag<0&&s.id===id);
+      if(!s){if(!rbTpl(id)||made>=(low?1:3))continue;if(RB.slots.length>=MAX+6){const v=RB.slots.findIndex(s=>s.ag<0);if(v>=0){const o=RB.slots.splice(v,1)[0];scene.remove(o.w);o.mx.stopAllAction()}else continue}
+        s=rbMake(id);RB.slots.push(s);scene.add(s.w);made++}
+      s.ag=i;s.k='';a.rbs=s;s.w.visible=true;rbProp(i);rbSet(s,a,i,0)}}
+  function rbSet(s,a,i,dt){const[k,sp]=rbState(a,i),C=rbClips(s.id),base=C[k]&&C[k].s;rbPlay(s,k,base?Math.max(.5,Math.min(2.2,sp/base)):1);
+    const w=s.w;w.position.set(a.x,0,a.z);w.rotation.y=a.ry;const sc=s.id==='q14'||s.id==='q15'?1:(a.sc||1);w.scale.setScalar(.01*sc);if(dt)s.mx.update(dt)}
+  function rbStep(dt){if(!RB)return;if(RB.st===0)rbBoot();if(RB.st!==2)return;if((RB.t-=dt)<=0){RB.t=.2;rbAssign()}
+    const cx=cam.position.x,cz=cam.position.z;
+    for(const s of RB.slots){if(s.ag<0)continue;const a=AG[s.ag];if(a.hid||a.off){rbFree(s);continue}
+      const far=Math.hypot(a.x-cx,a.z-cz)>(low?14:22);s.acc+=dt;if(far&&(s.lod^=1))continue;rbSet(s,a,s.ag,s.acc);s.acc=0}
+    rbMe(dt)}
+  /* you: the same realistic body, walking, jogging and idling with the mocap clips */
+  function rbMe(dt){const id=ME.av&&RBG[ME.av]?ME.av:null;if(!id||RB.st!==2)return;if(RB.meId!==id){const T=rbTpl(id);if(!T)return;if(RB.me){AV.remove(RB.me.w);RB.me.mx.stopAllAction()}
+      RB.me=rbMake(id);RB.me.w.userData.dyn=0;RB.me.w.scale.setScalar(.01/AV.scale.x);AV.add(RB.me.w);RB.meId=id;for(const c of AV.children)if(c!==RB.me.w&&!(c.material&&c.material.transparent))c.visible=false}
+    if(!AV.visible)return;const s=RB.me,sp=W.sp,C=rbClips(id);
+    if(sp>3)rbPlay(s,'run',Math.max(.6,Math.min(1.8,sp/C.run.s)));else if(sp>.25)rbPlay(s,'walk',Math.max(.4,Math.min(1.9,sp/C.walk.s)));else rbPlay(s,W.idleK||'idle',1);
+    s.mx.update(dt);AV.position.y=0}
   function walkStep(dt,inp){const run=inp.run?4.6:1.75,fw=(inp.thr>0?1:0)-(inp.brk>0?1:0),sd=inp.strafe||0;
     W.h+=(inp.turn||0)*2.1*dt;const fx=Math.cos(W.h),fz=-Math.sin(W.h),rx=Math.sin(W.h),rz=Math.cos(W.h);let mx=fx*fw+rx*sd,mz=fz*fw+rz*sd;const ml=Math.hypot(mx,mz);
     const tgt=ml>0?run:0;W.sp+=(tgt-W.sp)*Math.min(1,dt*8);if(ml>0){W.mx=mx/ml;W.mz=mz/ml}
@@ -1843,7 +1915,7 @@ function buildExterior(THREE,{renderer,low}){
     if(W.sp>.1){const tf=Math.atan2(W.mx,W.mz);let d=tf-W.face;d=Math.atan2(Math.sin(d),Math.cos(d));W.face+=d*Math.min(1,dt*10)}
     W.ph+=W.sp*dt*(W.sp>3?2.1:2.9);const k=Math.min(1,W.sp/1.75),sw=Math.sin(W.ph)*k*(W.sp>3?.85:.5),U=AV.userData;
     U.legs[0].hip.rotation.x=sw;U.legs[1].hip.rotation.x=-sw;U.legs[0].kn.rotation.x=Math.max(0,sw)*1.1;U.legs[1].kn.rotation.x=Math.max(0,-sw)*1.1;
-    U.arms[0].rotation.x=-sw*.9;U.arms[1].rotation.x=sw*.9;AV.position.set(W.x,Math.abs(Math.sin(W.ph))*.04*k,W.z);AV.rotation.y=W.face}
+    U.arms[0].rotation.x=-sw*.9;U.arms[1].rotation.x=sw*.9;AV.position.set(W.x,RB.me?0:Math.abs(Math.sin(W.ph))*.04*k,W.z);AV.rotation.y=W.face}
 
   /* the library's drop-off ring, and a second beacon for jobs */
   const mkBeam=(col,r,h)=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,24,1,true),new THREE.MeshBasicMaterial({color:col,alphaMap:beamT,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));b.visible=false;b.userData.dyn=1;scene.add(b);return b};
@@ -1895,7 +1967,7 @@ function buildExterior(THREE,{renderer,low}){
   const pName=()=>NAMES[(Math.random()*NAMES.length)|0];
   function becomeLook(){dressAV()}
   function takeover(i){const a=AG[i];if(!a||a.hid)return null;if(INSIDE.on)intLeave();const was={top:ME.top,bot:ME.bot,skin:ME.skin,ro:ME.ro,stall:ME.stall,sub:ME.sub,pr:ME.pr};
-    const ax=a.x,az=a.z,ary=a.ry;ME.top=a.top;ME.bot=a.bot;ME.skin=a.skin;ME.name=a.name;ME.ro=a.ro;ME.title=null;ME.stall=a.stall;ME.sub=a.sub;ME.pr=a.pr;
+    const ax=a.x,az=a.z,ary=a.ry,wasAv=ME.av;ME.av=rbOf(i);a.av=wasAv&&RBG[wasAv]?wasAv:null;ME.top=a.top;ME.bot=a.bot;ME.skin=a.skin;ME.name=a.name;ME.ro=a.ro;ME.title=null;ME.stall=a.stall;ME.sub=a.sub;ME.pr=a.pr;
     if(G.walk){a.x=W.x;a.z=W.z}else{a.x=G.x+Math.sin(G.h)*2.4;a.z=G.z+Math.cos(G.h)*2.4}
     setLook(i,was.top,was.bot,was.skin);setProp(i,was.pr);a.ro=was.ro;if(a.cart&&a.cart.own===a)a.cart.own=null;if(a.busk)a.busk.busy=0;a.cart=a.busk=a.site=a.post=null;a.stall=was.stall;if(a.stall)a.stall.own=a;a.sub=was.sub;a.name=pName();if(a.seat){a.seat.busy=0;a.seat=null}a.st='idle';a.hid=0;
     W.x=ax;W.z=az;W.face=ary;W.h=ary-Math.PI/2;W.p=0;W.sp=0;G.walk=true;G.watch=-1;G.ride=null;dressAV();AV.visible=true;hsp.intensity=0;
@@ -1983,7 +2055,7 @@ function buildExterior(THREE,{renderer,low}){
   const gmin=()=>(STATS.day||0)*1440+CLK.h*60;
   const vehOf=id=>VEH.find(v=>v.id===id)||VEH[1],homeOf=id=>HOMES.find(h=>h.id===id)||HOMES[0],chOf=id=>CHARS.find(c=>c.id===id)||CHARS[5];
   function applyCar(){const v=vehOf(STATS.car);VP.top=v.top;VP.acc=v.a;VP.grip=v.g;paintM.color.set((STATS.paints&&STATS.paints[STATS.car])||v.col);setBody(v.id)}
-  function applyMe(){const L=STATS.look||{};const c=chOf(STATS.perk);ME.name=STATS.name||c.n;ME.title=c.t;ME.ro=c.ro;ME.top=L.top||c.top;ME.bot=L.bot||c.bot;ME.skin=L.skin||c.skin;ME.pr=c.pr;dressAV()}
+  function applyMe(){const L=STATS.look||{};const c=chOf(STATS.perk);ME.name=STATS.name||c.n;ME.title=c.t;ME.ro=c.ro;ME.top=L.top||c.top;ME.bot=L.bot||c.bot;ME.skin=L.skin||c.skin;ME.pr=c.pr;const pk=RBPICK[c.id]||RBCAS;ME.av=L.av&&pk.includes(L.av)?L.av:pk[0];dressAV()}
   function applyHome(){const h=homeOf(STATS.home);LIFE.home=h;hRing.position.set(h.x,.09,h.z);hBeam.position.set(h.x,20,h.z)}
   function newGame(o){const keepVis=STATS.hrs;for(const k of Object.keys(STATS))delete STATS[k];
     Object.assign(STATS,{started:1,cr:1200+(o.perk==='visitor'?600:0),hrs:0,jobs:0,name:(o.name||'').trim().slice(0,18)||chOf(o.perk).n,perk:o.perk,look:o.look,cars:[o.car],car:o.car,homes:[],home:'hostel',rentH:null,pts:0,log:[],day:0,susp:0,wanted:0,fines:0,lastOff:0});
@@ -2262,7 +2334,7 @@ function buildExterior(THREE,{renderer,low}){
   function saveCode(i){const j=exportSave(i);return j?'SC1.'+b64e(j):null}
   function cleanSave(s){if(!s||typeof s!=='object'||!s.started)return null;const ids=VEH.map(v=>v.id),hs=HOMES.map(h=>h.id),o={started:1};
     o.cr=Math.round(num(s.cr,-1e6,1e7,0));o.hrs=Math.round(num(s.hrs,0,1e5,0));o.jobs=Math.round(num(s.jobs,0,1e5,0));o.name=String(s.name||'').replace(/[<>]/g,'').trim().slice(0,18)||'You';
-    o.perk=CHARS.some(c=>c.id===s.perk)?s.perk:'visitor';const L=s.look&&typeof s.look==='object'?s.look:{};o.look={};for(const k of['top','bot','skin'])if(isCol(L[k]))o.look[k]=L[k];
+    o.perk=CHARS.some(c=>c.id===s.perk)?s.perk:'visitor';const L=s.look&&typeof s.look==='object'?s.look:{};o.look={};for(const k of['top','bot','skin'])if(isCol(L[k]))o.look[k]=L[k];if(typeof L.av==='string'&&RBG[L.av])o.look.av=L.av;
     o.cars=[...new Set((Array.isArray(s.cars)?s.cars:[]).filter(x=>ids.includes(x)))];if(!o.cars.length)o.cars=['arc'];o.car=o.cars.includes(s.car)?s.car:o.cars[0];
     o.homes=[...new Set((Array.isArray(s.homes)?s.homes:[]).filter(x=>hs.includes(x)))];o.rentH=hs.includes(s.rentH)?s.rentH:null;
     o.home=hs.includes(s.home)&&(s.home==='hostel'||o.homes.includes(s.home)||o.rentH===s.home)?s.home:'hostel';
@@ -2492,7 +2564,7 @@ function buildExterior(THREE,{renderer,low}){
 
   return{scene,cam,update,game:{begin,end,tick,reset,cam:()=>{if(G.walk)G.fp=!G.fp;else{G.cm=((G.cm|0)+1)%4;CAMX.sc=null;CAMX.oy=CAMX.op=0}return G.walk?(G.fp?'first person':'over the shoulder'):['close chase','far chase','front view','street cameras'][G.cm]},lookBack:v=>{CAMX.back=v?1:0},camx:CAMX,lampMode:()=>lampMode,map,G,walk:toggleWalk,look,travel,visit,visited:VIS,hubs:HUBS,
     clock:CLK,setClock,setSpeed:s=>{CLK.sp=s},setWeather,setTraffic:f=>{trafF=f;return setTraffic(f)},setCrowd,signals:o=>{sigOn=o},transit:(m,b)=>{mgOn=m;busOn=b;setTraffic(trafF)},lamps:m=>{lampMode=m;lightAt(CLK.h)},
-    life:{CHARS,LOOKS,VEH,HOMES,DEAL,HQ,LIMIT,CAMS,newGame,applyAll,buyCar,sellCar,setCar,buyHome,rentHome,moveIn,endRent,sleep,hqPay,owned,homeOf,vehOf,chOf,route:(x,z,n)=>{LIFE.route=x==null?null:{x,z,n}},susp:()=>susp()?until(STATS.susp):null,wanted:()=>v4CH.on?v4CH.heat:0,enter:intEnter,leave:intLeave,nap:napHour,studyHome,preview,sndInit,beep,units:()=>v4CH.u.filter(n=>!n.back&&!n.off).map(n=>n.p),slotInfo,useSlot,pickSlot,saveTo,delSlot,exportSave,saveCode,importSave,slot:()=>SLOT,chase:v4CH,int:INT,home:()=>LIFE.home,save:saveStats,applyCar,cond:condOf,repairCost,repair:repairCar,tow:towCar,eat,FOOD,races:raceInfo,raceStart,raceStop,horn,lights:setLights,radio:setRadio,stations:STNS.map(s=>s.n),goals:goalList,gMark},
+    life:{CHARS,LOOKS,PICKS:RBPICK,VEH,HOMES,DEAL,HQ,LIMIT,CAMS,newGame,applyAll,buyCar,sellCar,setCar,buyHome,rentHome,moveIn,endRent,sleep,hqPay,owned,homeOf,vehOf,chOf,route:(x,z,n)=>{LIFE.route=x==null?null:{x,z,n}},susp:()=>susp()?until(STATS.susp):null,wanted:()=>v4CH.on?v4CH.heat:0,enter:intEnter,leave:intLeave,nap:napHour,studyHome,preview,sndInit,beep,units:()=>v4CH.u.filter(n=>!n.back&&!n.off).map(n=>n.p),slotInfo,useSlot,pickSlot,saveTo,delSlot,exportSave,saveCode,importSave,slot:()=>SLOT,chase:v4CH,int:INT,home:()=>LIFE.home,save:saveStats,applyCar,cond:condOf,repairCost,repair:repairCar,tow:towCar,eat,FOOD,races:raceInfo,raceStart,raceStop,horn,lights:setLights,radio:setRadio,stations:STNS.map(s=>s.n),goals:goalList,gMark},
     event:cityEvent,watch,takeover,callCar,ride:rideStart,rideToggle,jobStart,jobStop,study,stats:STATS,hhmm,roles:ROLE,census,find:ro=>{const i=findRole(ro);if(i>=0)watch(i);return i},dbg:{v17:{renderer,chaseStart,chaseEnd,IX,IZ,CAMX,carCam,colAt,COL,RIV,INT,INSIDE,sun,hemi,lightAt,intStep,BRI,camBlock,bonnet,STATS},RG,gather,nearL:()=>near,hit,hN,W,ppos,AG,SIG,PN,PE,SPOT,SEAT,STALL,NPC,TRAINS,BOARD,WX,EVT,SITES,CARTS,BUSK,POSTS,FIRE,PARKW,FOC}}}}
 
 
@@ -3353,11 +3425,12 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
     b.append(note('Your home is the green beacon. Go there to sleep until morning, change your look and swap vehicles.'))})}
   /* character */
   function swRow(label,list,cur,f){const r=el('div',{className:'swr'},el('em',{textContent:label}));for(const c of list)r.append(el('button',{type:'button','--c':c,className:c===cur?'on':'',title:label+' colour',on:()=>f(c)}));return r}
-  function lookOf(){const c=LF.chOf(ST.perk),l=ST.look||{};return{top:l.top||c.top,bot:l.bot||c.bot,skin:l.skin||c.skin}}
+  function lookOf(){const c=LF.chOf(ST.perk),l=ST.look||{};return{top:l.top||c.top,bot:l.bot||c.bot,skin:l.skin||c.skin,av:l.av}}
   function renderChar(){openApp('Your character',()=>{const c=LF.chOf(ST.perk);return`${c.t}. ${c.perk}.`},b=>{
     const lk=lookOf(),set=(k,v)=>{ST.look=Object.assign(lookOf(),{[k]:v});LF.applyAll();LF.save();reApp()};
     const nm=el('input',{type:'text',value:ST.name||'',maxLength:18,ariaLabel:'Your name'});nm.addEventListener('change',()=>{ST.name=nm.value.trim().slice(0,18)||LF.chOf(ST.perk).n;LF.applyAll();LF.save();reApp()});
-    b.append(el('div',{className:'swr'},el('em',{textContent:'Name'}),nm),swRow('Top',LF.LOOKS.top,lk.top,c=>set('top',c)),swRow('Trousers',LF.LOOKS.bot,lk.bot,c=>set('bot',c)),swRow('Skin',LF.LOOKS.skin,lk.skin,c=>set('skin',c)));
+    const pk=picksOf(ST.perk),cur=ST.look&&pk.includes(ST.look.av)?ST.look.av:pk[0];
+    b.append(el('div',{className:'swr'},el('em',{textContent:'Name'}),nm),lookRow(cur,pk,v=>set('av',v)));
     const kv=el('div',{className:'kv'});for(const[v,k]of[[ST.cr.toLocaleString('en-US'),'credits'],[ST.jobs||0,'jobs done'],[ST.hrs||0,'hours of study'],[GM.visited.size+'/8','hubs found'],[(ST.fines||0).toLocaleString('en-US'),'credits paid in fines'],['Day '+((ST.day||0)+1),'in the city']])kv.append(el('div',null,el('b',{textContent:String(v)}),el('span',{textContent:k})));
     b.append(kv,note('Your look shows when you walk. Becoming someone else in the street (Q) lets you live their day, and your own character is waiting when you start a new game.'))})}
   /* licence, fines and the police */
@@ -3397,7 +3470,10 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
       row('#9b87f5','Northline Motors','New vehicles are in the showroom. Each one drives differently.',[]))})}
   /* the title screen and a new game */
   const NG={step:0,name:'',perk:'student',look:null,car:'arc',home:'hostel',buy:false};
-  const figure=lk=>el('i',{className:'fig'},el('i',{className:'h','--s':lk.skin}),el('i',{className:'t','--t':lk.top}),el('i',{className:'l','--b':lk.bot}));
+  /* portraits of the Rocketbox people, cut from the library's own preview renders */
+  const face=(id,alt)=>el('img',{className:'face',src:`people/face/${id}.webp`,alt:alt||'',width:48,height:62,loading:'lazy',decoding:'async'});
+  const picksOf=id=>LF.PICKS[id]||LF.PICKS.visitor;
+  function lookRow(cur,ids,f){const r=el('div',{className:'swr looks'},el('em',{textContent:'Look'}));ids.forEach((id,n)=>r.append(el('button',{type:'button',className:id===cur?'on':'',title:'Look '+(n+1),ariaLabel:'Look '+(n+1)+(id===cur?', chosen':''),on:()=>f(id)},face(id))));return r}
   function title(screen){closeAll();inTitle=true;if(pvOn&&!(screen==='new'&&NG.step===2)){pvOn=false;LF.preview(null)}drv.classList.add('intitle');paused=true;ttl.hidden=false;ttc.textContent='';if(GM.G.watch<0)GM.watch('next');
     if(!screen){ttc.append(el('p',{className:'tk',textContent:'An open world city'}),el('h1',{textContent:'Stacks City'}),el('p',{className:'ts',textContent:'Pick who you are, what you drive and where you live. Earn credits, keep your licence clean, and find the course library somewhere in town.'}));
       const tb=el('div',{className:'tb'});if(ST.started)tb.append(btn(`Continue as ${ST.name||'you'}`,()=>startGame(false),'pri'));tb.append(btn('New game',()=>{Object.assign(NG,{step:anySlot()?0:1,slot:freeSlot(),name:'',perk:'student',look:null,car:'arc',home:'hostel',buy:false});title('new')},ST.started?'':'pri'),btn('Load or import',()=>title('load')),btn('Credits',()=>title('cred')));
@@ -3409,10 +3485,11 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
       for(let i=0;i<3;i++){const s=LF.slotInfo(i);sl.append(el('button',{type:'button',className:NG.slot===i?'on':'',on:()=>{NG.slot=i;title('new')}},el('i',{className:'sw','--c':s.empty?'#d9d6cf':'#c2452d'}),el('b',{textContent:'Slot '+(i+1)}),el('span',{textContent:s.empty?'Empty':`${s.name} · Day ${s.day}`}),el('span',{textContent:s.empty?'Ready for a new game':'This game will be replaced'})))}
       cd.append(sl);nav.append(btn('Back',()=>title(null)),btn('Next: who you are',()=>{NG.step=1;title('new')},'pri'))}
     else if(NG.step===1){cd.append(el('p',{className:'step',textContent:'Step 1 of 3'}),el('h2',{textContent:'Who are you?'}),el('p',{textContent:'Each character has a perk.'}));
-      const ch=el('div',{className:'chars'});for(const x of LF.CHARS)ch.append(el('button',{type:'button',className:x.id===NG.perk?'on':'',on:()=>{NG.perk=x.id;NG.look=null;title('new')}},figure({top:x.top,bot:x.bot,skin:x.skin}),el('b',{textContent:`${x.n}, ${x.t.toLowerCase()}`}),el('span',{textContent:x.perk})));
+      const ch=el('div',{className:'chars'});for(const x of LF.CHARS)ch.append(el('button',{type:'button',className:x.id===NG.perk?'on':'',on:()=>{NG.perk=x.id;NG.look=null;title('new')}},face(picksOf(x.id)[0]),el('b',{textContent:`${x.n}, ${x.t.toLowerCase()}`}),el('span',{textContent:x.perk})));
       const nm=el('input',{type:'text',value:NG.name,maxLength:18,placeholder:c.n,ariaLabel:'Your name'});nm.addEventListener('input',()=>NG.name=nm.value);
       const set=(k,v)=>{NG.look=Object.assign({},lk,{[k]:v});title('new')};
-      cd.append(ch,el('div',{className:'swr'},el('em',{textContent:'Name'}),nm),swRow('Top',LF.LOOKS.top,lk.top,v=>set('top',v)),swRow('Trousers',LF.LOOKS.bot,lk.bot,v=>set('bot',v)),swRow('Skin',LF.LOOKS.skin,lk.skin,v=>set('skin',v)));
+      const pk=picksOf(NG.perk),cur=lk.av&&pk.includes(lk.av)?lk.av:pk[0];
+      cd.append(ch,el('div',{className:'swr'},el('em',{textContent:'Name'}),nm),lookRow(cur,pk,v=>set('av',v)));
       nav.append(back,btn('Next: your vehicle',()=>{NG.step=2;title('new')},'pri'))}
     else if(NG.step===2){cd.append(el('p',{className:'step',textContent:'Step 2 of 3'}),el('h2',{textContent:'Pick your first vehicle'}),el('p',{textContent:'These three are free. Faster ones are for sale at Northline Motors.'}));
       pvOn=true;LF.preview(NG.car);const pk=el('div',{className:'picks'});for(const v of LF.VEH.filter(v=>!v.p))pk.append(el('button',{type:'button',className:v.id===NG.car?'on':'',on:()=>{NG.car=v.id;title('new')}},el('i',{className:'sw','--c':v.col}),el('b',{textContent:v.n}),el('span',{textContent:`${v.kmh} km/h top speed`}),el('span',{textContent:v.k})));
@@ -3464,7 +3541,7 @@ function anySlot(){for(let i=0;i<3;i++)if(!LF.slotInfo(i).empty)return true;retu
   const CREDITS=[['bridge-mind/leonida','MIT','route finding on the road network, chase levels, enterable homes, saving each part of the game'],['appleweiping/overdrive-city','MIT','line of sight checks, heat that drops only out of sight, getting caught when stopped next to an officer'],['pranshuparmar/neon-mayhem','Apache 2.0','ramming, boxing in, roadblocks and spike strips, searching the last place you were seen, sirens with Web Audio, rooms you can walk into, thinning the crowd when frames are slow'],['comanjoni/svrljig-auto-theft','MIT','police reacting when someone is hit, saving in the browser'],['swift502/Sketchbook','MIT','a separate setup for each vehicle, getting in and out'],['Mugen87/yuka','MIT','pursuit steering for police cars'],['2600th/Kinema','MIT','vehicles built in code, game feel'],['Faizankhan17623/OpenCity','no licence, ideas only','save slots on the start screen']];
   function creditsUI(b){b.append(note('Stacks City is an original game: its design, names, map and art were made for it. These open source projects taught the techniques behind the chase, vehicles, homes and saves. No code was copied from them.'));
     const ul=el('ul',{className:'cred'});for(const[n,l,w]of CREDITS)ul.append(el('li',null,el('a',{href:'https://github.com/'+n,target:'_blank',rel:'noopener noreferrer',textContent:n}),el('span',{textContent:` (${l}): ${w}.`})));
-    b.append(ul,note('Built with Three.js (MIT). The people are Microsoft Rocketbox avatars (MIT). The car radio plays original music that your browser generates as you drive.'),note('The look, Brick and Monsoon, is an original art direction drawn from Dhaka rickshaw painting and Bengal modernist brick architecture. Type is Anek Bangla by Ek Type (SIL Open Font License). The painted outline pass follows the depth edge technique Maxime Heckel describes for Moebius style rendering.'))}
+    b.append(ul,note('Built with Three.js (MIT). Everyone in the city is a Microsoft Rocketbox avatar (MIT licence, Microsoft 2020): 26 bodies, from street clothes to police, medics, builders, firefighters, chefs and children, moved by Rocketbox motion capture (walking, running, sitting, talking, texting, working, dancing). The portraits on the character screen are cut from Rocketbox preview renders.'),note('The car radio plays original music that your browser generates as you drive.'),note('The look, Brick and Monsoon, is an original art direction drawn from Dhaka rickshaw painting and Bengal modernist brick architecture. Type is Anek Bangla by Ek Type (SIL Open Font License). The painted outline pass follows the depth edge technique Maxime Heckel describes for Moebius style rendering.'))}
   /* v17: the Camera and light app */
   const VIEWN=['Close chase','Far chase','Front view','Street cameras'];
   function renderView(){openApp('Camera and light','Changes are kept with your game. Press I to open this.',b=>{
