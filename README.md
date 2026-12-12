@@ -87,7 +87,8 @@ The game saves in your browser's local storage. It keeps three save slots, and e
 
 ```
 index.html          the game: page, styles and code
-people/             3D people (glTF in JS modules) with packed textures
+people/             3D people: Rocketbox avatars (GLB and glTF in JS modules) with packed
+                    textures, motion-capture packs (anim_m.js, anim_f.js), portraits
 people/LICENSE.txt  MIT licence for the people models
 scripts/serve.mjs   local static server with no dependencies
 scripts/check.mjs   checks the files and the main script

@@ -6,7 +6,13 @@ Stacks City is an original game. Its design, names, map and art direction were m
 
 | Work | Where | Licence |
 | --- | --- | --- |
-| [Microsoft Rocketbox avatars](https://github.com/microsoft/Microsoft-Rocketbox) | `people/` (ten avatars, converted to glTF with packed textures) | MIT, see `people/LICENSE.txt` |
+| [Microsoft Rocketbox avatars](https://github.com/microsoft/Microsoft-Rocketbox) | `people/p*`, `people/q*` (26 avatars: 10 adults in street clothes, 14 work outfits, 2 children; converted to glTF, weapons removed, textures packed into one image each) | MIT, see `people/LICENSE.txt` |
+| [Microsoft Rocketbox animations](https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations) | `people/anim_m.js`, `people/anim_f.js` (15 motion-capture clips per gender, resampled and packed) | MIT, see `people/LICENSE.txt` |
+| Rocketbox preview renders | `people/face/` (portraits cropped for the character screen) | MIT, see `people/LICENSE.txt` |
+
+### Why Rocketbox
+
+The game needed realistic people that can live in a public repository and a commercial product. Microsoft Rocketbox is the one free set that has all of it: 115 photo-textured, rigged humans with real work outfits, one shared skeleton for all of them, hundreds of motion-capture clips on that skeleton, and the MIT licence. Sets that were looked at and left out: Quaternius and Kenney characters (CC0, but stylised low-poly), KayKit (fantasy, stylised), Mixamo (its characters and animations can't be shared as raw files in a public repository), MakeHuman exports (CC0 bodies but no animation and a different rig), CMU motion capture (unclear terms for repackaging) and SMPL bodies (non-commercial licence).
 
 ## Loaded at runtime (not bundled)
 
