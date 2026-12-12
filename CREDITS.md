@@ -11,6 +11,13 @@ Stacks City is an original game. Its design, names, map and art direction were m
 | Rocketbox preview renders | `people/face/` (portraits cropped for the character screen) | MIT, see `people/LICENSE.txt` |
 | [Kenney Car Kit](https://kenney.nl/assets/car-kit) | `vehicles/fleet.bin` (17 cars, vans, trucks and service vehicles, reshaped to real proportions with new textures) | CC0 1.0, see `vehicles/LICENSE.txt` |
 | Vehicles built for this game | `vehicles/fleet.bin` (CNG auto-rickshaw, cycle rickshaw, two motorbikes, city bus) and the textures in `vehicles/` | Part of the game |
+| [ez-tree](https://github.com/dgreenheck/ez-tree) leaf images by Daniel Greenheck | `town/leaves.webp` (oak, ash and aspen sprigs, recoloured and packed with leaves painted for the game) | MIT, see `town/LICENSE.txt` |
+| [Poly Haven](https://polyhaven.com) bark textures, as shipped with ez-tree | `town/bark_o*`, `town/bark_w*` (brown and willow bark, resized) | CC0 1.0, see `town/LICENSE.txt` |
+| Trees built for this game | `town/veg.bin` (rain tree, mahogany, mango, flame tree, coconut and areca palms, banana, shrubs) and `town/bark_p*` | Part of the game |
+
+### Why the trees were built for the game
+
+A Bengal street needs rain trees, mahogany, mango, flame trees, coconut and areca palms and banana plants. Free tree packs with a clear licence (Quaternius and Kenney nature kits, CC0) are stylised low-poly and almost all temperate, and model sites rarely confirm the licence on the source page. So the game builds its own trees from one script, following the branch-and-leaf-card approach of ez-tree (MIT), with leaf images from ez-tree and CC0 bark from Poly Haven. Each tree has a detailed near version that sways in the wind and a light far version, so the whole town can be planted. Facade details (balconies, window grills, sunshades, AC units, washing lines, roof water tanks, shop signs) and street items (kerbs, foot overbridges, electric poles with wires, benches, bins and road markings) are drawn in code to match the Brick and Monsoon look.
 
 ### Why the Kenney Car Kit
 
@@ -37,6 +44,7 @@ These open-source projects taught techniques used in the game. No code was copie
 | [appleweiping/overdrive-city](https://github.com/appleweiping/overdrive-city) | MIT | Line of sight checks, heat that drops only out of sight, getting caught when stopped next to an officer |
 | [pranshuparmar/neon-mayhem](https://github.com/pranshuparmar/neon-mayhem) | Apache 2.0 | Ramming, boxing in, roadblocks and spike strips, searching the last place you were seen, sirens with Web Audio, rooms you can walk into, thinning the crowd when frames are slow |
 | [comanjoni/svrljig-auto-theft](https://github.com/comanjoni/svrljig-auto-theft) | MIT | Police reacting when someone is hit, saving in the browser |
+| [dgreenheck/ez-tree](https://github.com/dgreenheck/ez-tree) | MIT | Building branches as tubes with child branches along them, leaf cards on twigs, near and far versions of a tree |
 | [swift502/Sketchbook](https://github.com/swift502/Sketchbook) | MIT | A separate setup for each vehicle, getting in and out |
 | [Mugen87/yuka](https://github.com/Mugen87/yuka) | MIT | Pursuit steering for police cars |
 | [2600th/Kinema](https://github.com/2600th/Kinema) | MIT | Vehicles built in code, game feel |

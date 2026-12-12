@@ -28,6 +28,7 @@ Upload the game's files to any static host (GitHub Pages, Netlify, Cloudflare Pa
 
 - `index.html`
 - `people/` (the models and their licence)
+- `vehicles/` and `town/` (vehicles, trees and their textures, with licences)
 
 The page loads Three.js 0.186.0 from jsDelivr and the Anek Bangla font from Google Fonts, so visitors need internet access to those.
 
@@ -100,6 +101,12 @@ About 120 vehicles drive the city on desktop and about 50 on phones: cars, taxis
 - **Damage:** bodies crumple where they are hit, deeper the faster the hit, and the paint scrapes. Your headlights and tail lights can be smashed (a smashed pair leaves you with no beam), bumpers fall off in hard hits, and a bent front wheel pulls the steering. Paint chips, trim and glass scatter and settle on the road, with a crash sound made in code. Your car leans on impact, smokes when badly damaged and catches fire when wrecked. Repairs at Northline Motors put the body back.
 - **Traffic damage:** a hit vehicle dents too, slows down and smokes; a hard hit wrecks it. A wreck rolls to the kerb so traffic can pass, and is towed away once you are out of sight. CNG autos and rickshaws hit hard from the side tip over, and motorbikes go down. Damaged traffic is repaired once you are far away.
 
+## The town
+
+- **Trees:** about 2,500 trees of 8 kinds in 14 shapes: rain trees, mahogany and flame trees along the avenues, coconut and areca palms by the river and the port, mango, banana and shrubs in parks, yards and roof gardens. Near trees are full models that sway in the wind; distant ones switch to lighter versions. Their trunks block cars and people.
+- **Buildings:** brick and concrete blocks carry sunshades over windows, iron window grills, balconies with railings, AC units, washing lines, roof water tanks, stair huts and dishes. Shopfronts have painted signboards in Bangla and English that light up at night.
+- **Streets:** kerbs line every road, with yellow and black kerbs on the main avenues. Long avenues have steel foot overbridges with ad panels (scenery for now, they can't be climbed). Side streets have electric poles with sagging wires and transformers. Benches, bins, stop lines, lane arrows and 60 km/h signs at junctions complete the street.
+
 ## Camera and light
 
 Press I to open the Camera and light panel. It holds four car views (close chase, far chase, front and street cameras), the on-foot view, camera distance, height, field of view, shake and look-around. For light, it holds brightness, shadows, time of day, clock speed, weather, street lights, headlights and the lights at home. Your choices are saved with your game.
@@ -117,6 +124,8 @@ people/             3D people: Rocketbox avatars (GLB and glTF in JS modules) wi
 people/LICENSE.txt  MIT licence for the people models
 vehicles/           the vehicle fleet (fleet.bin) and its shared textures
 vehicles/LICENSE.txt  CC0 and in-house terms for the vehicles
+town/               trees (veg.bin), leaf sprites and bark textures
+town/LICENSE.txt    MIT, CC0 and in-house terms for the town models
 scripts/serve.mjs   local static server with no dependencies
 scripts/check.mjs   checks the files and the main script
 CREDITS.md          third-party work and licences

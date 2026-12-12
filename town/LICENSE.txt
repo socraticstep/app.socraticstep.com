@@ -1,0 +1,42 @@
+Town models and textures in this folder
+=======================================
+
+veg.bin holds the trees, palms, banana plants and shrubs of Stacks City:
+8 species in 14 shapes, each with a near and a far version. The meshes were
+generated for this game by its own tree builder and share the repository's terms.
+
+1. Leaf sprites (leaves.webp)
+
+   Arranged and recoloured for this game from the oak, ash and aspen leaf
+   images of ez-tree by Daniel Greenheck (https://github.com/dgreenheck/ez-tree),
+   MIT licence:
+
+   Copyright (c) 2024 Daniel Greenheck
+   Permission is hereby granted, free of charge, to any person obtaining a copy
+   of this software and associated documentation files (the "Software"), to deal
+   in the Software without restriction, including without limitation the rights
+   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+   copies of the Software, and to permit persons to whom the Software is
+   furnished to do so, subject to the following conditions:
+   The above copyright notice and this permission notice shall be included in all
+   copies or substantial portions of the Software.
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.
+
+   The palm fronds, banana leaves and flame tree blossom were painted for the game.
+
+2. Bark textures
+
+   bark_o.jpg and bark_o_n.jpg (brown bark) and bark_w.jpg and bark_w_n.jpg
+   (willow bark) are resized from the bark textures that ship with ez-tree,
+   which come from Poly Haven (https://polyhaven.com), CC0 1.0:
+   https://creativecommons.org/publicdomain/zero/1.0/
+   bark_p.jpg and bark_p_n.jpg (palm trunk rings) were painted for the game.
+
+Shop signs, window grills, kerbs, foot overbridges, poles and street
+furniture are drawn in code in index.html.
