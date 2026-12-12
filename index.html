@@ -365,6 +365,9 @@ body.coarse .pvit:not(.low){display:none}
 .drace.cd b{font-size:54px;line-height:1}
 #horn{height:64px!important;width:64px!important;background:rgba(30,22,17,.84);color:#fff;font-size:13px!important}
 #drive.walking #horn{display:none}
+#runb{display:none;height:64px!important;width:64px!important;background:rgba(30,22,17,.84);color:#fff;font-size:13px!important}
+#drive.walking #runb{display:block}
+#runb.on{background:#e8b83a;color:#1e1611;transform:none;filter:none}
 .bar{height:10px;border-radius:5px;background:#eadfc8;overflow:hidden;margin:4px 0 2px}.bar i{display:block;height:100%;background:#2f6b58}.bar.low i{background:#c2452d}
 .goal.done b{text-decoration:line-through;opacity:.6}
 @media (max-width:560px){.drace{top:58px;padding:8px 14px}.drace b{font-size:18px}.drace.cd b{font-size:44px}}
@@ -472,8 +475,8 @@ body.coarse .pvit:not(.low){display:none}
   <p class="spd" aria-live="off"><b id="kmh">0</b><span>km/h</span><i id="gear">D</i></p>
   <div class="dacts"><button class="denter" id="denter" type="button" hidden>Go inside the library</button><button class="denter dhub" id="dhub" type="button" hidden>Open the hub</button><button class="denter dact" id="dact" type="button" hidden>Action</button><button class="denter dplace" id="dplace" type="button" hidden>Place</button></div>
   <section class="pcard" id="pcard" hidden aria-live="polite"><p class="pk" id="pcr">Role</p><h4 id="pcn">Name</h4><p class="pa" id="pca"></p><div class="pcb"><button id="pcq" type="button">Become them</button><button id="pcf" type="button">Follow</button><button id="pcnx" type="button" hidden>Next person</button><button id="pcx" type="button" hidden>Stop following</button></div></section>
-  <p class="dhelp" id="dhelp"><span class="hcar"><kbd>W A S D</kbd> drive · <kbd>Esc</kbd> menu · <kbd>F</kbd> walk · <kbd>M</kbd> map · <kbd>J</kbd> jobs · <kbd>G</kbd> garage · <kbd>H</kbd> homes · <kbd>L</kbd> licence · <kbd>E</kbd> enter · <kbd>N</kbd> horn · <kbd>O</kbd> lights · <kbd>U</kbd> radio · <kbd>X</kbd> car · <kbd>B</kbd> goals · <kbd>C</kbd> view · drag to look · hold <kbd>Z</kbd> look back · <kbd>I</kbd> camera and light · lose the police by staying out of sight</span><span class="hfoot"><kbd>W A S D</kbd> walk · <kbd>Shift</kbd> run · drag to look · <kbd>Q</kbd> become someone · <kbd>F</kbd> car · <kbd>E</kbd> use or go home · <kbd>V</kbd> call car · <kbd>C</kbd> camera · <kbd>I</kbd> camera and light</span></p>
-  <div class="touch"><div class="steer" id="steer" aria-label="Steering"><i id="knob"></i></div><div class="pedals"><button id="horn" type="button">Horn</button><button id="brake" type="button">Brake</button><button id="gas" type="button">Go</button></div></div>
+  <p class="dhelp" id="dhelp"><span class="hcar"><kbd>W A S D</kbd> drive · <kbd>Esc</kbd> menu · <kbd>F</kbd> walk · <kbd>M</kbd> map · <kbd>J</kbd> jobs · <kbd>G</kbd> garage · <kbd>H</kbd> homes · <kbd>L</kbd> licence · <kbd>E</kbd> enter · <kbd>N</kbd> horn · <kbd>O</kbd> lights · <kbd>U</kbd> radio · <kbd>X</kbd> car · <kbd>B</kbd> goals · <kbd>C</kbd> view · drag to look · hold <kbd>Z</kbd> look back · <kbd>I</kbd> camera and light · lose the police by staying out of sight</span><span class="hfoot"><kbd>W A S D</kbd> walk · <kbd>R</kbd> running mode · <kbd>Shift</kbd> run, or sprint while running · drag to look · <kbd>Q</kbd> become someone · <kbd>F</kbd> car · <kbd>E</kbd> use or go home · <kbd>V</kbd> call car · <kbd>C</kbd> camera · <kbd>I</kbd> camera and light</span></p>
+  <div class="touch"><div class="steer" id="steer" aria-label="Steering"><i id="knob"></i></div><div class="pedals"><button id="horn" type="button">Horn</button><button id="runb" type="button" aria-pressed="false">Run</button><button id="brake" type="button">Brake</button><button id="gas" type="button">Go</button></div></div>
   <section class="hubp" id="hubp" hidden aria-live="polite"><div class="hubc"><p class="hk" id="hubk">Learning hub</p><h3 id="hubt">Subject</h3><p class="hd" id="hubd"></p><ol id="hubl"></ol>
     <div class="hubb"><button id="hubgo" type="button">Visit this shelf in the library</button><button id="hubst" type="button">Study here for an hour</button><button id="hubx" type="button">Keep exploring</button></div></div></section>
   <section class="fmap" id="fmap" hidden><div class="fmc"><div class="fmh"><h3>City map</h3><p>Pick a place to go there, or tap the map.</p><button id="fmapx" type="button">Close</button></div>
@@ -1903,9 +1906,9 @@ function buildExterior(THREE,{renderer,low}){
   function rbMe(dt){const id=ME.av&&RBG[ME.av]?ME.av:null;if(!id||RB.st!==2)return;if(RB.meId!==id){const T=rbTpl(id);if(!T)return;if(RB.me){AV.remove(RB.me.w);RB.me.mx.stopAllAction()}
       RB.me=rbMake(id);RB.me.w.userData.dyn=0;RB.me.w.scale.setScalar(.01/AV.scale.x);AV.add(RB.me.w);RB.meId=id;for(const c of AV.children)if(c!==RB.me.w&&!(c.material&&c.material.transparent))c.visible=false}
     if(!AV.visible)return;const s=RB.me,sp=W.sp,C=rbClips(id);
-    if(sp>3)rbPlay(s,'run',Math.max(.6,Math.min(1.8,sp/C.run.s)));else if(sp>.25)rbPlay(s,'walk',Math.max(.4,Math.min(1.9,sp/C.walk.s)));else rbPlay(s,W.idleK||'idle',1);
+    if(sp>3)rbPlay(s,'run',Math.max(.6,Math.min(2.1,sp/C.run.s)));else if(sp>.25)rbPlay(s,'walk',Math.max(.4,Math.min(1.9,sp/C.walk.s)));else rbPlay(s,W.idleK||'idle',1);
     s.mx.update(dt);AV.position.y=0}
-  function walkStep(dt,inp){const run=inp.run?4.6:1.75,fw=(inp.thr>0?1:0)-(inp.brk>0?1:0),sd=inp.strafe||0;
+  function walkStep(dt,inp){const run=inp.sprint?6.2:inp.run?4.6:1.75,fw=(inp.thr>0?1:0)-(inp.brk>0?1:0),sd=inp.strafe||0;
     W.h+=(inp.turn||0)*2.1*dt;const fx=Math.cos(W.h),fz=-Math.sin(W.h),rx=Math.sin(W.h),rz=Math.cos(W.h);let mx=fx*fw+rx*sd,mz=fz*fw+rz*sd;const ml=Math.hypot(mx,mz);
     const tgt=ml>0?run:0;W.sp+=(tgt-W.sp)*Math.min(1,dt*8);if(ml>0){W.mx=mx/ml;W.mz=mz/ml}
     if(W.sp>.02){W.x+=W.mx*W.sp*dt;W.z+=W.mz*W.sp*dt;W.bob+=W.sp*dt*2.2}
@@ -2368,7 +2371,7 @@ function buildExterior(THREE,{renderer,low}){
   const FOOD={snack:{n:'Snack',c:12,e:30},drink:{n:'Drink',c:6,e:15}};
   function enStep(){if(!STATS.started)return;if(STATS.en==null)STATS.en=100;const m=gmin();if(V5.lastM==null)V5.lastM=m;const dm=m-V5.lastM;V5.lastM=m;if(dm>0&&dm<180)STATS.en=Math.max(0,STATS.en-dm*.1);
     const e=STATS.en;if(e<25&&V5.warnE<1){V5.warnE=1;flash='You are getting tired. Eat at a food cart or sleep at home'}else if(e<=0&&V5.warnE<2){V5.warnE=2;flash='You are exhausted. You cannot run and your car feels slow until you eat or sleep'}else if(e>=30)V5.warnE=0}
-  const v5inp=inp=>STATS.started&&(STATS.en??100)<15&&inp.run?Object.assign({},inp,{run:false}):inp;
+  const v5inp=inp=>STATS.started&&(STATS.en??100)<15&&(inp.run||inp.sprint)?Object.assign({},inp,{run:false,sprint:false}):inp;
   function foodAt(x,z){for(const c of CARTS)if(Math.hypot(c.x-x,c.z-z)<3.6)return{k:'food',n:c.item+' cart',item:c.item};for(const s of STALL){const sx=s.x+s.nx*1.05,sz=s.z+s.nz*1.05;if(Math.hypot(sx-x,sz-z)<3)return{k:'food',n:'Market stall',item:'Snacks'}}return null}
   function eat(k){const f=FOOD[k];if(!f)return'bad';if(STATS.cr<f.c)return'cash';STATS.cr-=f.c;STATS.en=Math.min(100,(STATS.en??100)+f.e);gMark('eat');saveStats();return Math.round(STATS.en)}
   /* street races: original circuits laid along the road graph */
@@ -3291,6 +3294,8 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
   /* walking and time of day */
   function setWalkUI(w){drv.classList.toggle('walking',w);$('dwalk').textContent=coarse?(w?'Car':'Walk'):(w?'Back in the car':'Get out and walk');$('gas').textContent=w?'Walk':'Go';$('brake').textContent=w?'Back':'Brake'}
   function doWalk(){if(lastT2&&lastT2.inside){flashTip('Use the front door to go outside.');return}const r=GM.walk();if(r==='slow')flashTip('Slow down to get out of the car.');else if(r==='far')flashTip('Walk back to your car, stop a car in the street, or press V to call yours.');else if(r==='susp')flashTip('Your licence is suspended, so you cannot drive. Walk, ride the maglev or take a ride share.');else if(r==='took')flashTip('The driver hands you the keys, and your own car joins the traffic.');else if(r==='out')flashTip(coarse?'Use the pad to turn and Walk to move. Drag to look. Walk up to anyone to see what they are doing.':'Walk with W A S D and drag to look. Walk up to anyone to see what they are doing, and press Q to become them.')}
+  let RUNM=localStorage.getItem('stacks-run')==='1';
+  function setRunM(on,tip){RUNM=on;try{localStorage.setItem('stacks-run',on?'1':'0')}catch(e){}const b=$('runb');if(b){b.classList.toggle('on',on);b.textContent=on?'Running':'Run';b.setAttribute('aria-pressed',on)}if(tip)flashTip(on?'Running mode on. Hold Shift to sprint, R to walk again.':'Walking again. R starts running mode.')}
   function flashTip(s){tipEl.querySelector('span').textContent=s;tipEl.classList.remove('off');clearTimeout(tipTO);tipTO=setTimeout(()=>tipEl.classList.add('off'),5000)}
   $('dwalk').onclick=doWalk;
   /* run the city */
@@ -3331,7 +3336,7 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
     if(e.code==='KeyI'){e.preventDefault();appP.hidden?renderView():closeApp();return}if(e.code==='KeyM'){e.preventDefault();fmap.hidden?openMap():closeMap();return}if(e.code==='KeyX'){e.preventDefault();appP.hidden?renderCar():closeApp();return}if(e.code==='KeyB'){e.preventDefault();appP.hidden?renderGoals():closeApp();return}if(e.code==='KeyP'){e.preventDefault();cityP.hidden?openCity():closePanel(cityP);return}if(e.code==='KeyJ'){e.preventDefault();jobP.hidden?openJobs():closePanel(jobP);return}
     if(paused)return;const k=KEYS[e.code];
     if(k){keys[k]=1;e.preventDefault();if(!helpTO)helpTO=setTimeout(()=>helpEl.classList.add('off'),6000)}
-    else if(e.code==='KeyC')flashTip('View: '+GM.cam()+'.');else if(e.code==='KeyZ')GM.lookBack(1);else if(e.code==='KeyR')GM.reset();else if(e.code==='KeyF')doWalk();else if(e.code==='KeyQ')become();else if(e.code==='KeyV')callCar();
+    else if(e.code==='KeyC')flashTip('View: '+GM.cam()+'.');else if(e.code==='KeyZ')GM.lookBack(1);else if(e.code==='KeyR'||e.code==='CapsLock'){if(GM.G.walk)setRunM(!RUNM,true);else if(e.code==='KeyR')GM.reset()}else if(e.code==='KeyF')doWalk();else if(e.code==='KeyQ')become();else if(e.code==='KeyV')callCar();
     else if(e.code==='KeyN')doHorn();else if(e.code==='KeyO')flashTip('Headlights: '+LF.lights()+'.');else if(e.code==='KeyU')doRadio();
     else if(e.code==='KeyT'){GM.setClock(GM.clock.h+1);flashTip('It is now '+GM.hhmm(GM.clock.h)+'.')}
     else if(e.code==='KeyE'||e.code==='Enter'){if(useE())e.preventDefault()}},true);
@@ -3347,6 +3352,7 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
    const end=e=>{if(e.pointerId!==sid)return;sid=null;tch.steer=0;knob.style.transform=''};st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);
    for(const[id,k]of[['gas','gas'],['brake','brk']]){const b=$(id),up=()=>{tch[k]=0;b.classList.remove('on')};b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);tch[k]=1;b.classList.add('on')});
      b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up)}
+   $('runb').addEventListener('click',()=>setRunM(!RUNM,true));setRunM(RUNM,false);
    drv.addEventListener('contextmenu',e=>e.preventDefault())}
   function startDrive(from){if(driving)return;if(state==='book')unpick(true);closeSheet(true);
     backY=scrollY;driving=true;GM.begin(from||'plaza');body.classList.add('driving');body.classList.remove('inlib');document.documentElement.style.overflow='hidden';drv.hidden=false;enterBtn.hidden=hubBtn.hidden=true;lastZ=null;lastH=-2;lastWalk=null;
@@ -3362,7 +3368,7 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
       requestAnimationFrame(()=>requestAnimationFrame(()=>veil.classList.remove('on')))},360)}
   function driveFrame(dt,time){const z0={thr:0,brk:0,steer:0,turn:0,strafe:0,hb:false,run:false},gp=padRead();
     const inp=paused?z0:{thr:Math.max(keys.u?1:0,tch.gas,gp.thr),brk:Math.max(keys.d?1:0,tch.brk,gp.brk),steer:Math.max(-1,Math.min(1,(keys.l||keys.tl?1:0)-(keys.r||keys.tr?1:0)-tch.steer-gp.steer)),
-      turn:Math.max(-1,Math.min(1,(keys.tl?1:0)-(keys.tr?1:0)-tch.steer-gp.turn)),strafe:(keys.r?1:0)-(keys.l?1:0)+gp.strafe,hb:!!keys.hb||gp.hb,run:!!keys.run||gp.run};
+      turn:Math.max(-1,Math.min(1,(keys.tl?1:0)-(keys.tr?1:0)-tch.steer-gp.turn)),strafe:(keys.r?1:0)-(keys.l?1:0)+gp.strafe,hb:!!keys.hb||gp.hb,run:!!keys.run||RUNM||gp.run,sprint:RUNM&&(!!keys.run||gp.run)};
     const t=GM.tick(dt,inp,time);lastT=t;{const S6=GM.stats;INK.on=S6.ink===1||(S6.ink!==0&&!low)}INK.render(xs.scene,xs.cam);
     const k=Math.round(t.kmh);if(k!==lastK){lastK=k;kmhEl.textContent=k}const gr=t.walk?'On foot':t.rev?'R':'D';if(gr!==lastGear){lastGear=gr;gearEl.textContent=gr}
     if(t.walk!==lastWalk){lastWalk=t.walk;setWalkUI(t.walk)}

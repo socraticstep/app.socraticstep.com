@@ -52,7 +52,8 @@ The page loads Three.js 0.186.0 from jsDelivr and the Anek Bangla font from Goog
 | Key | Action |
 | --- | --- |
 | W A S D | Walk |
-| Shift | Run |
+| Shift (hold) | Run, or sprint while running mode is on |
+| R or Caps Lock | Running mode on or off (phones: the Run button) |
 | F | Get back in your car |
 | E | Use what is in front of you, or go into your home |
 | V | Call your car |
