@@ -11,6 +11,7 @@ const need = ['index.html', 'people/LICENSE.txt'];
 for (let i = 0; i < 10; i++) need.push(`people/p${i}.js`, `people/p${i}.webp`, `people/face/p${i}.webp`);
 for (let i = 0; i < 16; i++) need.push(`people/q${i}.glb`, `people/q${i}.webp`, `people/face/q${i}.webp`);
 need.push('people/anim_m.js', 'people/anim_f.js');
+need.push('vehicles/fleet.bin', 'vehicles/atlas.png', 'vehicles/paint.png', 'vehicles/orm.png', 'vehicles/lights.png', 'vehicles/LICENSE.txt');
 let failed = 0;
 for (const f of need) {
   try { await access(join(ROOT, f)); } catch { console.error(`Missing: ${f}`); failed++; }
