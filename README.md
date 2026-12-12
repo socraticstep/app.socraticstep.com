@@ -1,0 +1,99 @@
+# Stacks City
+
+A 3D open-world city that runs in the browser. You pick a character, a car and a home, then drive, walk or ride the maglev around the city. The course library is one place inside it, along with eight subject learning hubs. The city has people at work, traffic, weather, police and fines, races, and homes you can walk into.
+
+Built with [Three.js](https://threejs.org). The whole game is one page (`index.html`), so there is no build step.
+
+## Run it locally
+
+You need Node.js 18 or newer.
+
+```bash
+npm start
+```
+
+Then open http://localhost:8080. To use another port, run `npm start -- 3000`.
+
+The page has to be served over HTTP, not opened as a file, because it loads its 3D people as modules. Any static file server works, for example `python3 -m http.server`.
+
+To check that every file is present and that the main script parses:
+
+```bash
+npm run check
+```
+
+## Deploy
+
+Upload the game's files to any static host (GitHub Pages, Netlify, Cloudflare Pages, Vercel, or your own server):
+
+- `index.html`
+- `people/` (the models and their licence)
+
+The page loads Three.js 0.186.0 from jsDelivr and the Anek Bangla font from Google Fonts, so visitors need internet access to those.
+
+## Controls
+
+**Driving**
+
+| Key | Action |
+| --- | --- |
+| W A S D | Drive and steer |
+| Space | Handbrake |
+| F | Get out and walk |
+| C | Change the camera view |
+| Drag, or the right stick | Look around |
+| Z (hold) | Look back |
+| N | Horn |
+| O | Headlights |
+| U | Radio |
+
+**On foot**
+
+| Key | Action |
+| --- | --- |
+| W A S D | Walk |
+| Shift | Run |
+| F | Get back in your car |
+| E | Use what is in front of you, or go into your home |
+| V | Call your car |
+| Q | Become someone in the crowd |
+| C | Over the shoulder or first person |
+
+**Anywhere**
+
+| Key | Action |
+| --- | --- |
+| Esc | Menu |
+| M | City map |
+| I | Camera and light settings |
+| J | Jobs |
+| G | Garage |
+| H | Homes |
+| L | Licence |
+| X | Your car |
+| B | Goals |
+
+A game controller works too. On a phone, use the on-screen controls.
+
+## Camera and light
+
+Press I to open the Camera and light panel. It holds four car views (close chase, far chase, front and street cameras), the on-foot view, camera distance, height, field of view, shake and look-around. For light, it holds brightness, shadows, time of day, clock speed, weather, street lights, headlights and the lights at home. Your choices are saved with your game.
+
+## Saving
+
+The game saves in your browser's local storage. It keeps three save slots, and each one can be exported as a code and imported again.
+
+## Project layout
+
+```
+index.html          the game: page, styles and code
+people/             3D people (glTF in JS modules) with packed textures
+people/LICENSE.txt  MIT licence for the people models
+scripts/serve.mjs   local static server with no dependencies
+scripts/check.mjs   checks the files and the main script
+CREDITS.md          third-party work and licences
+```
+
+## Credits
+
+Stacks City is an original game: its design, names, map and art were made for it. See [CREDITS.md](CREDITS.md) for the libraries, models, font and open-source projects behind it.
