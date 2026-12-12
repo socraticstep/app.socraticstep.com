@@ -1,0 +1,10 @@
+{
+  "redirects": [
+    {
+      "source": "/:path(.*)",
+      "has": [{ "type": "host", "value": "app.socraticstep.com" }],
+      "destination": "https://play.socraticstep.com/:path",
+      "permanent": true
+    }
+  ]
+}

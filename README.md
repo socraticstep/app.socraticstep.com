@@ -4,6 +4,8 @@ A 3D open-world city that runs in the browser. You pick a character, a car and a
 
 Built with [Three.js](https://threejs.org). The whole game is one page (`index.html`), so there is no build step.
 
+Play it at https://play.socraticstep.com. The old address, app.socraticstep.com, sends visitors there.
+
 ## Run it locally
 
 You need Node.js 18 or newer.
