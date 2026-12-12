@@ -1,8 +1,26 @@
-3D people in this page
+3D people in this game
 
-The people are avatars from the Microsoft Rocketbox avatar library
-(https://github.com/microsoft/Microsoft-Rocketbox), converted to glTF with
-their textures packed into one image each. They are used under the MIT License:
+Every person in the game is an avatar from the Microsoft Rocketbox avatar
+library (https://github.com/microsoft/Microsoft-Rocketbox), and they move with
+that library's motion-capture animations. Files in this folder:
+
+  p0-p9      Adults: Female_Adult_02, 06, 10, 12, 14 and Male_Adult_09, 10,
+             12, 13, 02 (base64 GLB in .js plus a packed .webp texture)
+  q0-q15     Professions/Police_Male_03, Police_Male_07, Medical_Female_01,
+             Medical_Male_01, Construction_Male_01, Fire_Male_01,
+             Security_Male_01, Gardener_Male_01, Chef_Female_01,
+             Delivery_Male_01, Business_Male_01, Business_Female_01,
+             Sports_Male_04, Sports_Female_02, Children/Male_Child_01,
+             Female_Child_01 (meshopt-compressed .glb plus a packed .webp)
+  anim_m.js  15 male and 15 female animations from Assets/Animations
+  anim_f.js  (idle, look around, waiting, walk, slow walk, run, talk,
+             listen, texting, sitting, crouching, working, clapping, waving,
+             dancing), resampled and packed as 16-bit keys
+  face/      Portraits cropped from each avatar's preview render
+
+The avatars were converted from FBX to glTF, weapons were removed from the
+uniformed models, and each avatar's textures were packed into one image.
+They are used under the MIT License:
 
 MIT License
 
