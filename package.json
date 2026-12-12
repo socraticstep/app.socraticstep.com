@@ -1,0 +1,14 @@
+{
+  "name": "app.socraticstep.com",
+  "version": "17.0.0",
+  "description": "Stacks City: a 3D open-world city with a course library inside, built with Three.js",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "check": "node scripts/check.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

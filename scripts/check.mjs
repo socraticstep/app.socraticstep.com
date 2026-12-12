@@ -1,0 +1,28 @@
+// Checks that the game's files are all present and that its main script parses.
+// Usage: node scripts/check.mjs
+import { readFile, access, writeFile, mkdtemp, rm } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const need = ['index.html', 'people/LICENSE.txt'];
+for (let i = 0; i < 10; i++) need.push(`people/p${i}.js`, `people/p${i}.webp`);
+let failed = 0;
+for (const f of need) {
+  try { await access(join(ROOT, f)); } catch { console.error(`Missing: ${f}`); failed++; }
+}
+const html = await readFile(join(ROOT, 'index.html'), 'utf8');
+const m = html.match(/<script type="module">([\s\S]*?)<\/script>/);
+if (!m) { console.error('No module script found in index.html'); failed++; }
+else {
+  const dir = await mkdtemp(join(tmpdir(), 'stacks-check-'));
+  const file = join(dir, 'main.mjs');
+  await writeFile(file, m[1]);
+  try { execFileSync(process.execPath, ['--check', file], { stdio: 'inherit' }); }
+  catch { console.error('The main script does not parse'); failed++; }
+  await rm(dir, { recursive: true, force: true });
+}
+if (failed) { console.error(`${failed} problem(s) found`); process.exit(1); }
+console.log(`All ${need.length} files present and the main script parses.`);
