@@ -81,7 +81,7 @@ A game controller works too. On a phone, use the on-screen controls.
 
 The city runs its transport on its own, whether or not you ride it.
 
-- **City buses:** three lines (Airport Line, Harbour Line, Old Town Circle) stop at their own stops for a few seconds. Stand at a stop and press E to wait, then E again to get off at the next stop. A ride costs 2 credits.
+- **City buses:** eight lines reach every district: Airport Line (over the Garden Flyover), Harbour Line, Old Town Circle, Tech Park Line, Crosstown Line, Garden Line, Airport Loop (through the Runway Underpass) and Old Town Line. There are 74 stops, four of them shared by two lines, and 26 buses on desktop (10 on phones). Each stop has a glass shelter with a canopy light, benches where people wait, a network map, a line totem and a live board near you that shows the next bus of each line. Stand at a stop and press E to wait for the next bus of any line that stops there, then E again to get off at the next stop. A ride costs 2 credits. The full map (M) draws every line and lists them so you can jump to one.
 - **Metro:** the Red line and the Blue line run underground and shuttle between their stations. Use a station kiosk the same way. 4 credits.
 - **Maglev:** as before, from its stations.
 - **Harbour ferry:** a round trip from the Sea Port pier. 12 credits.
@@ -92,7 +92,7 @@ Beyond the river, the **Sea Port** has a container terminal with working cranes,
 
 ## Traffic and vehicles
 
-About 120 vehicles drive the city on desktop and about 50 on phones: cars, taxis, SUVs, vans, delivery trucks, pickups, flatbeds, a garbage truck, fire engines, ambulances, police cars, a digger, small city EVs, driverless robotaxis, motorbikes and e-bikes, plus the three bus lines. Every vehicle is modelled in code for the game (see `tools/vehicles`), with clearcoat paint and tinted glass that reflect the skyline, a cabin you can see through the windows, seats and a dashboard, headlamps and tail lamps that light up at night, alloy wheels, number plates and liveries. After dark every vehicle's headlamps and tail lamps glow, tail lamps brighten while a car brakes or waits, and robotaxis show a teal sensor ring on the roof.
+About 120 vehicles drive the city on desktop and about 50 on phones: cars, taxis, SUVs, vans, delivery trucks, pickups, flatbeds, a garbage truck, fire engines, ambulances, police cars, a digger, small city EVs, driverless robotaxis, motorbikes and e-bikes, plus the city buses. Every vehicle is modelled in code for the game (see `tools/vehicles`), with clearcoat paint and tinted glass that reflect the skyline, a cabin you can see through the windows, seats and a dashboard, headlamps and tail lamps that light up at night, alloy wheels, number plates and liveries. After dark every vehicle's headlamps and tail lamps glow, tail lamps brighten while a car brakes or waits, and robotaxis show a teal sensor ring on the roof.
 
 - **Roads:** every street is a lane graph with one lane each way. Vehicles keep left, turn on curves through junctions, stop at red and amber signals, queue behind each other, give way at junctions with no signals, and take the Garden Flyover and the Runway Underpass. E-bikes and the digger stay off both.
 - **Service vehicles:** ambulances, fire engines and police cars go out on calls now and then, with flashing lights, and drive through red lights.
