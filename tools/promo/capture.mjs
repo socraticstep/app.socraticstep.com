@@ -35,13 +35,18 @@ page.on('console', m => m.type() === 'error' && errs.push(m.text()));
 await page.goto('http://127.0.0.1:4173/');
 await page.locator('#boot').waitFor({ state: 'detached', timeout: 240_000 });
 log('city built');
-await page
-  .getByRole('button', { name: /^(Play|New game)$/ })
-  .first()
-  .click();
-for (const next of ['Next: your vehicle', 'Next: your home']) await page.getByRole('button', { name: next }).click();
-await page.getByRole('button', { name: 'Start the game' }).click();
-await page.locator('#ttl').waitFor({ state: 'hidden' });
+// Software graphics can take seconds per frame while the full city draws behind the menus,
+// so Playwright's "stable" check may never pass: press the buttons through the page instead.
+const press = async name => {
+  const b = page.getByRole('button', { name }).first();
+  await b.waitFor({ state: 'attached', timeout: 180_000 });
+  await b.evaluate(el => el.click());
+  log('pressed', String(name));
+  await page.waitForTimeout(800);
+};
+await press(/^(Play|New game)$/);
+for (const next of ['Next: your vehicle', 'Next: your home', 'Start the game']) await press(next);
+await page.locator('#ttl').waitFor({ state: 'hidden', timeout: 180_000 });
 await page.waitForTimeout(1500);
 await page.evaluate(() => window.__vt.go());
 log('playing, virtual time on');
