@@ -30,13 +30,46 @@ test('look at the people in the streets', async ({ page }) => {
   await page.getByRole('button', { name: 'Start the game' }).click();
   await page.waitForTimeout(5000);
   await shot(page, 'start');
-  type W = { __stacks?: { game: () => { watch: (i: unknown) => number; cam: () => string } } };
+  type W = {
+    __stacks?: {
+      game: () => {
+        watch: (i: unknown) => number;
+        cam: () => string;
+        crowdNear: (r: number) => [number, number, string, number, number, number][];
+      };
+    };
+  };
+  const overlaps = async (label: string) => {
+    const l = await page.evaluate(() => (window as unknown as W).__stacks?.game().crowdNear(70) ?? []);
+    let close = 0;
+    let same = 0;
+    for (const [i, p] of l.entries())
+      for (const q of l.slice(i + 1)) {
+        if (p[4] || q[4] || p[5] || q[5]) continue;
+        const d = Math.hypot(p[0] - q[0], p[1] - q[1]);
+        if (d < 0.5) close++;
+        if (d < 0.05) same++;
+      }
+    console.log(`@@STAT ${label} people=${l.length} under0.5m=${close} same=${same}`);
+  };
+  await overlaps('start');
   for (let k = 0; k < 5; k++) {
     const i = await page.evaluate(() => (window as unknown as W).__stacks?.game().watch('next') ?? -2);
     await page.waitForTimeout(3500);
     await shot(page, `watch${k}-${i}`);
   }
+  await overlaps('after-watch');
   await page.evaluate(() => (window as unknown as W).__stacks?.game().watch(-1));
+  await page.keyboard.down('KeyW');
+  await page.waitForTimeout(2500);
+  await shot(page, 'drive1');
+  await page.waitForTimeout(2500);
+  await shot(page, 'drive2');
+  await page.keyboard.up('KeyW');
+  await page.keyboard.down('Space');
+  await page.waitForTimeout(2000);
+  await page.keyboard.up('Space');
+  await overlaps('after-drive');
   await page.keyboard.press('KeyF');
   await page.waitForTimeout(1500);
   await page.keyboard.down('KeyW');

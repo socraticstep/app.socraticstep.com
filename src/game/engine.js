@@ -2260,7 +2260,27 @@ async function buildExterior(THREE,{renderer,low}){
         if(P.seat){P.seat.busy=1;a.seat=P.seat}if(t&&Math.hypot(t.x-a.x,t.z-a.z)<200&&r3()<.6){a.x=t.x;a.z=t.z;arrive(a);a.until=CLK.tm+q3(1,P.t)}else startPlan(a)}}
     for(const a of AG)if(a.kid){a.x=a.kid.x+.6;a.z=a.kid.z}}
   const _pm=new THREE.Matrix4(),ZERO=new THREE.Matrix4().makeScale(0,0,0),_ks=V();let pDirty=1;
+  /* personal space: people near the camera never stand or walk inside each other. Two who pick the same spot end up side by side */
+  const SPG=new Map(),SPL=[];let spT=0;
+  function space(dt){if((spT+=dt)<.05)return;const h=spT;spT=0;const cx=cam.position.x,cz=cam.position.z,R=low?45:70;SPG.clear();SPL.length=0;
+    for(let i=0;i<pplOn;i++){const a=AG[i];if(a.off||a.hid||a.ctl||a.kid||a.pose===1||a.pose===6||a.seat)continue;if(Math.abs(a.x-cx)>R||Math.abs(a.z-cz)>R)continue;
+      const k=Math.floor(a.x)*8192+Math.floor(a.z);let l=SPG.get(k);if(!l)SPG.set(k,l=[]);l.push(i);SPL.push(i)}
+    const mx=Math.min(.12,h*1.6);
+    for(const i of SPL){const a=AG[i],gx=Math.floor(a.x),gz=Math.floor(a.z),ra=.34*(a.sc||1);
+      for(let ox=-1;ox<=1;ox++)for(let oz=-1;oz<=1;oz++){const l=SPG.get((gx+ox)*8192+gz+oz);if(!l)continue;
+        for(const j of l){if(j<=i)continue;const b=AG[j],m=ra+.34*(b.sc||1);let dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);if(d>=m)continue;
+          if(d<1e-3){const t=(i*2.399+j*.7)%6.283;dx=Math.cos(t);dz=Math.sin(t)}else{dx/=d;dz/=d}
+          const push=Math.min(mx,m-d),wa=a.st==='walk'?1:.4,wb=b.st==='walk'?1:.4,f=push/(wa+wb);a.x-=dx*f*wa;a.z-=dz*f*wa;b.x+=dx*f*wb;b.z+=dz*f*wb}}}}
+  /* your car coming: people in its way step aside instead of being driven through */
+  function dodge(dt,me){if(me.v<.8)return;const fx=me.fx,fz=me.fz,ahead=2.6+me.v*1.3;
+    for(let i=0;i<pplOn;i++){const a=AG[i];if(a.off||a.hid||a.ctl||a.kid)continue;const dx=a.x-me.x,dz=a.z-me.z;if(Math.abs(dx)>ahead+3||Math.abs(dz)>ahead+3)continue;
+      const al=dx*fx+dz*fz;if(al<-2.6||al>ahead)continue;const la=dx*fz-dz*fx,need=1.75;if(Math.abs(la)>=need)continue;
+      const sg=Math.abs(la)<.05?((i&1)?1:-1):Math.sign(la),inside=al<2.6;
+      const nl=inside?sg*need:sg*Math.min(need,Math.abs(la)+dt*(me.v>8?5.5:3.6));const d=nl-la;a.x+=fz*d;a.z+=-fx*d;
+      if(a.seat&&inside){a.seat.busy=0;a.seat=null;a.pose=0;a.st='idle'}
+      if(a.st!=='walk')a.ry=Math.atan2(-dx,-dz)}}
   function simPeople(dt,me){const gm=dt*(CLK.run?CLK.sp:30)/60;CLK.tm+=gm;let ch=0;recycle(dt);
+    space(dt);if(me&&me.on&&!me.w&&!me.rd)dodge(dt,me);
     for(let i=0;i<AG.length;i++){const a=AG[i];if(i>=pplOn){if(!a.off){a.off=1;pplI.setMatrixAt(i,ZERO);if(a.seat){a.seat.busy=0;a.seat=null}}continue}if(a.off){a.off=0;if(!a.kid)startPlan(a)}
       if(a.ctl){continue}
       if(a.kid){const p=a.kid;if(p.off){a.hid=1}else{const sx=Math.cos(p.ry),sz=-Math.sin(p.ry);a.x=p.x+sx*.62-Math.sin(p.ry)*.05;a.z=p.z+sz*.62-Math.cos(p.ry)*.05;a.ry=p.ry;a.hid=p.hid;a.mv=p.mv;a.pose=p.pose===1||p.pose===4||p.pose>4?0:p.pose===3?0:p.pose;a.st=p.st==='walk'?'walk':'do';a.act=p.ctl?'Waiting for '+p.name:'Out with '+p.name}}
@@ -2276,7 +2296,7 @@ async function buildExterior(THREE,{renderer,low}){
         else{a.hid=0;startPlan(a)}}
       if(a.pose!==aPose.array[i]||a.mv!==aMv.array[i]){aPose.array[i]=a.pose;aMv.array[i]=a.mv;ch=1}
       if(a.hid){pplI.setMatrixAt(i,ZERO);continue}
-      let x=a.x,z=a.z;if(me&&me.on&&a.st==='walk'&&!a.kid){const dx=x-me.x,dz=z-me.z,d=Math.hypot(dx,dz),r=me.w?1.1:me.v>6?0:3.4;if(d<r&&d>.01){x+=dx/d*(r-d);z+=dz/d*(r-d);a.x=x;a.z=z}}
+      let x=a.x,z=a.z;if(me&&me.on&&me.w&&a.st==='walk'&&!a.kid){const dx=x-me.x,dz=z-me.z,d=Math.hypot(dx,dz),r=1.1;if(d<r&&d>.01){x+=dx/d*(r-d);z+=dz/d*(r-d);a.x=x;a.z=z}}
       q4.setFromAxisAngle(Y,a.ry);_pm.compose(_v.set(x,0,z),q4,a.sc!==1?_ks.setScalar(a.sc):one);pplI.setMatrixAt(i,_pm)}
     if(ch){aPose.needsUpdate=true;aMv.needsUpdate=true}pplI.instanceMatrix.needsUpdate=true}
   function setProp(i,b){AG[i].pr=b;if(typeof rbProp==='function')rbProp(i);else{aProp.array[i]=b;aProp.needsUpdate=true}}
@@ -3306,7 +3326,7 @@ async function buildExterior(THREE,{renderer,low}){
     if(!G.walk){const n=Math.max(1,Math.ceil(dt/.011)),h=dt/n,ci=busy?idle:inp;for(let i=0;i<n;i++){physics(h,DMG.pull?pullInp(ci):ci);pathC();imp=Math.max(imp,collide())}}
     else{G.vx*=.8;G.vz*=.8;G.vf*=.8;if(G.ride){if(G.ride.tr)AV.visible=false}else walkStep(dt,busy?idle:v5inp(inp))}
     if(G.ride)rideStep();
-    ppos.on=true;ppos.w=G.walk;ppos.y=G.walk?0:G.y;ppos.rd=!!(G.ride&&G.ride.tr);ppos.v=G.walk?0:Math.abs(G.vf);ppos.x=G.walk?W.x:G.x;ppos.z=G.walk?W.z:G.z;
+    ppos.on=true;ppos.w=G.walk;{const sg=G.vf<0?-1:1;ppos.fx=Math.cos(G.h)*sg;ppos.fz=-Math.sin(G.h)*sg}ppos.y=G.walk?0:G.y;ppos.rd=!!(G.ride&&G.ride.tr);ppos.v=G.walk?0:Math.abs(G.vf);ppos.x=G.walk?W.x:G.x;ppos.z=G.walk?W.z:G.z;
     govStep();npcStep(dt);dmgFrame(dt);cityStep(dt,t);GLW.step(t);bsStep(t);mbStep(t);jobStep();if(G.on)lifeStep(dt,imp);audStep(dt);
     if(EVT.on&&CLK.tm>EVT.until){EVT.on=false;eRing.visible=false}
     if(imp>2.5)G.shake=Math.min(1,G.shake+imp*.05);if(imp>3&&body.classList.contains('coarse')&&STATS.buzz!==0&&navigator.vibrate&&t-(G.buzzT||0)>.6){G.buzzT=t;try{navigator.vibrate(Math.min(60,Math.round(imp*6)))}catch(e){}}if(imp>6&&t-crashT>4){crashT=t;cev('crash',{...pxz(),v:Math.round(imp)})}G.shake*=Math.exp(-dt*5);
@@ -3368,7 +3388,7 @@ async function buildExterior(THREE,{renderer,low}){
   return{scene,cam,update,refl:()=>{try{RFL.draw()}catch(e){RFL.off=true;console.warn('Wet road reflections turned off:',e&&e.message)}},game:{begin,end,tick,reset,cam:()=>{if(G.walk)G.fp=!G.fp;else{G.cm=((G.cm|0)+1)%4;CAMX.sc=null;CAMX.oy=CAMX.op=0}return G.walk?(G.fp?'first person':'over the shoulder'):['close chase','far chase','front view','street cameras'][G.cm]},lookBack:v=>{CAMX.back=v?1:0},camx:CAMX,lampMode:()=>lampMode,map,G,walk:toggleWalk,look,travel,visit,visited:VIS,hubs:HUBS,
     clock:CLK,setClock,setSpeed:s=>{CLK.sp=s},setWeather,setTraffic:f=>{trafF=f;return setTraffic(f)},setCrowd,signals:o=>{sigOn=o},transit:(m,b,mt=true)=>{mgOn=m;busOn=b;mtOn=mt;setTraffic(trafF)},lamps:m=>{lampMode=m;lightAt(CLK.h)},
     life:{live:LIVE,ecoFlush,credits:()=>STATS.cr|0,where:()=>{const x=ppos.x,z=ppos.z;let pl='',bd=3600;for(const q of map.places){const d=(q[1]-x)**2+(q[2]-z)**2;if(d<bd){bd=d;pl=q[0]}}return{x,z,m:INSIDE.on?'inside':G.ride?String(G.ride.k||'maglev'):G.walk?'walk':'drive',car:STATS.car,place:pl}},gift:n=>{n=Math.round(+n||0);if(!(n>0)||!STATS.started)return false;STATS.cr+=ecoI('gift',n);saveStats();return true},cloud:{H:CLOUDH,out:cloudOut,in:cloudIn,raceBests},CHARS,LOOKS,PICKS:RBPICK,VEH,HOMES,DEAL,HQ,LIMIT,CAMS,newGame,applyAll,buyCar,sellCar,setCar,buyHome,rentHome,moveIn,endRent,sleep,hqPay,owned,homeOf,vehOf,chOf,route:(x,z,n)=>{LIFE.route=x==null?null:{x,z,n}},susp:()=>susp()?until(STATS.susp):null,wanted:()=>v4CH.on?v4CH.heat:0,enter:intEnter,leave:intLeave,nap:napHour,studyHome,preview,sndInit,beep,aui:audUi,audApply,units:()=>v4CH.u.filter(n=>!n.back&&!n.off).map(n=>n.p),slotInfo,useSlot,pickSlot,saveTo,delSlot,exportSave,saveCode,importSave,slot:()=>SLOT,chase:v4CH,int:INT,home:()=>LIFE.home,save:saveStats,applyCar,cond:condOf,repairCost,repair:repairCar,tow:towCar,eat,FOOD,races:raceInfo,raceStart,raceStop,horn,lights:setLights,radio:setRadio,stations:STNS.map(s=>s.n),goals:goalList,gMark},
-    event:cityEvent,watch,takeover,callCar,ride:rideStart,rideToggle,metroFirst:i=>{const S=MNET[i]&&MNET[i].ST[0],T=S&&S.T[0];return T?{n:S.n,x:T.x,z:T.z}:null},mtEta,busFirst:i=>{const s=BUSL[i]&&BUSL[i].S[0];return s?{n:s.n,x:s.B.T.x,z:s.B.T.z}:null},busEta,jobStart,jobStop,study,stats:STATS,hhmm,roles:ROLE,census,find:ro=>{const i=findRole(ro);if(i>=0)watch(i);return i},dbg:{v28:{PN,PE,PS,PX,PG,PSIG,RDS,AG,crossRoad,pRoute,pSeg,go:(i,x,z)=>go(AG[i],x,z),sigPh,redLeft,SJ,sgT:()=>sgT,NPC,ROLE},v26:{MNET,MSTA,MTR,MXS,MZ,MCR,MBD,MI,mtEta,mtP,metroD,mtOn:()=>mtOn},v25:{BUSL,BSTOP,BSV,busEta},v24:{RFL,GLW,WX,ENVB},v22:{det:DET,str:STR,trees:()=>TREES&&{n:TREES.n,cnt:TREES.cnt,st:TREES.st,kinds:TREES.kinds}},v21:{DMG:()=>DMG,npcHurt,heroKB:()=>heroKB(),DEB,PUF,wreck},v20:{TG,TL,TY,VT,VF:()=>!!VF,vRelocate,SPRK,LIFE,hero:()=>({body:curBody,heroM,hw:heroCol.hw,CO:[...CO],spin:G.spin,slip:G.slip,vis:hero.body.children.filter(c=>c.visible).length})},v19:{TXS,PLN,SHIPS,FER,XC,FLY,TUN,BUSL,FARE,yAt,BOARD,stationAt},v17:{renderer,chaseStart,chaseEnd,IX,IZ,CAMX,carCam,colAt,COL,RIV,INT,INSIDE,sun,hemi,lightAt,intStep,BRI,camBlock,bonnet,STATS},RG,gather,nearL:()=>near,hit,hN,W,ppos,AG,SIG,PN,PE,SPOT,SEAT,STALL,NPC,TRAINS,BOARD,WX,EVT,SITES,CARTS,BUSK,POSTS,FIRE,PARKW,FOC}}}}
+    event:cityEvent,watch,takeover,crowdNear:r=>{const o=[],cx=cam.position.x,cz=cam.position.z;for(let i=0;i<pplOn;i++){const a=AG[i];if(!a.off&&!a.hid&&Math.hypot(a.x-cx,a.z-cz)<r)o.push([+a.x.toFixed(2),+a.z.toFixed(2),a.st,a.pose,a.kid?1:0,a.seat?1:0])}return o},callCar,ride:rideStart,rideToggle,metroFirst:i=>{const S=MNET[i]&&MNET[i].ST[0],T=S&&S.T[0];return T?{n:S.n,x:T.x,z:T.z}:null},mtEta,busFirst:i=>{const s=BUSL[i]&&BUSL[i].S[0];return s?{n:s.n,x:s.B.T.x,z:s.B.T.z}:null},busEta,jobStart,jobStop,study,stats:STATS,hhmm,roles:ROLE,census,find:ro=>{const i=findRole(ro);if(i>=0)watch(i);return i},dbg:{v28:{PN,PE,PS,PX,PG,PSIG,RDS,AG,crossRoad,pRoute,pSeg,go:(i,x,z)=>go(AG[i],x,z),sigPh,redLeft,SJ,sgT:()=>sgT,NPC,ROLE},v26:{MNET,MSTA,MTR,MXS,MZ,MCR,MBD,MI,mtEta,mtP,metroD,mtOn:()=>mtOn},v25:{BUSL,BSTOP,BSV,busEta},v24:{RFL,GLW,WX,ENVB},v22:{det:DET,str:STR,trees:()=>TREES&&{n:TREES.n,cnt:TREES.cnt,st:TREES.st,kinds:TREES.kinds}},v21:{DMG:()=>DMG,npcHurt,heroKB:()=>heroKB(),DEB,PUF,wreck},v20:{TG,TL,TY,VT,VF:()=>!!VF,vRelocate,SPRK,LIFE,hero:()=>({body:curBody,heroM,hw:heroCol.hw,CO:[...CO],spin:G.spin,slip:G.slip,vis:hero.body.children.filter(c=>c.visible).length})},v19:{TXS,PLN,SHIPS,FER,XC,FLY,TUN,BUSL,FARE,yAt,BOARD,stationAt},v17:{renderer,chaseStart,chaseEnd,IX,IZ,CAMX,carCam,colAt,COL,RIV,INT,INSIDE,sun,hemi,lightAt,intStep,BRI,camBlock,bonnet,STATS},RG,gather,nearL:()=>near,hit,hN,W,ppos,AG,SIG,PN,PE,SPOT,SEAT,STALL,NPC,TRAINS,BOARD,WX,EVT,SITES,CARTS,BUSK,POSTS,FIRE,PARKW,FOC}}}}
 
 
 let GM_REF=null;
