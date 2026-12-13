@@ -17,6 +17,11 @@ Production architecture. The game plays the same; how it is built, tested and sh
 - Docs: architecture, decisions, setup, deploy and release, runbook, security, saves.
 - `Strict-Transport-Security` and `Permissions-Policy` headers; long-term caching for hashed bundles.
 
+Fixed
+
+- The crowd of people walking around town did not draw: its shader was written for an older Three.js color slot, and browsers rejected it. Found by the new browser tests.
+- Shader errors in error reports now include the compiler's message.
+
 ## v38
 
 Every device: safe areas, bottom sheets on phones, larger touch targets, Settings > Screen, add to home screen.

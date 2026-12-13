@@ -2146,7 +2146,8 @@ async function buildExterior(THREE,{renderer,low}){
         if(aPose>.5&&aPose<1.5)transformed.y-=.45;
         if(pb<17.5||pb>18.5)transformed.y+=abs(sw)*.035*mv*amp*(aPose>5.5&&aPose<6.5?0.:1.);`)
       .replace('#include <color_vertex>',`#if defined(USE_COLOR)&&defined(USE_INSTANCING_COLOR)
-        vColor=aCl>2.5?aSkin:aCl>1.5?aBot:aCl>.5?instanceColor.rgb:color.rgb;
+        vec3 pc=aCl>2.5?aSkin:aCl>1.5?aBot:aCl>.5?instanceColor.rgb:color.rgb;
+        vColor=vec4(pc,1.0);
         #endif`)};
    pplI=new THREE.InstancedMesh(G0,mat,N);pplI.userData.dyn=1;pplI.frustumCulled=false;pplI.castShadow=false;
    const BI=RI('Busker'),FV=RI('Food vendor'),CW=RI('Construction worker'),SG=RI('Security guard'),RES2=RI('Resident');let ci=0,bi=0,si=0,par=null;
