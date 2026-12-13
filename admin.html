@@ -8,60 +8,153 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--con:#e6eaed;--paper:#f6f8f9;--ink:#12171c;--mute:#5d6a74;--sig:#3fd8c8;--sigd:#138c80;--line:rgba(18,23,28,.14);--bad:#b8402a;--warn:#a86a00}
+:root{color-scheme:light;
+ --page:#e8ecef;--panel:#ffffff;--raise:#f4f6f8;--ink:#161c22;--mute:#5a6672;--faint:#8a949d;--line:#dbe0e4;--line2:#c9d0d5;
+ --l-watch:#257de0;--l-players:#00a888;--l-inbox:#e76624;--l-run:#6a4ce2;
+ --s1:#257de0;--s2:#f47230;--s3:#00b894;--grid:#e7eaed;--axis:#c2c8cd;--tickc:#666f78;
+ --good:#0a7d1f;--goodbg:#dcf3e0;--warn:#8a5a00;--warnbg:#fbedc8;--bad:#b3322f;--badbg:#f8dcda;--neutbg:#e6eaed;
+ --q1:#cce3fd;--q2:#9dc8f7;--q3:#6aabf1;--q4:#338ced;--q5:#2370cd;--q6:#0f4a96;
+ --side:#f7f8f9;--sel:#e3ebf6;--focus:#1b64be;--shadow:0 1px 0 rgba(16,24,32,.04)}
+:root[data-theme=dark]{color-scheme:dark;
+ --page:#121619;--panel:#1a1f24;--raise:#21272d;--ink:#e9edf0;--mute:#a1abb4;--faint:#77828c;--line:#2b3238;--line2:#39424a;
+ --l-watch:#338ced;--l-players:#00a888;--l-inbox:#e76624;--l-run:#9887ef;
+ --s1:#338ced;--s2:#e76624;--s3:#00a888;--grid:#2a3036;--axis:#474f57;--tickc:#9aa4ad;
+ --good:#53c556;--goodbg:#173a22;--warn:#f2c14e;--warnbg:#3d3115;--bad:#f07b7b;--badbg:#45201f;--neutbg:#2a3036;
+ --q1:#16314f;--q2:#1b4a7a;--q3:#1f62a8;--q4:#2f7fd8;--q5:#5ea2ee;--q6:#a9cdf7;
+ --side:#161a1e;--sel:#22344a;--focus:#6aabf1;--shadow:none}
 *{box-sizing:border-box}
-body{margin:0;background:var(--con);color:var(--ink);font:15px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
-header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px clamp(14px,3vw,32px);background:var(--ink);color:#fff}
-header h1{margin:0;font-size:18px;letter-spacing:-.01em}
-header h1 i{font-style:normal;color:var(--sig)}
-header .who{margin-left:auto;font-size:13px;color:#c9d2d8}
-header button{background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff}
-nav{display:flex;gap:2px;overflow:auto;padding:0 clamp(14px,3vw,32px);background:#fff;border-bottom:1px solid var(--line)}
-nav a{padding:12px 14px;color:var(--mute);text-decoration:none;font-weight:700;white-space:nowrap;border-bottom:3px solid transparent}
-nav a[aria-current=page]{color:var(--ink);border-color:var(--sig)}
-main{padding:22px clamp(14px,3vw,32px) 60px;max-width:1180px}
-h2{margin:0 0 4px;font-size:24px;letter-spacing:-.01em}
-h3{margin:22px 0 8px;font-size:16px}
+html{background:var(--page)}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--focus)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+/* sidebar: the sections drawn as a metro line diagram */
+aside.side{position:sticky;top:0;height:100vh;overflow:auto;background:var(--side);border-right:1px solid var(--line);padding:18px 14px 24px}
+.brand{display:flex;align-items:center;gap:10px;margin:0 6px 20px;color:var(--ink);text-decoration:none}
+.brand svg{flex:none}
+.brand b{display:block;font-size:17px;line-height:1.1;letter-spacing:-.015em}
+.brand span{display:block;font-size:12px;color:var(--mute)}
+.line{position:relative;margin:0 0 14px;padding-left:4px}
+.line h4{margin:0 0 4px 30px;font-size:12px;font-weight:700;color:var(--mute)}
+.line ol{list-style:none;margin:0;padding:0;position:relative}
+.line ol::before{content:"";position:absolute;left:13px;top:12px;bottom:12px;width:4px;border-radius:2px;background:var(--lc)}
+.line li a{position:relative;display:flex;align-items:center;gap:10px;min-height:34px;padding:4px 10px 4px 30px;border-radius:7px;color:var(--ink);text-decoration:none;font-size:14.5px;font-weight:600}
+.line li a::before{content:"";position:absolute;left:9px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--side);border:3px solid var(--lc);box-sizing:border-box}
+.line li a:hover{background:var(--raise)}
+.line li a[aria-current=page]{background:var(--sel)}
+.line li a[aria-current=page]::before{width:16px;height:16px;margin-top:-8px;left:7px;background:var(--lc);box-shadow:0 0 0 3px var(--side)}
+.line li a .cnt{margin-left:auto;min-width:22px;padding:0 6px;border-radius:99px;font-size:12px;font-weight:800;text-align:center;background:var(--badbg);color:var(--bad)}
+.l-watch{--lc:var(--l-watch)}.l-players{--lc:var(--l-players)}.l-inbox{--lc:var(--l-inbox)}.l-run{--lc:var(--l-run)}
+/* top bar */
+header.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px clamp(14px,3vw,32px);background:color-mix(in srgb,var(--page) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.top .crumb{font-weight:700;font-size:15px}
+header.top .who{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);min-width:0}
+header.top .who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu{display:none}
+.scrim{display:none}
+main{padding:22px clamp(14px,3vw,32px) 64px;max-width:1280px}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin:0 0 18px}
+.ph h2{margin:0;font-size:28px;line-height:1.15;letter-spacing:-.02em}
+.ph p.lead{margin:6px 0 0;max-width:72ch;color:var(--mute)}
+.ph .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fresh{font-size:13px;color:var(--mute)}
+h2{margin:0 0 4px;font-size:22px;letter-spacing:-.015em}
+h3{margin:22px 0 8px;font-size:16px;letter-spacing:-.005em}
 p.lead{margin:0 0 18px;color:var(--mute)}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:16px;margin:0 0 14px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 18px}
-.stat{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px}
-.stat b{display:block;font-size:30px;line-height:1.1}
-.stat span{color:var(--mute);font-size:13px}
-table{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:8px;overflow:hidden}
-th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);background:#eef2f4}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:0 0 14px;box-shadow:var(--shadow)}
+.card>h3:first-child,.card .ch h3{margin-top:0}
+.ch{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.ch h3{margin:0}.ch .sub{font-size:13px;color:var(--mute)}
+/* KPI strip: tiles sit flush in one band, not separate floating cards */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:1px;margin:0 0 16px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stat{position:relative;display:block;background:var(--panel);padding:14px 16px 12px;color:inherit;text-decoration:none;min-width:0}
+a.stat:hover{background:var(--raise)}
+.stat b{display:block;font-size:28px;line-height:1.1;letter-spacing:-.02em;font-weight:700}
+.stat span{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.stat .mute.small{margin-top:4px}
+.stat .spark{display:block;width:100%;height:30px;margin-top:8px}
+.delta{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;vertical-align:4px}
+.delta.up{color:var(--good)}.delta.down{color:var(--bad)}.delta.flat{color:var(--mute)}
+/* health band on the overview */
+.health{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:0 0 16px;padding:12px 16px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.health .hi{display:flex;align-items:center;gap:8px;font-size:14px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--faint)}
+.dot.ok{background:var(--good)}.dot.warn{background:#d28e05}.dot.bad{background:var(--bad)}
+.dash{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.dash>*{margin:0}
+.c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;font-weight:700;color:var(--mute);background:var(--raise)}
 tr:last-child td{border-bottom:0}
-tr.pick{cursor:pointer}tr.pick:hover td{background:#e9f7f5}
+tr.pick{cursor:pointer}tr.pick:hover td{background:var(--sel)}
+.card table{border:0;border-radius:0}.card .wrap{margin:0 -18px -16px}.card .wrap table td:first-child,.card .wrap table th:first-child{padding-left:18px}
 .wrap{overflow:auto}
 button,select,input,textarea{font:inherit}
-button{min-height:36px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:700;cursor:pointer}
-button.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
-button.bad{color:var(--bad);border-color:rgba(184,64,42,.4)}
+button{min-height:36px;padding:0 14px;border-radius:7px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);font-weight:700;cursor:pointer}
+button:hover{background:var(--raise)}
+button.pri{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+button.pri:hover{opacity:.9}
+button.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
 button:disabled{opacity:.5;cursor:default}
-input,select,textarea{min-height:38px;border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:#fff;color:var(--ink)}
+input,select,textarea{min-height:38px;border:1px solid var(--line2);border-radius:7px;padding:6px 10px;background:var(--panel);color:var(--ink)}
 textarea{width:100%;min-height:80px}
 label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--mute)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:800;background:#e3e8eb;color:var(--mute)}
-.tag.on{background:#d3f4ef;color:var(--sigd)}.tag.bad{background:#f6dcd5;color:var(--bad)}.tag.warn{background:#f7e8c9;color:var(--warn)}
-.msg{min-height:22px;margin:8px 0 0;font-weight:700;color:var(--sigd)}.msg.err{color:var(--bad)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.grid2>.card{margin:0}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:700;background:var(--neutbg);color:var(--mute);white-space:nowrap}
+.tag.on{background:var(--goodbg);color:var(--good)}.tag.bad{background:var(--badbg);color:var(--bad)}.tag.warn{background:var(--warnbg);color:var(--warn)}
+.msg{min-height:22px;margin:8px 0 0;font-weight:700;color:var(--good)}.msg.err{color:var(--bad)}
 .mute{color:var(--mute)}.small{font-size:13px}
-.gate{max-width:440px;margin:8vh auto;padding:0 16px}
-.gate .card{padding:22px}
-.gate h1{margin:0 0 6px;font-size:26px}
+.gate{max-width:440px;margin:10vh auto;padding:0 16px}
+.gate .card{padding:24px}
+.gate h1{margin:10px 0 6px;font-size:26px;letter-spacing:-.02em}
 .gate .row button{flex:1}
-code{background:#e3e8eb;padding:1px 5px;border-radius:4px;font-size:13px;word-break:break-all}
+code{background:var(--raise);padding:1px 5px;border-radius:4px;font-size:13px;word-break:break-all}
 pre{white-space:pre-wrap;word-break:break-word;margin:0;font-size:12px;color:var(--mute)}
-.chart{position:relative}.chart svg{display:block;width:100%;height:auto}
-.tip{position:absolute;top:0;width:140px;padding:6px 8px;border-radius:6px;background:var(--ink);color:#fff;font-size:12px;pointer-events:none}
-.tip b{font-size:14px}
-details{margin-top:8px}details table{margin-top:6px}summary{cursor:pointer}
-.bars{display:grid;gap:6px}.bar{display:grid;grid-template-columns:minmax(80px,38%) 1fr auto;gap:8px;align-items:center;font-size:13px}
-.bk{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bt{height:10px;background:#e3e8eb;border-radius:4px;overflow:hidden}.bt i{display:block;height:100%;background:#257de0;border-radius:0 4px 4px 0}
-.bn{color:var(--mute);white-space:nowrap}
-.stat .mute.small{margin-top:4px}
+/* charts */
+.chart{position:relative}.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font:12px "Schibsted Grotesk",system-ui,sans-serif;fill:var(--tickc);font-variant-numeric:tabular-nums}
+.chart .gl{stroke:var(--grid);stroke-width:1}.chart .ax{stroke:var(--axis);stroke-width:1}
+.chart .m1{fill:var(--s1)}.chart .m2{fill:var(--s2)}.chart .m3{fill:var(--s3)}
+.chart .k1{stroke:var(--s1)}.chart .k2{stroke:var(--s2)}.chart .k3{stroke:var(--s3)}
+.chart .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chart .ar1{fill:var(--s1);opacity:.12}
+.chart .guide{stroke:var(--faint);stroke-width:1;stroke-dasharray:3 4}
+.chart .gtx{fill:var(--mute)}
+.chart .xh{stroke:var(--mute);stroke-width:1}
+.chart .pt{stroke:var(--panel);stroke-width:2}
+.chart .lab{fill:var(--ink);font-weight:700}
+.tip{position:absolute;top:0;z-index:3;min-width:130px;max-width:220px;padding:7px 9px;border-radius:7px;background:var(--ink);color:var(--panel);font-size:12px;line-height:1.35;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.tip b{font-size:14px}.tip .tr{display:flex;align-items:center;gap:6px}.tip i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 6px;font-size:13px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.sw1{background:var(--s1)}.sw2{background:var(--s2)}.sw3{background:var(--s3)}
+details{margin-top:8px}details table{margin-top:6px}summary{cursor:pointer;color:var(--mute);font-size:13px}
+.bars{display:grid;gap:7px}.bar{display:grid;grid-template-columns:minmax(80px,38%) 1fr auto;gap:10px;align-items:center;font-size:13.5px}
+.bk{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bt{height:10px;background:var(--raise);border-radius:4px;overflow:hidden}.bt i{display:block;height:100%;background:var(--s1);border-radius:0 4px 4px 0}
+.bn{color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.heat{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px}
+.heat i{display:block;height:30px;border-radius:3px;background:var(--q1)}
+.heatx{display:grid;grid-template-columns:repeat(8,1fr);font-size:12px;color:var(--mute);margin-top:4px}
+.split{display:flex;height:14px;gap:2px;border-radius:4px;overflow:hidden;margin:4px 0 10px}
+.split i{display:block;height:100%}
+.coh td.hc{text-align:center;font-weight:700}
+.empty{padding:18px;text-align:center;color:var(--mute);font-size:14px}
+@media (max-width:1100px){.c8,.c7,.c6,.c5,.c4{grid-column:span 12}}
+@media (max-width:900px){
+ .app{grid-template-columns:1fr}
+ aside.side{position:fixed;z-index:20;left:0;top:0;width:min(300px,86vw);transform:translateX(-102%);transition:transform .2s ease;box-shadow:0 0 40px rgba(0,0,0,.25)}
+ .app:not(.open) aside.side{visibility:hidden}
+ .app.open aside.side{transform:none}
+ .menu{display:inline-flex;align-items:center}
+ .app.open .scrim{display:block;position:fixed;inset:0;z-index:15;background:rgba(10,14,18,.35)}
+ .ph h2{font-size:24px}
+}
+@media (max-width:620px){header.top .who>span:first-child{display:none}.stat b{font-size:24px}main{padding-top:16px}.ph .tools{width:100%}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (forced-colors:active){.line ol::before,.bt i,.chart .m1,.chart .m2{forced-color-adjust:none}}
 </style>
 </head>
 <body>
@@ -187,48 +280,173 @@ function signInView(err) {
 
 async function signOut() { await S.sb.auth.signOut({ scope: 'local' }); }
 
-/* ---------- layout ---------- */
-let mainEl, navEl;
+/* ---------- layout ----------
+   The sections are drawn as a transit line diagram: four lines, one per kind of
+   work, each page a station. The current station is the filled one. */
+const LINES = [
+  ['watch', 'Watch the game', ['overview', 'analytics', 'perf', 'funnel', 'retention', 'economy', 'map']],
+  ['players', 'Look after players', ['players', 'boards', 'bans', 'gifts']],
+  ['inbox', 'Inbox', ['errors', 'feedback', 'alerts']],
+  ['run', 'Run the game', ['news', 'settings', 'system', 'staff', 'log']]
+];
+const secName = k => (SECTIONS.find(s => s[0] === k) || [k, k])[1];
+let mainEl, navEl, crumbEl, appEl, badge = { t: 0, errors: 0, feedback: 0 };
+const THEMES = [['system', 'Match device'], ['light', 'Light'], ['dark', 'Dark']];
+function applyTheme(t) {
+  const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  const dark = t === 'dark' || (t !== 'light' && !!(mq && mq.matches));
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+}
+const savedTheme = () => { try { return localStorage.getItem('adm-theme') || 'system'; } catch (e) { return 'system'; } };
+applyTheme(savedTheme());
+try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { applyTheme(savedTheme()); }); } catch (e) { }
+const isDark = () => document.documentElement.dataset.theme === 'dark';
+function logo() {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('width', '30'); s.setAttribute('height', '30'); s.setAttribute('viewBox', '0 0 30 30'); s.setAttribute('aria-hidden', 'true');
+  s.innerHTML = '<rect x="1" y="1" width="28" height="28" rx="7" fill="var(--ink)"/><path d="M8 20 L8 12 L15 12 L15 20 L22 20 L22 9" fill="none" stroke="var(--page)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="20" r="2.6" fill="var(--l-watch)"/><circle cx="15" cy="12" r="2.6" fill="var(--l-players)"/><circle cx="22" cy="9" r="2.6" fill="var(--l-inbox)"/>';
+  return s;
+}
 function shell() {
   navEl = el('nav', { ariaLabel: 'Sections' });
-  mainEl = el('main');
-  app.replaceChildren(el('header', null, el('h1', null, 'Stacks City ', el('i', { text: 'staff' })),
-    el('span', { className: 'who', text: `${S.user.email || ''} · ${S.role === 'owner' ? 'Owner' : 'Moderator'}` }), btn('Sign out', signOut)), navEl, mainEl);
+  mainEl = el('main', { id: 'main', tabIndex: -1 });
+  crumbEl = el('span', { className: 'crumb' });
+  const role = S.role === 'owner' ? 'Owner' : 'Moderator';
+  const theme = el('select', { ariaLabel: 'Colour theme', on: null });
+  for (const [k, t] of THEMES) theme.append(el('option', { value: k, text: t, selected: k === savedTheme() }));
+  theme.addEventListener('change', () => { try { localStorage.setItem('adm-theme', theme.value); } catch (e) { } applyTheme(theme.value); rerun(); });
+  const menu = btn('Sections', () => { const o = appEl.classList.toggle('open'); menu.setAttribute('aria-expanded', String(o)); if (o) { const c = navEl.querySelector('[aria-current=page]'); if (c) c.focus(); } }, 'menu');
+  menu.setAttribute('aria-expanded', 'false');
+  menu.setAttribute('aria-controls', 'side');
+  const side = el('aside', { className: 'side', id: 'side' }, el('a', { className: 'brand', href: '#overview' }, logo(), el('div', null, el('b', { text: 'Stacks City' }), el('span', { text: 'Staff portal' }))), navEl);
+  const scrim = el('div', { className: 'scrim', on: () => appEl.classList.remove('open') });
+  appEl = el('div', { className: 'app' }, side,
+    el('div', null, el('header', { className: 'top' }, menu, crumbEl,
+      el('div', { className: 'who' }, el('span', { text: S.user.email || '' }), tag(role, S.role === 'owner' ? 'on' : ''), theme, btn('Sign out', signOut))), mainEl), scrim);
+  app.replaceChildren(appEl);
   route();
 }
 addEventListener('hashchange', () => { if (mainEl) route(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && appEl) appEl.classList.remove('open'); });
+async function refreshBadges() {
+  if (Date.now() - badge.t < 60000) return;
+  badge.t = Date.now();
+  try {
+    const c = (t, s) => S.sb.from(t).select('*', { count: 'exact', head: true }).eq('status', s).then(r => r.error ? 0 : (r.count || 0));
+    [badge.errors, badge.feedback] = await Promise.all([c('client_errors', 'open'), c('feedback', 'new')]);
+    if (navEl && navEl.isConnected) drawNav(location.hash.slice(1).split('/')[0]);
+  } catch (e) { }
+}
+function drawNav(id) {
+  const cur = SECTIONS.some(s => s[0] === id) ? id : 'overview';
+  navEl.replaceChildren(...LINES.map(([k, name, secs]) => el('div', { className: 'line l-' + k },
+    el('h4', { text: name }),
+    el('ol', null, ...secs.map(s => el('li', null, el('a', { href: '#' + s, 'aria-current': s === cur ? 'page' : null },
+      el('span', { text: secName(s) }), badge[s] ? el('span', { className: 'cnt', text: String(badge[s]), ariaLabel: badge[s] + (s === 'errors' ? ' open' : ' new') }) : null)))))));
+}
 function route() {
   const [sec, arg] = location.hash.slice(1).split('/');
   const id = SECTIONS.some(s => s[0] === sec) ? sec : 'overview';
-  navEl.replaceChildren(...SECTIONS.map(([k, t]) => el('a', { href: '#' + k, text: t, 'aria-current': k === id ? 'page' : null })));
+  drawNav(id);
+  if (appEl) appEl.classList.remove('open');
+  crumbEl.textContent = secName(id);
+  document.title = secName(id) + ' – Stacks City staff';
   mainEl.replaceChildren(el('p', { className: 'mute', text: 'Loading…' }));
+  refreshBadges();
   const f = { overview, analytics, perf, funnel, retention, economy, map, alerts, players, boards, bans, errors, feedback, news, gifts, settings, system, staff, log }[id];
   f(arg).catch(e => mainEl.replaceChildren(el('p', { className: 'msg err', text: NEEDS_DB(e) ? 'This page needs the v31 database update, which is not applied yet. The rest of the portal works as before.' : errText(e) })));
 }
-const page = (title, lead, ...kids) => mainEl.replaceChildren(el('h2', { text: title }), el('p', { className: 'lead', text: lead }), ...kids);
+/* Every page opens with its title, what it is for, and when its numbers were read,
+   with a way to read them again. */
+const clock = () => new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+function page(title, lead, ...kids) {
+  let tools = null;
+  if (kids[0] && kids[0].__tools) tools = kids.shift();
+  const fresh = el('span', { className: 'fresh', text: 'Updated ' + clock() });
+  const again = btn('Refresh', () => { badge.t = 0; S.ins = null; rerun(); });
+  mainEl.replaceChildren(el('div', { className: 'ph' },
+    el('div', null, el('h2', { text: title }), el('p', { className: 'lead', text: lead })),
+    el('div', { className: 'tools' }, ...(tools ? tools.kids : []), fresh, again)), ...kids);
+}
+const tools = (...kids) => ({ __tools: true, kids: kids.filter(Boolean) });
 const rerun = () => { if (navEl && navEl.isConnected) route(); };
 
-/* ---------- overview ---------- */
+/* ---------- overview ----------
+   One screen that answers: is the game up, is anything on fire, and how is it
+   trending? Live state first, trends second, lists last. */
 async function overview() {
   const now = new Date().toISOString();
   const count = (t, f) => { let p = S.sb.from(t).select('*', { count: 'exact', head: true }); if (f) p = f(p); return p.then(r => r.error ? '?' : (r.count ?? 0)); };
-  const [pl, sv, rt, bn, an, set, newest, on, er, fb] = await Promise.all([
+  const soft = p => Promise.resolve(p).then(r => r, () => null);
+  const [pl, sv, rt, bn, an, set, newest, on, er, fb, st28, health, alertsR] = await Promise.all([
     count('profiles'), count('saves'), count('race_times'),
     count('bans', p => p.or(`until.is.null,until.gt.${now}`)),
     count('announcements', p => p.eq('active', true).lte('starts_at', now).or(`ends_at.is.null,ends_at.gt.${now}`)),
     S.sb.from('game_settings').select('key,value'),
     S.sb.from('profiles').select('id,display_name,email,created_at').order('created_at', { ascending: false }).limit(8),
     count('play_sessions', p => p.gt('last_seen', new Date(Date.now() - 180000).toISOString())),
-    count('client_errors', p => p.eq('status', 'open')), count('feedback', p => p.eq('status', 'new'))
+    count('client_errors', p => p.eq('status', 'open')), count('feedback', p => p.eq('status', 'new')),
+    soft(S.sb.rpc('ops_stats', { p_days: 28, p_tz: tzName() })),
+    soft(fetch('/api/health', { cache: 'no-store' }).then(r => r.json())),
+    soft(S.sb.from('alerts_log').select('at,rule,level,title').order('at', { ascending: false }).limit(5))
   ]);
-  const st = {}; for (const r of set.data || []) st[r.key] = r.value;
-  const flag = (k, label) => { const on = k === 'maintenance' ? !!(st[k] && st[k].on) : !(st[k] && st[k].on === false); return el('div', { className: 'stat' }, el('b', { text: k === 'maintenance' ? (on ? 'On' : 'Off') : (on ? 'Open' : 'Paused') }), el('span', { text: label })); };
-  const stat = (n, label, href) => el('a', { className: 'stat', href, style: 'color:inherit;text-decoration:none' }, el('b', { text: String(n) }), el('span', { text: label }));
-  const tb = el('tbody'); for (const p of newest.data || []) { S.names.set(p.id, p); tb.append(el('tr', { className: 'pick', on: () => location.hash = 'players/' + p.id }, el('td', { text: p.display_name }), el('td', { className: 'mute', text: p.email || '' }), el('td', { className: 'mute', text: when(p.created_at) }))); }
-  page('Overview', 'How the game stands right now.',
-    el('div', { className: 'stats' }, stat(on, 'Playing now', '#analytics'), stat(er, 'Open errors', '#errors'), stat(fb, 'New feedback', '#feedback')),
+  const ins = await insights(30).catch(() => null);
+  const st = {}; for (const r of (set && set.data) || []) st[r.key] = r.value;
+  const isOn = k => k === 'maintenance' ? !!(st[k] && st[k].on) : !(st[k] && st[k].on === false);
+  badge = { t: Date.now(), errors: er === '?' ? 0 : er, feedback: fb === '?' ? 0 : fb }; drawNav('overview');
+
+  /* live state: one line of plain facts, each with a dot and words, never colour alone */
+  const hi = (state, text, href) => el(href ? 'a' : 'span', { className: 'hi', href, style: href ? 'color:inherit;text-decoration:none' : null }, el('i', { className: 'dot ' + state, ariaHidden: 'true' }), text);
+  const up = health && health.ok, mt = isOn('maintenance');
+  const live = el('div', { className: 'health', role: 'status' },
+    hi(health ? (up ? 'ok' : 'bad') : 'warn', health ? (up ? `Game up, database answers in ${health.db ? health.db.ms : '?'} ms` : 'The database is not answering') : 'Health check did not answer', '#system'),
+    hi(mt ? 'warn' : 'ok', mt ? 'Maintenance is on, players see the notice' : 'Maintenance off', '#settings'),
+    hi(er > 0 ? 'bad' : 'ok', er > 0 ? `${er} open error${er === 1 ? '' : 's'}` : 'No open errors', '#errors'),
+    hi(fb > 0 ? 'warn' : 'ok', fb > 0 ? `${fb} new feedback` : 'No new feedback', '#feedback'),
+    health && health.build ? el('span', { className: 'hi mute', text: `Live version ${health.build}${health.commit ? ' (' + health.commit + ')' : ''}` }) : null);
+
+  /* the last 14 days against the 14 before them */
+  const D = (st28 && st28.data && st28.data.days) || [], cur = D.slice(-14), prev = D.slice(0, Math.max(0, D.length - 14));
+  const sum = (a, k) => a.reduce((t, d) => t + (Number(d[k]) || 0), 0), ser = k => cur.map(d => Number(d[k]) || 0);
+  const N = (st28 && st28.data && st28.data.now) || {};
+  const kpis = el('div', { className: 'stats' },
+    kpi(on, 'Playing now', { href: '#map', sub: `${num(N.dau)} today, ${num(N.wau)} this week` }),
+    kpi(fmtN(sum(cur, 'visitors')), 'Different players, last 14 days', { series: ser('visitors'), cur: sum(cur, 'visitors'), prev: sum(prev, 'visitors'), href: '#analytics' }),
+    kpi(fmtN(sum(cur, 'sessions')), 'Sessions, last 14 days', { series: ser('sessions'), cur: sum(cur, 'sessions'), prev: sum(prev, 'sessions'), href: '#analytics' }),
+    kpi(mins(sum(cur, 'minutes')), 'Time played, last 14 days', { series: ser('minutes'), cur: sum(cur, 'minutes'), prev: sum(prev, 'minutes'), href: '#retention' }),
+    kpi(fmtN(sum(cur, 'signups')), 'New accounts, last 14 days', { series: ser('signups'), cur: sum(cur, 'signups'), prev: sum(prev, 'signups'), href: '#players' }));
+
+  const dash = el('div', { className: 'dash' });
+  const put = (cls, node) => { if (node) { node.classList.add(cls); dash.append(node); } };
+  if (D.length) put('c8', lineChart(D.map(d => ({ k: shortDay(d.d), tip: shortDay(d.d), v: d.visitors, s: d.sessions })),
+    { title: 'Players and sessions per day', sub: 'Last 28 days', series: [{ key: 'v', name: 'Different players' }, { key: 's', name: 'Sessions' }] }));
+  const hrs = (st28 && st28.data && st28.data.hours_of_day) || [];
+  if (D.length) put('c4', heatStrip('Busiest hours', Array.from({ length: 24 }, (_, h) => (hrs.find(x => x.h === h) || {}).n || 0), `Session starts, ${tzName()}`));
+  if (ins) {
+    const F = (ins.funnel || {}).new || [], top = F[0] || 0;
+    put('c4', chartCard('First visit', 'Last 30 days', el('div', { className: 'bars' }, ...STEPS.map((s, i) => el('div', { className: 'bar' },
+      el('span', { className: 'bk', text: s }), el('span', { className: 'bt' }, el('i', { style: `width:${top ? Math.max(1.5, (F[i] || 0) / top * 100) : 0}%` })),
+      el('span', { className: 'bn', text: pct(F[i] || 0, top) })))), STEPS.map((s, i) => [s, num(F[i] || 0), pct(F[i] || 0, top)]), ['Step', 'Players', 'Of those who opened']));
+    const P = (ins.perf || {}).daily || [];
+    put('c4', lineChart(P.map(r => ({ k: shortDay(r.d), tip: shortDay(r.d), f: r.fps || 0 })), { title: 'Frames a second', sub: `Typical ${(ins.perf || {}).fps ?? '–'} fps`, h: 170, series: [{ key: 'f', name: 'Typical fps' }], guides: [{ v: 30, label: '30 fps' }, { v: 50, label: '50 fps' }] }));
+    const E = (ins.econ || {}).daily || [];
+    put('c4', lineChart(E.map(r => ({ k: shortDay(r.d), tip: shortDay(r.d), i: Number(r.in) || 0, o: Number(r.out) || 0 })), { title: 'Credits earned and spent', sub: 'Per day', h: 170, fmt: n => cr(n), series: [{ key: 'i', name: 'Earned' }, { key: 'o', name: 'Spent' }] }));
+  }
+  const dev = (st28 && st28.data && st28.data.devices) || null;
+  if (dev) put('c6', splitBar('Devices', kv(dev), 'Sessions, last 28 days'));
+  const AL = (alertsR && alertsR.data) || [];
+  put('c6', chartCard('Recent alerts', null, AL.length ? el('div', { className: 'wrap' }, el('table', null, el('tbody', null, ...AL.map(a => el('tr', null,
+    el('td', null, tag(a.level === 'crit' ? 'Critical' : a.level === 'warn' ? 'Warning' : 'Note', a.level === 'crit' ? 'bad' : a.level === 'warn' ? 'warn' : '')),
+    el('td', { text: a.title || a.rule }), el('td', { className: 'mute small', text: when(a.at) })))))) : el('p', { className: 'empty', text: 'No alerts have fired. Rules and where alerts go are on the Alerts page.' })));
+
+  const tb = el('tbody'); for (const p of (newest && newest.data) || []) { S.names.set(p.id, p); tb.append(el('tr', { className: 'pick', on: () => location.hash = 'players/' + p.id }, el('td', { text: p.display_name }), el('td', { className: 'mute', text: p.email || '' }), el('td', { className: 'mute', text: when(p.created_at) }))); }
+  const stat = (n, label, href) => el('a', { className: 'stat', href }, el('b', { text: String(n) }), el('span', { text: label }));
+  const pill = (k, label) => { const v = isOn(k); return el('a', { className: 'stat', href: '#settings' }, el('b', null, tag(k === 'maintenance' ? (v ? 'On' : 'Off') : (v ? 'Open' : 'Paused'), k === 'maintenance' ? (v ? 'warn' : 'on') : (v ? 'on' : 'warn'))), el('span', { text: label })); };
+  page('Overview', 'How the game stands right now, and how the last two weeks compare with the two before.', live, kpis, dash,
+    el('h3', { text: 'Game data' }),
     el('div', { className: 'stats' }, stat(pl, 'Players with an account', '#players'), stat(sv, 'Cloud saves', '#players'), stat(rt, 'Race times', '#boards'), stat(bn, 'Bans in force', '#bans'), stat(an, 'Live announcements', '#news')),
-    el('div', { className: 'stats' }, flag('maintenance', 'Maintenance'), flag('cloud_saves', 'Cloud saves'), flag('leaderboards', 'Leaderboards'), flag('analytics', 'Play statistics'), flag('feedback', 'Feedback button')),
+    el('h3', { text: 'Switches' }),
+    el('div', { className: 'stats' }, pill('maintenance', 'Maintenance'), pill('cloud_saves', 'Cloud saves'), pill('leaderboards', 'Leaderboards'), pill('analytics', 'Play statistics'), pill('feedback', 'Feedback button')),
     el('h3', { text: 'Newest players' }), el('div', { className: 'wrap' }, el('table', null, el('thead', null, el('tr', null, el('th', { text: 'Name' }), el('th', { text: 'Email' }), el('th', { text: 'Joined' }))), tb)));
 }
 
@@ -324,7 +542,7 @@ async function player(id) {
   const lift = async () => { try { await q(S.sb.from('bans').delete().eq('user_id', id)); say(m, 'Ban lifted.'); setTimeout(rerun, 900); } catch (e) { say(m, errText(e), true); } };
 
   const th = h => el('th', { text: h });
-  page(p.display_name, `${p.email || 'No email'} · joined ${when(p.created_at)}`,
+  page(p.display_name, `${p.email || 'No email'}, joined ${when(p.created_at)}`,
     el('p', null, el('a', { href: '#players', text: '← All players' })),
     el('div', { className: 'card' }, el('label', null, 'Name in the game and on the leaderboards', el('div', { className: 'row' }, nm, btn('Rename', rename))), m),
     playTime(ps.data || []),
@@ -520,7 +738,6 @@ async function log() {
 
 
 /* ---------- v30: charts, CSV, analytics, errors, feedback, gifts, system ---------- */
-const SERIES = '#257de0';
 const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
 const mins = m => m == null ? '–' : m < 60 ? `${Math.round(m * 10) / 10} min` : `${Math.floor(m / 60)} h ${Math.round(m % 60)} min`;
 const niceMax = v => { const p = Math.pow(10, Math.floor(Math.log10(Math.max(1, v)))); for (const k of [1, 2, 2.5, 5, 10]) if (k * p >= v) return k * p; return 10 * p; };
@@ -543,41 +760,166 @@ function csv(name, head, rows) {
 const csvBtn = (label, fn) => btn(label, async e => { const b = e.currentTarget; b.disabled = true; try { await fn(); } catch (er) { alert(errText(er)); } b.disabled = false; });
 async function allRows(make, cap = 20000) { const out = []; for (let i = 0; i < cap; i += 1000) { const { data, error } = await make().range(i, i + 999); if (error) throw error; out.push(...data); if (data.length < 1000) break; } return out; }
 
-/* Column chart: one series, a hover tooltip on every column, and a table view underneath. */
-function colChart(rows, { title, fmt = n => Number(n).toLocaleString(), h = 170, tickEvery } = {}) {
-  const W = 760, H = h, L = 44, R = 8, T = 10, B = 24, n = rows.length || 1;
-  const top = niceMax(Math.max(1, ...rows.map(r => r.n))), cw = (W - L - R) / n, bw = Math.max(2, cw - 2);
-  const y = v => T + (H - T - B) * (1 - v / top);
-  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
-  const mk = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', title || 'Chart');
-  for (const v of [0, top / 2, top]) {
-    svg.append(mk('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: 'rgba(18,23,28,.12)', 'stroke-width': 1 }));
-    const t = mk('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end', 'font-size': 11, fill: '#5d6a74' }); t.textContent = fmt(v); svg.append(t);
+/* ---------- charts ----------
+   Drawn here as SVG, so there is no chart library to load. Colours come from CSS
+   classes, so light and dark themes each use their own checked palette. Every chart
+   has a hover read-out and a table view, so no value depends on colour alone. */
+const NS = 'http://www.w3.org/2000/svg';
+const sv = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) if (a[k] != null) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; };
+const fmtN = n => Number(n || 0).toLocaleString();
+const compact = n => { n = Number(n) || 0; const a = Math.abs(n); return a >= 1e6 ? (n / 1e6).toFixed(a >= 1e7 ? 0 : 1) + 'M' : a >= 1e4 ? Math.round(n / 1e3) + 'k' : a >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(Math.round(n * 10) / 10); };
+function chartCard(title, sub, body, rows, cols) {
+  const head = el('div', { className: 'ch' }, el('h3', { text: title }), sub ? el('span', { className: 'sub', text: sub }) : null);
+  const kids = [head, body];
+  if (rows) {
+    const tb = el('tbody'); for (const r of rows) tb.append(el('tr', null, ...r.map(c => el('td', { text: c }))));
+    kids.push(el('details', null, el('summary', { text: 'Show as a table' }), el('div', { className: 'wrap' }, el('table', null, el('thead', null, el('tr', null, ...cols.map(c => el('th', { text: c })))), tb))));
   }
+  return el('div', { className: 'card' }, ...kids);
+}
+function placeTip(tip, fx) { tip.hidden = false; tip.style.left = `clamp(0px, calc(${fx * 100}% - 70px), calc(100% - 180px))`; }
+/* Column chart: one series, a hover tooltip on every column, and a table view underneath. */
+function colChart(rows, { title, fmt = fmtN, h = 170, tickEvery, sub } = {}) {
+  const W = 760, H = h, L = 44, R = 8, T = 10, B = 24, n = rows.length || 1;
+  const top = niceMax(Math.max(1, ...rows.map(r => r.n))), cw = (W - L - R) / n, bw = Math.max(2, Math.min(28, cw - 2));
+  const y = v => T + (H - T - B) * (1 - v / top);
+  const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': title || 'Chart' });
+  for (const v of [0, top / 2, top]) { svg.append(sv('line', { class: v ? 'gl' : 'ax', x1: L, x2: W - R, y1: y(v), y2: y(v) }), sv('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end' }, compact(v))); }
   const every = tickEvery || Math.max(1, Math.ceil(n / 7));
   const tip = el('div', { className: 'tip', hidden: true }), wrap = el('div', { className: 'chart' });
   rows.forEach((r, i) => {
     const x = L + i * cw + (cw - bw) / 2, yt = y(r.n), yb = y(0), rr = Math.min(4, bw / 2, yb - yt);
-    if (r.n > 0) svg.append(mk('path', { fill: SERIES, d: `M${x},${yb}V${yt + rr}Q${x},${yt} ${x + rr},${yt}H${x + bw - rr}Q${x + bw},${yt} ${x + bw},${yt + rr}V${yb}Z` }));
-    if (i % every === 0 || i === n - 1) { const t = mk('text', { x: x + bw / 2, y: H - 6, 'text-anchor': 'middle', 'font-size': 11, fill: '#5d6a74' }); t.textContent = r.k; svg.append(t); }
-    const hit = mk('rect', { x: L + i * cw, y: T, width: cw, height: H - T - B, fill: 'transparent' });
-    hit.addEventListener('pointerenter', () => { tip.hidden = false; tip.replaceChildren(el('b', { text: fmt(r.n) }), ' ', r.tip || r.k); const bx = (L + i * cw + cw / 2) / W; tip.style.left = `calc(${bx * 100}% - ${bx * 140}px)`; });
+    if (r.n > 0) svg.append(sv('path', { class: 'm1', d: `M${x},${yb}V${yt + rr}Q${x},${yt} ${x + rr},${yt}H${x + bw - rr}Q${x + bw},${yt} ${x + bw},${yt + rr}V${yb}Z` }));
+    if (i % every === 0 || i === n - 1) svg.append(sv('text', { x: x + bw / 2, y: H - 6, 'text-anchor': 'middle' }, r.k));
+    const hit = sv('rect', { x: L + i * cw, y: T, width: cw, height: H - T - B, fill: 'transparent' });
+    hit.addEventListener('pointerenter', () => { tip.replaceChildren(el('b', { text: fmt(r.n) }), el('div', { text: r.tip || r.k })); placeTip(tip, (L + i * cw + cw / 2) / W); });
     hit.addEventListener('pointerleave', () => { tip.hidden = true; });
     svg.append(hit);
   });
   wrap.append(svg, tip);
-  const tb = el('tbody'); for (const r of rows) tb.append(el('tr', null, el('td', { text: r.tip || r.k }), el('td', { text: fmt(r.n) })));
-  return el('div', { className: 'card' }, el('h3', { style: 'margin-top:0', text: title }), wrap,
-    el('details', null, el('summary', { className: 'small mute', text: 'Show as a table' }), el('table', null, tb)));
+  return chartCard(title, sub, wrap, rows.map(r => [r.tip || r.k, fmt(r.n)]), ['When', 'Value']);
+}
+/* Line chart for anything over time: up to three series on one axis, a legend when
+   there is more than one, a crosshair that reads every series at once, optional
+   guide lines (a target or a limit), and a table view. */
+function lineChart(rows, { title, series, fmt = fmtN, h = 200, sub, guides = [], area, min0 = true } = {}) {
+  const W = 760, H = h, L = 44, R = 12, T = 12, B = 26, n = rows.length;
+  const vals = rows.flatMap(r => series.map(s => Number(r[s.key]) || 0)).concat(guides.map(g => g.v));
+  const top = niceMax(Math.max(1, ...vals)), lo = min0 ? 0 : 0;
+  const x = i => n < 2 ? (L + W - R) / 2 : L + (W - L - R) * i / (n - 1), y = v => T + (H - T - B) * (1 - (v - lo) / (top - lo));
+  const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': title || 'Chart' });
+  for (const v of [0, top / 4, top / 2, top * 3 / 4, top]) svg.append(sv('line', { class: v ? 'gl' : 'ax', x1: L, x2: W - R, y1: y(v), y2: y(v) }));
+  for (const v of [0, top / 2, top]) svg.append(sv('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end' }, compact(v)));
+  for (const g of guides) { svg.append(sv('line', { class: 'guide', x1: L, x2: W - R, y1: y(g.v), y2: y(g.v) }), sv('text', { class: 'gtx', x: W - R, y: y(g.v) - 5, 'text-anchor': 'end' }, g.label)); }
+  const every = Math.max(1, Math.ceil(n / 7));
+  rows.forEach((r, i) => { if (i % every === 0 || i === n - 1) svg.append(sv('text', { x: x(i), y: H - 7, 'text-anchor': i === 0 && n > 1 ? 'start' : i === n - 1 && n > 1 ? 'end' : 'middle' }, r.k)); });
+  series.forEach((s, si) => {
+    const pts = rows.map((r, i) => [x(i), y(Number(r[s.key]) || 0)]);
+    if (!pts.length) return;
+    const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('');
+    if (area && si === 0 && n > 1) svg.append(sv('path', { class: 'ar1', d: d + `L${pts[n - 1][0]},${y(0)}L${pts[0][0]},${y(0)}Z` }));
+    svg.append(sv('path', { class: 'ln k' + (si + 1), d }));
+    if (n === 1) svg.append(sv('circle', { class: 'pt m' + (si + 1), cx: pts[0][0], cy: pts[0][1], r: 4.5 }));
+  });
+  const xh = sv('line', { class: 'xh', y1: T, y2: H - B, visibility: 'hidden' }), dots = series.map((s, si) => sv('circle', { class: 'pt m' + (si + 1), r: 4.5, visibility: 'hidden' }));
+  svg.append(xh, ...dots);
+  const tip = el('div', { className: 'tip', hidden: true }), wrap = el('div', { className: 'chart' });
+  const hit = sv('rect', { x: L, y: T, width: W - L - R, height: H - T - B, fill: 'transparent' });
+  const show = ev => {
+    if (!n) return;
+    const box = svg.getBoundingClientRect(), fx = box.width ? (ev.clientX - box.left) / box.width * W : L;
+    const i = Math.max(0, Math.min(n - 1, Math.round((fx - L) / ((W - L - R) / Math.max(1, n - 1)))));
+    const r = rows[i];
+    xh.setAttribute('x1', x(i)); xh.setAttribute('x2', x(i)); xh.setAttribute('visibility', 'visible');
+    series.forEach((s, si) => { dots[si].setAttribute('cx', x(i)); dots[si].setAttribute('cy', y(Number(r[s.key]) || 0)); dots[si].setAttribute('visibility', 'visible'); });
+    tip.replaceChildren(el('div', { className: 'small', text: r.tip || r.k }), ...series.map((s, si) => el('div', { className: 'tr' }, el('i', { className: 'sw' + (si + 1) }), el('span', { text: s.name + ' ' }), el('b', { text: (s.fmt || fmt)(r[s.key]) }))));
+    placeTip(tip, x(i) / W);
+  };
+  hit.addEventListener('pointermove', show); hit.addEventListener('pointerenter', show);
+  hit.addEventListener('pointerleave', () => { tip.hidden = true; xh.setAttribute('visibility', 'hidden'); dots.forEach(d => d.setAttribute('visibility', 'hidden')); });
+  svg.append(hit);
+  const legend = series.length > 1 ? el('div', { className: 'legend' }, ...series.map((s, si) => el('span', null, el('i', { className: 'sw' + (si + 1) }), s.name))) : null;
+  wrap.append(svg, tip);
+  return chartCard(title, sub, el('div', null, legend, wrap), rows.map(r => [r.tip || r.k, ...series.map(s => (s.fmt || fmt)(r[s.key]))]), ['When', ...series.map(s => s.name)]);
+}
+/* Sparkline for a KPI tile: the shape of the period, no axes. */
+function spark(values) {
+  const W = 120, H = 30, n = values.length;
+  const s = sv('svg', { class: 'spark', viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none', 'aria-hidden': 'true' });
+  if (n < 2) return s;
+  const mx = Math.max(1, ...values), x = i => W * i / (n - 1), y = v => H - 2 - (H - 4) * v / mx;
+  const d = values.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(v).toFixed(1)).join('');
+  s.append(sv('path', { d: d + `L${W},${H}L0,${H}Z`, fill: 'var(--s1)', opacity: '.12' }), sv('path', { d, fill: 'none', stroke: 'var(--s1)', 'stroke-width': 1.6, 'vector-effect': 'non-scaling-stroke' }));
+  return s;
+}
+/* Change against the previous period of the same length, worded and coloured. */
+function delta(cur, prev, { goodUp = true } = {}) {
+  if (!prev && !cur) return el('span', { className: 'delta flat', text: 'no change' });
+  if (!prev) return el('span', { className: 'delta flat', text: 'new' });
+  const p = Math.round((cur - prev) / prev * 100);
+  if (!p) return el('span', { className: 'delta flat', text: 'same as before' });
+  const good = (p > 0) === goodUp;
+  return el('span', { className: 'delta ' + (good ? 'up' : 'down'), text: (p > 0 ? '▲ ' : '▼ ') + Math.abs(p) + '%', title: `${p > 0 ? 'Up' : 'Down'} ${Math.abs(p)}% on the period before` });
+}
+/* KPI tile with a sparkline and the change against the period before. */
+function kpi(value, label, { series, cur, prev, href, sub, goodUp } = {}) {
+  const kids = [el('b', null, String(value), cur != null ? delta(cur, prev, { goodUp }) : null), el('span', { text: label })];
+  if (sub) kids.push(el('div', { className: 'mute small', text: sub }));
+  if (series) kids.push(spark(series));
+  return href ? el('a', { className: 'stat', href }, ...kids) : el('div', { className: 'stat' }, ...kids);
+}
+/* 24 hour strip on one blue ramp: darker means busier. Values are in the tooltip and table. */
+function heatStrip(title, counts, sub) {
+  const mx = Math.max(1, ...counts), step = v => v <= 0 ? 'var(--q1)' : `var(--q${Math.min(6, 1 + Math.ceil(v / mx * 5))})`;
+  const hh = h => String(h).padStart(2, '0') + ':00';
+  const strip = el('div', { className: 'heat', role: 'img', ariaLabel: title }, ...counts.map((v, h) => el('i', { style: `background:${step(v)}`, title: `${hh(h)} to ${String(h).padStart(2, '0')}:59: ${fmtN(v)}` })));
+  const axis = el('div', { className: 'heatx' }, ...[0, 3, 6, 9, 12, 15, 18, 21].map(h => el('span', { text: hh(h) })));
+  const scale = el('div', { className: 'legend', style: 'margin-top:8px' }, el('span', { text: 'Quiet' }), ...[1, 2, 3, 4, 5, 6].map(i => el('i', { style: `background:var(--q${i})` })), el('span', { text: 'Busy' }));
+  return chartCard(title, sub, el('div', null, strip, axis, scale), counts.map((v, h) => [hh(h), fmtN(v)]), ['Hour', 'Count']);
+}
+/* Part to whole in one bar, with every part named and counted beside it. */
+function splitBar(title, rows, sub) {
+  const sum = rows.reduce((a, r) => a + r.n, 0) || 1, top = rows.slice(0, 3), rest = rows.slice(3).reduce((a, r) => a + r.n, 0);
+  const parts = rest ? [...top, { k: 'Other', n: rest }] : top, cls = ['sw1', 'sw2', 'sw3', ''];
+  const bar = el('div', { className: 'split', role: 'img', ariaLabel: title }, ...parts.map((p, i) => el('i', { className: cls[i], style: `width:${p.n / sum * 100}%;${i === 3 ? 'background:var(--faint)' : ''}`, title: `${p.k}: ${pct(p.n, sum)}` })));
+  const legend = el('div', { className: 'legend' }, ...parts.map((p, i) => el('span', null, el('i', { className: cls[i], style: i === 3 ? 'background:var(--faint)' : '' }), `${p.k} ${pct(p.n, sum)}`)));
+  return chartCard(title, sub, rows.length ? el('div', null, bar, legend) : el('p', { className: 'empty', text: 'No data yet.' }));
 }
 /* Ranked list with bars: label, bar and value in one row, so nothing depends on colour alone. */
-function barList(title, rows, total) {
+function barList(title, rows, total, sub) {
   const max = Math.max(1, ...rows.map(r => r.n)), sum = total || rows.reduce((a, r) => a + r.n, 0);
-  return el('div', { className: 'card' }, el('h3', { style: 'margin-top:0', text: title }),
-    rows.length ? el('div', { className: 'bars' }, ...rows.map(r => el('div', { className: 'bar', title: `${r.k}: ${r.n.toLocaleString()}` },
-      el('span', { className: 'bk', text: r.k }), el('span', { className: 'bt' }, el('i', { style: `width:${Math.max(1.5, r.n / max * 100)}%` })),
-      el('span', { className: 'bn', text: `${r.n.toLocaleString()} · ${pct(r.n, sum)}` })))) : el('p', { className: 'mute small', text: 'No data yet.' }));
+  return chartCard(title, sub, rows.length ? el('div', { className: 'bars' }, ...rows.map(r => el('div', { className: 'bar', title: `${r.k}: ${r.n.toLocaleString()}` },
+    el('span', { className: 'bk', text: r.k }), el('span', { className: 'bt' }, el('i', { style: `width:${Math.max(1.5, r.n / max * 100)}%` })),
+    el('span', { className: 'bn', text: `${r.n.toLocaleString()} (${pct(r.n, sum)})` })))) : el('p', { className: 'empty', text: 'No data yet.' }));
+}
+/* A rate cell for cohort tables: the shade grows with the rate on one blue ramp, and the
+   number is always printed, so the shade only helps the eye find patterns. */
+function heatCell(n, of) {
+  const r = of ? n / of : 0, step = Math.min(6, 1 + Math.round(r * 5 / 0.6));
+  const dark = isDark() ? step <= 3 : step >= 5;
+  return el('span', { className: 'hc', style: `display:inline-block;min-width:64px;padding:3px 8px;border-radius:5px;background:var(--q${of ? step : 1});color:${dark ? '#fff' : '#161c22'}` },
+    el('b', { text: pct(n, of) }), el('span', { style: 'opacity:.8;font-size:12px', text: ` ${n}` }));
+}
+/* Net change around zero: above the line in blue, below it in red, each with its value
+   in the tooltip and the table. */
+function netChart(rows, { title, sub, fmt = fmtN, h = 200 } = {}) {
+  const W = 520, H = h, L = 52, R = 8, T = 10, B = 24, n = rows.length || 1;
+  const m = niceMax(Math.max(1, ...rows.map(r => Math.abs(r.n)))), cw = (W - L - R) / n, bw = Math.max(2, Math.min(24, cw - 2));
+  const y = v => T + (H - T - B) * (1 - (v + m) / (2 * m));
+  const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': title });
+  for (const v of [-m, 0, m]) svg.append(sv('line', { class: v ? 'gl' : 'ax', x1: L, x2: W - R, y1: y(v), y2: y(v) }), sv('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end' }, (v > 0 ? '+' : '') + compact(v)));
+  const every = Math.max(1, Math.ceil(n / 5)), tip = el('div', { className: 'tip', hidden: true }), wrap = el('div', { className: 'chart' });
+  rows.forEach((r, i) => {
+    const x = L + i * cw + (cw - bw) / 2, y0 = y(0), y1 = y(r.n);
+    if (r.n) svg.append(sv('rect', { class: r.n > 0 ? 'm1' : '', style: r.n > 0 ? null : 'fill:var(--bad)', x, y: Math.min(y0, y1), width: bw, height: Math.max(1, Math.abs(y1 - y0)), rx: 2 }));
+    if (i % every === 0 || i === n - 1) svg.append(sv('text', { x: x + bw / 2, y: H - 6, 'text-anchor': 'middle' }, r.k));
+    const hit = sv('rect', { x: L + i * cw, y: T, width: cw, height: H - T - B, fill: 'transparent' });
+    hit.addEventListener('pointerenter', () => { tip.replaceChildren(el('b', { text: (r.n > 0 ? '+' : '') + fmt(r.n) }), el('div', { text: r.tip || r.k })); placeTip(tip, (L + i * cw + cw / 2) / W); });
+    hit.addEventListener('pointerleave', () => { tip.hidden = true; });
+    svg.append(hit);
+  });
+  wrap.append(svg, tip);
+  return chartCard(title, sub, wrap, rows.map(r => [r.tip || r.k, (r.n > 0 ? '+' : '') + fmt(r.n)]), ['When', 'Net']);
 }
 const tile = (v, label, sub) => el('div', { className: 'stat' }, el('b', { text: String(v) }), el('span', { text: label }), sub ? el('div', { className: 'mute small', text: sub }) : null);
 const kv = o => Object.entries(o || {}).map(([k, n]) => ({ k, n: Number(n) || 0 })).sort((a, b) => b.n - a.n);
@@ -588,26 +930,39 @@ const VDASH = 'https://vercel.com/socraticstep/app-socraticstep';
 async function analytics(arg) {
   const days = [7, 30, 90].includes(Number(arg)) ? Number(arg) : 30;
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-  const { data: s } = await q(S.sb.rpc('ops_stats', { p_days: days, p_tz: tz }));
+  const [{ data: s }, two] = await Promise.all([q(S.sb.rpc('ops_stats', { p_days: days, p_tz: tz })), S.sb.rpc('ops_stats', { p_days: days * 2, p_tz: tz }).then(r => r, () => null)]);
   const range = el('select', { ariaLabel: 'Time range' }, ...[[7, 'Last 7 days'], [30, 'Last 30 days'], [90, 'Last 90 days']].map(([v, t]) => el('option', { value: v, text: t })));
   range.value = String(days); range.addEventListener('change', () => location.hash = 'analytics/' + range.value);
   const D = s.days || [], T = s.totals || {}, N = s.now || {}, R = s.retention || {};
-  const col = (key, title, fmt) => colChart(D.map(d => ({ k: shortDay(d.d), n: d[key] || 0, tip: shortDay(d.d) })), { title, fmt });
-  const hours = Array.from({ length: 24 }, (_, h) => ({ k: String(h).padStart(2, '0'), n: ((s.hours_of_day || []).find(x => x.h === h) || {}).n || 0, tip: `${String(h).padStart(2, '0')}:00 to ${String(h).padStart(2, '0')}:59` }));
+  /* the period before, of the same length, for the change shown on each tile */
+  const W2 = (two && two.data && two.data.days) || [], P = W2.length > D.length ? W2.slice(0, W2.length - D.length) : [];
+  const sum = (a, k) => a.reduce((t, d) => t + (Number(d[k]) || 0), 0), ser = k => D.map(d => Number(d[k]) || 0);
+  const trend = k => P.length ? { cur: sum(D, k), prev: sum(P, k), series: ser(k) } : { series: ser(k) };
+  const line = (title, series, o = {}) => lineChart(D.map(d => ({ k: shortDay(d.d), tip: shortDay(d.d), ...d })), { title, series, ...o });
+  const hours = Array.from({ length: 24 }, (_, h) => ((s.hours_of_day || []).find(x => x.h === h) || {}).n || 0);
   const ver = el('div', null, el('p', { className: 'mute', text: 'Loading Vercel…' }));
   const exportDays = () => csv('daily', ['day', 'sessions', 'visitors', 'signed_in_players', 'minutes', 'new_accounts', 'races', 'fines'], D.map(d => [d.d, d.sessions, d.visitors, d.players, d.minutes, d.signups, d.races, d.fines]));
+  const before = P.length ? `Change against the ${days} days before` : null;
   page('Analytics', `Play statistics from the game itself, counted in ${s.tz}. Players who switch statistics off in Settings, or whose browser sends Global Privacy Control, are not counted.`,
-    el('div', { className: 'row', style: 'margin-bottom:14px' }, range, csvBtn('Download daily CSV', exportDays)),
-    el('div', { className: 'stats' }, tile(N.online ?? 0, 'Playing now', 'Seen in the last 3 minutes'), tile(N.dau ?? 0, 'Players today'), tile(N.wau ?? 0, 'Players this week'), tile(N.mau ?? 0, 'Players this month')),
-    el('div', { className: 'stats' }, tile((T.sessions ?? 0).toLocaleString(), 'Sessions'), tile((T.visitors ?? 0).toLocaleString(), 'Different players'), tile(`${T.hours ?? 0} h`, 'Time played'),
-      tile(mins(T.median_min), 'Typical session', `Average ${mins(T.avg_min)}`), tile(pct(R.d1 || 0, R.cohort || 0), 'Came back next day', `${R.back || 0} of ${R.cohort || 0} new players returned at some point`)),
-    col('sessions', 'Sessions per day'), col('minutes', 'Minutes played per day'), col('signups', 'New accounts per day'),
-    colChart(hours, { title: 'When sessions start (your time)', tickEvery: 3 }),
-    el('div', { className: 'grid2' }, barList('Devices', kv(s.devices)), barList('Browsers', kn(s.browsers)), barList('Systems', kn(s.os)), barList('Where players came from', kn(s.refs)),
-      barList('Graphics quality', kn(s.quality)), barList('Game version', kn(s.builds)), barList('Languages', kn(s.langs)), barList('What players did', kn(s.events))),
+    tools(range, csvBtn('Download daily CSV', exportDays)),
+    el('div', { className: 'stats' }, tile(N.online ?? 0, 'Playing now', 'Seen in the last 3 minutes'), tile(N.dau ?? 0, 'Players today'), tile(N.wau ?? 0, 'Players this week'), tile(N.mau ?? 0, 'Players this month'),
+      tile(pct(R.d1 || 0, R.cohort || 0), 'Came back next day', `${R.back || 0} of ${R.cohort || 0} new players returned at some point`)),
+    el('div', { className: 'stats' }, kpi((T.sessions ?? 0).toLocaleString(), 'Sessions', trend('sessions')), kpi((T.visitors ?? 0).toLocaleString(), 'Different players', trend('visitors')),
+      kpi(`${T.hours ?? 0} h`, 'Time played', trend('minutes')), kpi(mins(T.median_min), 'Typical session', { sub: `Average ${mins(T.avg_min)}` }), kpi(fmtN(T.signups ?? sum(D, 'signups')), 'New accounts', trend('signups'))),
+    before ? el('p', { className: 'mute small', style: 'margin:-6px 0 14px', text: before + '.' }) : null,
+    el('div', { className: 'dash' },
+      cls('c12', line('Sessions per day', [{ key: 'sessions', name: 'Sessions' }, { key: 'visitors', name: 'Different players' }, { key: 'players', name: 'Signed-in players' }], { area: false })),
+      cls('c6', line('Minutes played per day', [{ key: 'minutes', name: 'Minutes' }], { area: true })),
+      cls('c6', colChart(D.map(d => ({ k: shortDay(d.d), n: d.signups || 0, tip: shortDay(d.d) })), { title: 'New accounts per day' })),
+      cls('c6', line('Races and fines per day', [{ key: 'races', name: 'Races finished' }, { key: 'fines', name: 'Fines' }])),
+      cls('c6', heatStrip('When sessions start (your time)', hours, s.tz)),
+      cls('c4', splitBar('Devices', kv(s.devices))), cls('c4', splitBar('Graphics quality', kn(s.quality))), cls('c4', splitBar('Game version', kn(s.builds)))),
+    el('div', { className: 'grid2', style: 'margin-top:14px' }, barList('Devices', kv(s.devices)), barList('Browsers', kn(s.browsers)), barList('Systems', kn(s.os)), barList('Where players came from', kn(s.refs)),
+      barList('Languages', kn(s.langs)), barList('What players did', kn(s.events))),
     el('h2', { style: 'margin-top:28px', text: 'Vercel Web Analytics' }), el('p', { className: 'lead', text: 'Page visits counted by Vercel, which also sees visitors who never start a game.' }), ver);
   vercelPanel(ver, days).catch(e => ver.replaceChildren(el('p', { className: 'msg err', text: errText(e) })));
 }
+const cls = (c, node) => { if (node) node.classList.add(c); return node; };
 function vercelSetup(box) {
   box.replaceChildren(el('div', { className: 'card' }, el('h3', { style: 'margin-top:0', text: 'Connect Vercel to this portal' }),
     el('p', { className: 'small', text: 'The portal reads Vercel through a private key that only the server sees. To switch it on, an owner of the Vercel team does this once:' }),
@@ -629,10 +984,10 @@ async function vercelPanel(box, days) {
   const errs = Object.entries(v.errors || {}).filter(([k]) => k !== 'deployments');
   box.replaceChildren(
     nums.length ? el('div', { className: 'stats' }, ...nums.slice(0, 4).map(([k, n]) => tile(n.toLocaleString(), names[k] || k))) : null,
-    dayRows.length ? colChart(dayRows, { title: 'Visitors per day (Vercel)' }) : null,
+    dayRows.length ? lineChart(dayRows.map(r => ({ ...r, tip: r.k })), { title: 'Visitors per day (Vercel)', series: [{ key: 'n', name: 'Visitors' }], area: true }) : null,
     el('div', { className: 'grid2' }, barList('Pages', list(A.paths)), barList('Referrers', list(A.refs)), barList('Countries', list(A.countries)), barList('Devices', list(A.devices)), barList('Browsers', list(A.browsers)), barList('Systems', list(A.os))),
     errs.length ? el('p', { className: 'mute small', text: `Some Vercel figures could not be read: ${errs.map(([k, e]) => `${k} (${e})`).join('; ')}. If it says analytics is not enabled, switch Web Analytics on for the project.` }) : null,
-    el('p', null, el('a', { href: VDASH + '/analytics', target: '_blank', rel: 'noopener', text: 'Open full analytics in Vercel' }), ' · ', el('a', { href: VDASH + '/speed-insights', target: '_blank', rel: 'noopener', text: 'Speed Insights' })));
+    el('p', null, el('a', { href: VDASH + '/analytics', target: '_blank', rel: 'noopener', text: 'Open full analytics in Vercel' }), ' and ', el('a', { href: VDASH + '/speed-insights', target: '_blank', rel: 'noopener', text: 'Speed Insights' })));
 }
 
 /* ---------- v31 insight pages: performance, first visit, retention, economy, map, alerts ---------- */
@@ -667,12 +1022,14 @@ async function perf(arg) {
   const FB = ['under 15', '15 to 24', '25 to 34', '35 to 49', '50 to 57', '58 and up'], LB = ['under 2 s', '2 to 4 s', '4 to 8 s', '8 to 15 s', '15 to 30 s', '30 s and up'];
   const hist = (vals, labels, title) => colChart((vals || []).map((n, i) => ({ k: labels[i], n: n || 0 })), { title, tickEvery: 1 });
   page('Performance', 'How smoothly the game runs on players’ devices. Frame rate is measured only while someone is actually playing with the tab in view.',
-    el('div', { className: 'row', style: 'margin-bottom:14px' }, daysPick('perf', days)),
+    tools(daysPick('perf', days)),
     el('div', { className: 'stats' }, tile(P.fps ?? '–', 'Typical frames a second', `Measured in ${num(P.n)} of ${num(P.all)} sessions`), tile(P.low ?? '–', 'Frames a second at the slowest moments', 'The slowest 5% of frames'),
       tile(P.slow == null ? '–' : Math.round(P.slow * 100) + '%', 'Sessions under 30 fps'), tile(secs(P.load), 'Typical load time', `9 in 10 load within ${secs(P.load90)}`),
       tile(P.heap ? Math.round(P.heap) + ' MB' : '–', 'Typical memory used', 'Chrome and Edge report this'), tile(num(P.gl), 'Sessions with a graphics crash', 'The browser lost WebGL')),
-    colChart((P.daily || []).map(r => ({ k: shortDay(r.d), n: r.fps || 0, tip: shortDay(r.d) })), { title: 'Typical frames a second per day' }),
-    colChart((P.daily || []).map(r => ({ k: shortDay(r.d), n: Math.round((r.load || 0) / 100) / 10, tip: shortDay(r.d) })), { title: 'Average load time per day (seconds)', fmt: n => Number(n).toFixed(1) }),
+    el('div', { className: 'dash' },
+      cls('c6', lineChart((P.daily || []).map(r => ({ k: shortDay(r.d), tip: shortDay(r.d), f: r.fps || 0 })), { title: 'Typical frames a second per day', sub: 'Above 50 is smooth, under 30 feels choppy', series: [{ key: 'f', name: 'Typical fps' }], guides: [{ v: 30, label: '30 fps' }, { v: 50, label: '50 fps' }] })),
+      cls('c6', lineChart((P.daily || []).map(r => ({ k: shortDay(r.d), tip: shortDay(r.d), l: Math.round((r.load || 0) / 100) / 10 })), { title: 'Average load time per day (seconds)', series: [{ key: 'l', name: 'Load time' }], fmt: n => Number(n || 0).toFixed(1) + ' s', area: true }))),
+    el('div', { style: 'height:14px' }),
     el('div', { className: 'grid2' }, hist(P.fps_hist, FB, 'Sessions by frames a second'), hist(P.load_hist, LB, 'Sessions by load time')),
     el('h3', { text: 'By graphics card class' }),
     table(['Class', 'Sessions', 'Average', 'Slowest moments'], (P.tiers || []).map(r => [TIER[r.k] || r.k, num(r.n), fpsTag(r.fps), r.low ?? '–'])),
@@ -702,7 +1059,7 @@ async function funnel(arg) {
       const n = v[i] || 0, prev = i ? v[i - 1] || 0 : n, lost = prev - n;
       return el('div', { className: 'bar', title: `${s}: ${n}` }, el('span', { className: 'bk', text: `${i + 1}. ${s}` }),
         el('span', { className: 'bt' }, el('i', { style: `width:${top ? Math.max(1.5, n / top * 100) : 0}%` })),
-        el('span', { className: 'bn', text: `${num(n)} · ${pct(n, top)}${i && lost > 0 ? ` · ${pct(lost, prev)} left here` : ''}` }));
+        el('span', { className: 'bn', text: `${num(n)} (${pct(n, top)})${i && lost > 0 ? `, ${pct(lost, prev)} left here` : ''}` }));
     });
     box.replaceChildren(el('div', { className: 'card' }, el('div', { className: 'bars' }, ...rows),
       el('p', { className: 'mute small', style: 'margin:12px 0 0', text: `${num(stay)} of these (${pct(stay, top)}) started playing and stayed at least 10 minutes.` })));
@@ -710,17 +1067,17 @@ async function funnel(arg) {
   which.addEventListener('change', draw); draw();
   const tb = STEPS.map((s, i) => [s, T[String(i)] != null ? (T[String(i)] < 120 ? T[String(i)] + ' s' : mins(T[String(i)] / 60)) : '–']).slice(1);
   page('First visit', 'Where new players drop off between opening the game and finishing their first goal. A big drop at one step is the first thing to fix.',
-    el('div', { className: 'row', style: 'margin-bottom:14px' }, daysPick('funnel', days), which), box,
+    tools(daysPick('funnel', days), which), box,
     el('h3', { text: 'Typical time to reach each step' }), table(['Step', 'Time after opening'], tb));
 }
 
 /* ---------- retention ---------- */
 async function retention(arg) {
   const days = argDays(arg), d = await insights(days), C = d.cohorts || [], A = d.activity || {};
-  const cell = (n, of, ok) => ok ? el('span', null, el('b', { text: pct(n, of) }), el('span', { className: 'mute small', text: ` ${n}` })) : el('span', { className: 'mute small', text: 'too soon' });
+  const cell = (n, of, ok) => ok ? heatCell(n, of) : el('span', { className: 'mute small', text: 'too soon' });
   const LEN = ['under 1 min', '1 to 5 min', '5 to 15 min', '15 to 30 min', '30 to 60 min', 'over 1 h'], PER = ['1', '2', '3 to 5', '6 to 10', 'over 10'];
   page('Retention', 'Do players come back? Each row is the players whose first visit was in that week.',
-    el('div', { className: 'row', style: 'margin-bottom:14px' }, daysPick('retention', days)),
+    tools(daysPick('retention', days)),
     el('div', { className: 'stats' }, tile(num(A.dau), 'Players today'), tile(num(A.wau), 'Players this week'), tile(num(A.mau), 'Players this month'),
       tile(pct(A.dau || 0, A.mau || 0), 'Stickiness', 'Players today out of this month')),
     el('h3', { text: 'Return rate by first week' }),
@@ -740,15 +1097,15 @@ async function economy(arg) {
   const tin = Fl.reduce((a, r) => a + Number(r.in || 0), 0), tout = Fl.reduce((a, r) => a + Number(r.out || 0), 0), h = Number(E.hours) || 0;
   const daily = E.daily || [];
   page('Economy', 'Where players earn credits and where they spend them. If players pile up credits with nothing to buy, or run dry early, change job pay, fines and prizes in Settings.',
-    el('div', { className: 'row', style: 'margin-bottom:14px' }, daysPick('economy', days),
-      csvBtn('Download flows CSV', async () => csv('economy', ['source', 'earned', 'spent', 'times'], Fl.map(r => [r.k, r.in, r.out, r.n])))),
+    tools(daysPick('economy', days), csvBtn('Download flows CSV', async () => csv('economy', ['source', 'earned', 'spent', 'times'], Fl.map(r => [r.k, r.in, r.out, r.n])))),
     el('div', { className: 'stats' }, tile(cr(tin), 'Earned'), tile(cr(tout), 'Spent'), tile(h ? cr(Math.round(tin / h)) : '–', 'Earned per hour played'), tile(h ? cr(Math.round(tout / h)) : '–', 'Spent per hour played'),
       tile(cr(B.p50), 'Typical balance', `Half of players hold between ${cr(B.p25)} and ${cr(B.p75)}`), tile(cr(B.p90), 'Richest 10% hold at least', `${num(B.neg)} players are below zero`)),
     el('div', { className: 'grid2' },
       barList('Where credits come from', Fl.filter(r => r.in > 0).map(r => ({ k: srcName(r.k), n: Number(r.in) })).sort((a, b) => b.n - a.n)),
       barList('Where credits go', Fl.filter(r => r.out > 0).map(r => ({ k: srcName(r.k), n: Number(r.out) })).sort((a, b) => b.n - a.n))),
-    colChart(daily.map(r => ({ k: shortDay(r.d), n: Number(r.in) || 0, tip: shortDay(r.d) })), { title: 'Credits earned per day', fmt: n => cr(n) }),
-    colChart(daily.map(r => ({ k: shortDay(r.d), n: Number(r.out) || 0, tip: shortDay(r.d) })), { title: 'Credits spent per day', fmt: n => cr(n) }));
+    el('div', { className: 'dash', style: 'margin-top:14px' },
+      cls('c7', lineChart(daily.map(r => ({ k: shortDay(r.d), tip: shortDay(r.d), i: Number(r.in) || 0, o: Number(r.out) || 0 })), { title: 'Credits earned and spent per day', fmt: n => cr(n), series: [{ key: 'i', name: 'Earned' }, { key: 'o', name: 'Spent' }] })),
+      cls('c5', netChart(daily.map(r => ({ k: shortDay(r.d), tip: shortDay(r.d), n: (Number(r.in) || 0) - (Number(r.out) || 0) })), { title: 'Credits added to the game per day', sub: 'Earned minus spent', fmt: n => cr(n) }))));
 }
 
 /* ---------- map ---------- */
@@ -804,7 +1161,7 @@ async function map(arg) {
   const tm = (U.time || []).map(r => ({ k: r.k.startsWith('car_') ? 'Driving: ' + r.k.slice(4) : ({ walk: 'On foot', drive: 'Driving', bus: 'On the bus', metro: 'On the metro', maglev: 'On the maglev', inside: 'Inside buildings', taxi: 'In a taxi', flight: 'Flying' })[r.k] || r.k, n: Math.round(Number(r.v) / 60) }));
   const C = U.counts || {};
   page('City map', 'Where players go and where trouble happens. Positions are sampled every 30 seconds without names. Darker means more.',
-    el('div', { className: 'row', style: 'margin-bottom:14px' }, pick, range),
+    tools(pick, range),
     el('div', { className: 'card', style: 'padding:8px' }, cv, note),
     el('div', { className: 'stats' }, tile(num(C.crash), 'Crashes'), tile(num(C.chase), 'Police chases'), tile(num(C.busted), 'Arrests'), tile(num(C.fine), 'Fines'), tile(num(C.goal), 'Goals finished'), tile(num(C.gl_lost), 'Graphics crashes')),
     el('div', { className: 'grid2' }, barList('Places visited', kn(U.visits)), barList('Minutes by way of getting around', tm),
@@ -832,7 +1189,7 @@ async function alerts() {
   const [chs, logR, setR] = await Promise.all([q(S.sb.rpc('ops_alert_channels')), q(S.sb.from('alerts_log').select('at,rule,level,title,body,sent').order('at', { ascending: false }).limit(60)), q(S.sb.from('game_settings').select('value').eq('key', 'alerts').maybeSingle())]);
   const list = chs.data || [], A = Object.assign({ on: true, errors: 20, new_error: true, down: true, db_ms: 1500, gl: 5, bugs: true, slow: true, digest: true, digest_hour: 9, tz: 'Asia/Dhaka', cooldown: 60 }, setR.data ? setR.data.value : {});
   const act = async (fn, ok) => { try { await fn(); say(m, ok); setTimeout(rerun, 900); } catch (e) { say(m, errText(e), true); } };
-  const ctb = list.map(c => [el('span', null, el('b', { text: c.label || AK[c.kind] }), el('div', { className: 'mute small', text: `${AK[c.kind]} · ${c.target}` })),
+  const ctb = list.map(c => [el('span', null, el('b', { text: c.label || AK[c.kind] }), el('div', { className: 'mute small', text: `${AK[c.kind]}: ${c.target}` })),
     c.active ? tag('On', 'on') : tag('Off'),
     c.status == null ? el('span', { className: 'mute small', text: 'Not used yet' }) : c.status >= 200 && c.status < 300 ? tag('Delivered', 'on') : tag(c.status ? 'Refused ' + c.status : 'No answer', 'bad'),
     own ? el('div', { className: 'row' }, btn('Send a test', () => act(() => q(S.sb.rpc('ops_alert_test', { p_id: c.id })), 'Test sent. Its result shows here after the next check, within 5 minutes.')),
@@ -906,7 +1263,7 @@ async function errors(arg) {
   for (const r of data) {
     const st = { open: tag('Open', 'bad'), resolved: tag('Resolved', 'on'), ignored: tag('Ignored') }[r.status];
     tb.append(el('tr', null,
-      el('td', null, el('b', { text: r.message }), el('div', { className: 'mute small', text: `${(r.source || 'inline').replace(/^https?:\/\/[^/]+/, '')}${r.line ? ':' + r.line : ''}${r.col ? ':' + r.col : ''} · ${r.build || '?'}` }),
+      el('td', null, el('b', { text: r.message }), el('div', { className: 'mute small', text: `${(r.source || 'inline').replace(/^https?:\/\/[^/]+/, '')}${r.line ? ':' + r.line : ''}${r.col ? ':' + r.col : ''}, build ${r.build || '?'}` }),
         r.note ? el('div', { className: 'small', text: 'Note: ' + r.note }) : null,
         r.stack ? el('details', null, el('summary', { className: 'small mute', text: 'Stack' }), el('pre', { text: r.stack })) : null,
         r.ua ? el('div', { className: 'mute small', text: r.ua.slice(0, 140) }) : null),
@@ -939,7 +1296,7 @@ async function feedback(arg) {
     tb.append(el('tr', null, el('td', null, tag(kt, kc)),
       el('td', null, el('div', { text: r.message, style: 'white-space:pre-wrap' }), r.note ? el('div', { className: 'small', text: 'Note: ' + r.note }) : null,
         r.context && Object.keys(r.context).length ? el('details', null, el('summary', { className: 'small mute', text: 'Where in the game' }), el('pre', { text: JSON.stringify(r.context, null, 1) })) : null),
-      el('td', null, r.user_id ? playerLink(r.user_id) : el('span', { className: 'mute', text: 'Guest' }), el('div', { className: 'mute small', text: `${when(r.at)} · ${r.build || ''}` })),
+      el('td', null, r.user_id ? playerLink(r.user_id) : el('span', { className: 'mute', text: 'Guest' }), el('div', { className: 'mute small', text: `${when(r.at)}${r.build ? ', build ' + r.build : ''}` })),
       el('td', null, el('div', { className: 'row' }, r.status === 'new' ? btn('Seen', () => set(r, 'seen')) : null, r.status !== 'done' ? btn('Done', () => set(r, 'done')) : btn('Reopen', () => set(r, 'new')),
         btn('Note', () => note(r)), isOwner() ? btn('Delete', () => del(r), 'bad') : null))));
   }
@@ -1020,14 +1377,14 @@ async function system() {
       el('div', { className: 'row' }, csvBtn('Players', ex.players), csvBtn('Race times', ex.times), csvBtn('Sessions, last 30 days', ex.sessions), csvBtn('Staff log', ex.log))),
     el('div', { className: 'card' }, el('h3', { style: 'margin-top:0', text: 'Clear old statistics' }), el('p', { className: 'mute small', style: 'margin-top:0', text: 'The game also clears events after 90 days and sessions after 400 days by itself.' }),
       own ? el('div', { className: 'row' }, el('label', null, 'Keep the last', keep), btn('Clear older data', prune, 'bad')) : el('p', { className: 'mute small', text: 'Only an owner can clear data.' }), m),
-    el('p', null, el('a', { href: VDASH, target: '_blank', rel: 'noopener', text: 'Vercel project' }), ' · ', el('a', { href: 'https://supabase.com/dashboard/project/phtxoqiumgrdwxfjiwsp', target: '_blank', rel: 'noopener', text: 'Supabase project' }), ' · ', el('a', { href: '/api/health', target: '_blank', rel: 'noopener', text: 'Health check' })));
+    el('p', null, el('a', { href: VDASH, target: '_blank', rel: 'noopener', text: 'Vercel project' }), ', ', el('a', { href: 'https://supabase.com/dashboard/project/phtxoqiumgrdwxfjiwsp', target: '_blank', rel: 'noopener', text: 'Supabase project' }), ' and ', el('a', { href: '/api/health', target: '_blank', rel: 'noopener', text: 'Health check' })));
   Promise.all([count('profiles'), count('saves'), count('race_times'), count('play_sessions'), count('game_events'), count('client_errors'), count('feedback'), count('admin_log')])
     .then(([a, b, c, d, e, f, g, h]) => sizes.replaceChildren(tile(a, 'Players'), tile(b, 'Cloud saves'), tile(c, 'Race times'), tile(d, 'Play sessions'), tile(e, 'Game events'), tile(f, 'Error reports'), tile(g, 'Feedback'), tile(h, 'Log rows')));
   (async () => {
     const t0 = performance.now(); const dbOk = await S.sb.from('game_settings').select('key').limit(1).then(r => !r.error); const dbMs = Math.round(performance.now() - t0);
     let h = null; try { const r = await fetch('/api/health', { cache: 'no-store' }); h = r.ok ? await r.json() : null; } catch (e) { h = null; }
     health.replaceChildren(tile(h ? (h.ok ? 'Up' : 'Trouble') : 'No answer', 'Server', h ? `${h.env || ''} ${h.region || ''}`.trim() : 'The health check did not answer'),
-      tile(h ? h.build : '?', 'Live version', h && h.commit ? `${h.commit} · ${h.message || ''}` : ''),
+      tile(h ? h.build : '?', 'Live version', h && h.commit ? `${h.commit}: ${h.message || ''}` : ''),
       tile(dbOk ? `${dbMs} ms` : 'Down', 'Database from your browser'), tile(h && h.db ? (h.db.ok ? `${h.db.ms} ms` : 'Down') : '?', 'Database from the server'));
   })();
   (async () => {
@@ -1041,7 +1398,7 @@ async function system() {
     };
     for (const d of v.deployments) {
       const live = d.id === v.live, ok = d.state === 'READY';
-      tb.append(el('tr', null, el('td', null, el('b', { text: d.msg || '(no message)' }), el('div', { className: 'mute small', text: `${d.sha} · ${d.ref || ''} · ${d.by || ''}` })),
+      tb.append(el('tr', null, el('td', null, el('b', { text: d.msg || '(no message)' }), el('div', { className: 'mute small', text: `${d.sha} on ${d.ref || '?'}${d.by ? ' by ' + d.by : ''}` })),
         el('td', null, live ? tag('Live', 'on') : ok ? tag(d.target === 'production' ? 'Ready' : 'Preview') : tag(d.state, d.state === 'ERROR' ? 'bad' : 'warn')),
         el('td', { className: 'mute small', text: when(d.created) }),
         el('td', null, own && ok && !live && d.target === 'production' ? btn('Roll back to this', () => back(d)) : null)));
