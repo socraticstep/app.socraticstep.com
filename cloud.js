@@ -12,7 +12,7 @@ const C = {
   sb: null, state: 'off', user: null, profile: null, err: '', mailTo: '', lastSync: 0,
   conflicts: [], api: null, subs: new Set(), timers: {}, busy: false,
   news: [], maint: null, ban: null, open: { saves: true, boards: true },
-  token: '', stats: true, fbOn: true, cfg: { fine: 1, pay: 1, race: 1, event: '', minBuild: 0 }
+  token: '', grp: '', stats: true, fbOn: true, cfg: { fine: 1, pay: 1, race: 1, event: '', minBuild: 0 }
 };
 
 const clean = s => String(s || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 18);
@@ -365,15 +365,30 @@ export async function deleteAccount() {
 }
 
 /* -------- v30: build, live settings, play statistics, error reports, gifts and feedback -------- */
-export const BUILD = 'v30', BUILD_N = 30;
+export const BUILD = 'v31', BUILD_N = 31;
 const num = (v, lo, hi, d) => { v = Number(v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d };
 function cfgOf(c) {
   const until = c.event_until ? new Date(c.event_until) : null;
   const ev = String(c.event || '').slice(0, 60);
   return { fine: num(c.fine, 0, 5, 1), pay: num(c.pay, 0, 10, 1), race: num(c.race, 0, 10, 1),
     event: ev && (!until || until > new Date()) ? ev : '', eventUntil: until && until > new Date() ? until.toISOString() : null,
-    minBuild: Math.round(num(c.min_build, 0, 9999, 0)) };
+    minBuild: Math.round(num(c.min_build, 0, 9999, 0)), ...tuneTest(c) };
 }
+/* v31: a tuning test puts some players in group B, who get another value for one setting */
+const TEST_LIMITS = { fine: [0, 5], pay: [0, 10], race: [0, 10] };
+function tuneTest(c) {
+  const t = c.test, out = {};
+  C.grp = '';
+  if (!t || !t.on || !TEST_LIMITS[t.key]) return out;
+  const name = String(t.name || 'test').replace(/[^A-Za-z0-9 _-]/g, '').slice(0, 24) || 'test';
+  const share = num(t.share, 0, 100, 50), b = num(t.b, TEST_LIMITS[t.key][0], TEST_LIMITS[t.key][1], NaN);
+  if (!Number.isFinite(b)) return out;
+  const g = bucket(visitor() + '|' + name) < share ? 'b' : 'a';
+  C.grp = name + ':' + g;
+  if (g === 'b') out[t.key] = b;
+  return out;
+}
+function bucket(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return (h >>> 0) % 100 }
 
 const VKEY = 'stacks-visitor', OPTK = 'stacks-stats-off';
 function visitor() {
@@ -397,11 +412,27 @@ export function setStatsOff(off) {
 }
 
 /* calls a database function straight over HTTP, so it also works while the page is closing */
-function rpc(name, body, keep) {
+function rpc(name, body, keep, st) {
   const h = { apikey: SB_KEY, 'Content-Type': 'application/json' };
   if (C.token) h.Authorization = 'Bearer ' + C.token;
   return fetch(SB_URL + '/rest/v1/rpc/' + name, { method: 'POST', headers: h, body: JSON.stringify(body), keepalive: !!keep })
-    .then(r => r.ok ? r.json().catch(() => null) : null).catch(() => null);
+    .then(r => { if (st) st.code = r.status; return r.ok ? r.json().catch(() => null) : null }).catch(() => null);
+}
+
+/* v31: what the game can tell about the graphics card. tier 0 software, 1 low, 2 middle, 3 high */
+export function gpuTier(raw) {
+  const g = String(raw || '').toLowerCase();
+  if (!g) return null;
+  if (/swiftshader|llvmpipe|software|basic render|microsoft basic/.test(g)) return 0;
+  if (/rtx|radeon rx ?[5-9]\d{3}|rx ?[67]\d{3}|gtx 1(0[7-8]|6[6-8])0|gtx 1080|apple m[1-9] (pro|max|ultra)|arc a7|quadro rtx|titan|adreno.*\b[7-9]\d{2}\b/.test(g)) return 3;
+  if (/intel.*(hd|uhd) ?(graphics)? ?[1-6]\d{2}\b|intel.*hd graphics( [2-5]\d{3})?$|mali-?[gt][0-5]?\d\b|mali-4|adreno.*\b([2-5]\d{2}|6[01]\d)\b|powervr|videocore|gma|sgx/.test(g)) return 1;
+  return 2;
+}
+function gpuName(raw) {
+  let g = String(raw || '');
+  const m = g.match(/^ANGLE \(([^,]*),\s*([^,]*?)(?:\s*\(0x[0-9a-f]+\))?\s*(?:Direct3D|OpenGL|Vulkan|Metal|,|\))/i);
+  if (m) g = m[2] || m[1];
+  return g.replace(/\s*(Direct3D\S*|vs_\d_\d|ps_\d_\d|D3D11|OpenGL Engine|\(TM\)|\(R\))/gi, ' ').replace(/[^A-Za-z0-9 ._()/+-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
 }
 
 function uaInfo() {
@@ -414,14 +445,79 @@ function uaInfo() {
     : /Mobi|iPhone|Android/.test(u) ? 'phone' : 'desktop';
   let ref = '';
   try { const r = document.referrer && new URL(document.referrer); if (r && r.host !== location.host) ref = r.hostname } catch (e) {}
+  let gl = {};
+  try { gl = (C.api && C.api.gl && C.api.gl()) || {} } catch (e) {}
+  const gpu = gpuName(gl.raw);
   return { device, os, browser, lang: String(navigator.language || '').slice(0, 12), screen: ((globalThis.screen || {}).width | 0) + 'x' + ((globalThis.screen || {}).height | 0), ref, build: BUILD,
-    quality: C.api && C.api.quality ? String(C.api.quality()).slice(0, 12) : '' };
+    quality: gl.quality ? String(gl.quality).slice(0, 12) : '', gpu, tier: gpuTier(gl.raw),
+    cores: navigator.hardwareConcurrency | 0 || undefined, mem: navigator.deviceMemory || undefined,
+    dpr: Math.round((globalThis.devicePixelRatio || 1) * 100) / 100, load: READY.at ? Math.round(READY.at) : undefined, grp: C.grp || undefined };
 }
 
-const T = { id: '', on: false, q: [], secs: 0, mark: 0, tick: 0, beatAt: 0 };
+/* the time from opening the page to the city being ready to play */
+const READY = { at: 0 };
+export function markReady() { if (!READY.at) READY.at = performance.now() }
+
+const T = { id: '', on: false, q: [], secs: 0, mark: 0, tick: 0, beatAt: 0, old: false };
+/* v31: frame rate, kept while the game is on screen */
+const F = { raf: 0, last: 0, n: 0, time: 0, win: [], lows: 0, lowW: 0, frames: 0, gl: 0 };
+function frame(t) {
+  F.raf = requestAnimationFrame(frame);
+  if (document.visibilityState !== 'visible') { F.last = 0; return }
+  if (F.last) {
+    const dt = t - F.last;
+    if (dt > 0 && dt < 250 && C.api && C.api.playing && C.api.playing()) { F.n++; F.frames++; F.time += dt; if (F.win.length < 5000) F.win.push(dt) }
+  }
+  F.last = t;
+}
+function perfWindow() {
+  const w = F.win.splice(0);
+  if (w.length < 30) return null;
+  const sum = w.reduce((a, b) => a + b, 0);
+  w.sort((a, b) => a - b);
+  const p95 = w[Math.floor(w.length * .95)];
+  F.lows += (1000 / p95) * sum; F.lowW += sum;
+  return { fps: 1000 * w.length / sum, low: 1000 / p95 };
+}
+/* v31: where the player is and what they are doing, every 5 seconds while playing */
+const U = { t: 0, use: {}, pos: [], posAt: 0, place: '', visits: 0, last: null, moved: 0, step: 0, stepQ: [] };
+function sample() {
+  const a = C.api;
+  if (!a || !a.playing) return;
+  if (a.inTitle && a.inTitle()) stepTo(1);
+  if (!a.playing()) return;
+  stepTo(2);
+  if (document.visibilityState !== 'visible') return;
+  let w = null;
+  try { w = a.where && a.where() } catch (e) {}
+  if (!w || !Number.isFinite(w.x) || !Number.isFinite(w.z)) return;
+  const key = w.m === 'drive' && w.car ? 'car_' + String(w.car).replace(/[^a-z0-9_]/g, '').slice(0, 20) : String(w.m || 'other').replace(/[^a-z_]/g, '').slice(0, 20);
+  U.use[key] = (U.use[key] || 0) + 5;
+  if (U.last && (w.m === 'drive' || w.m === 'walk')) {
+    const d = Math.hypot(w.x - U.last.x, w.z - U.last.z);
+    if (d < 400) U.moved += d;
+    if (U.moved >= 100) stepTo(3);
+  }
+  U.last = { x: w.x, z: w.z, m: w.m };
+  const now = Date.now();
+  if (now - U.posAt >= 30000) { U.posAt = now; if (U.pos.length < 8) U.pos.push([Math.round(w.x), Math.round(w.z)]) }
+  const pl = String(w.place || '').slice(0, 40);
+  if (pl && pl !== U.place && U.visits < 80) { U.visits++; ev('visit', { z: pl }) }
+  U.place = pl;
+}
+/* the steps of the first visit: 1 title screen, 2 playing, 3 moved 100 m, 4 finished a job, ride or race, 5 finished a goal */
+function stepTo(s) {
+  if (s <= U.step) return;
+  U.step = s;
+  if (T.on) T.q.push({ n: 'step', p: { s, t: Math.round(performance.now() / 1000) } });
+}
+
 function startTracking() {
   if (T.on || !C.sb) return;
   T.on = true; T.id = crypto.randomUUID ? crypto.randomUUID() : fallbackId(); T.mark = performance.now(); T.beatAt = Date.now();
+  U.step = 0; U.moved = 0; U.last = null; U.use = {}; U.pos = []; U.visits = 0; U.place = '';
+  F.n = F.time = F.frames = F.lows = F.lowW = 0; F.win = []; F.last = 0;
+  if (!F.raf && typeof requestAnimationFrame === 'function') F.raf = requestAnimationFrame(frame);
   rpc('track_start', { p_id: T.id, p_visitor: visitor(), p_info: uaInfo() }).then(ok => { if (ok !== true) { T.on = false; T.q = [] } });
   T.tick = setInterval(() => {
     const t = performance.now();
@@ -429,28 +525,58 @@ function startTracking() {
     T.mark = t;
     if (Date.now() - T.beatAt > 60000 && document.visibilityState === 'visible') beat(false);
   }, 15000);
+  U.t = setInterval(sample, 5000);
 }
 function fallbackId() {
   const a = new Uint8Array(16); crypto.getRandomValues(a); a[6] = (a[6] & 15) | 64; a[8] = (a[8] & 63) | 128;
   const h = Array.from(a, b => b.toString(16).padStart(2, '0')).join('');
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
-function stopTracking() { if (T.on) beat(true); T.on = false; T.q = []; clearInterval(T.tick) }
+function stopTracking() {
+  if (T.on) beat(true);
+  T.on = false; T.q = []; clearInterval(T.tick); clearInterval(U.t);
+  if (F.raf) { cancelAnimationFrame(F.raf); F.raf = 0 }
+}
+const r1 = v => Math.round(v * 10) / 10;
 function beat(keep) {
   if (!T.on || !T.id) return;
   const t = performance.now();
   if (document.visibilityState === 'visible' || keep) T.secs += Math.min(30, (t - T.mark) / 1000);
   T.mark = t; T.beatAt = Date.now();
+  // the city's credits, use of each way of getting around, and places on the map since the last beat
+  const a = C.api;
+  try {
+    const eco = a && a.ecoFlush && a.ecoFlush();
+    if (eco && Object.keys(eco).length) { const p = {}; let k = 0; for (const [n, v] of Object.entries(eco)) if (k++ < 14) p[n] = Math.round(v); if (a.credits) p.bal = Math.round(a.credits()); T.q.push({ n: 'econ', p }) }
+  } catch (e) {}
+  if (Object.keys(U.use).length) { const p = {}; let k = 0; for (const [n, v] of Object.entries(U.use)) if (k++ < 14) p[n] = v; U.use = {}; T.q.push({ n: 'use', p }) }
+  if (U.pos.length) T.q.push({ n: 'pos', p: { pts: U.pos.splice(0) } });
+  perfWindow();
+  let gl = {};
+  try { gl = (a && a.gl && a.gl()) || {} } catch (e) {}
+  const perf = { step: U.step, load: READY.at ? Math.round(READY.at) : undefined, gl: Math.max(F.gl, gl.lost | 0) || undefined, grp: C.grp || undefined };
+  if (F.frames >= 60 && F.time > 0) { perf.fps = r1(1000 * F.frames / F.time); perf.frames = F.frames; if (F.lowW) perf.low = r1(F.lows / F.lowW) }
+  const mem = performance.memory; if (mem && mem.usedJSHeapSize) perf.heap = Math.round(mem.usedJSHeapSize / 1048576);
+  if (U.last) { perf.x = Math.round(U.last.x); perf.z = Math.round(U.last.z); perf.m = U.last.m }
   const evs = T.q.splice(0, 30);
-  rpc('track_beat', { p_id: T.id, p_seconds: Math.round(T.secs), p_events: evs }, keep);
+  if (T.old) { rpc('track_beat', { p_id: T.id, p_seconds: Math.round(T.secs), p_events: evs }, keep); return }
+  const body = { p_id: T.id, p_seconds: Math.round(T.secs), p_events: evs, p_perf: perf };
+  const st = {};
+  rpc('track_pulse', body, keep, st).then(() => {
+    // an older database has only track_beat
+    if (st.code === 404 && !T.old) { T.old = true; rpc('track_beat', { p_id: body.p_id, p_seconds: body.p_seconds, p_events: evs }, keep) }
+  });
 }
 /* a game event, such as a finished race or a fine */
 export function ev(n, p) {
+  if (n === 'gl_lost') F.gl++;
   if (!T.on || !/^[a-z_]{2,32}$/.test(n)) return;
+  if (n === 'job' || n === 'race' || n === 'ride') stepTo(4);
+  if (n === 'goal') stepTo(5);
   let props = null;
   try { if (p && typeof p === 'object') { const j = JSON.stringify(p); if (j.length < 400) props = JSON.parse(j) } } catch (e) {}
   if (T.q.length < 100) T.q.push(props ? { n, p: props } : { n });
-  if (T.q.length >= 25) beat(false);
+  if (T.q.length >= 25 || n === 'gl_lost') beat(false);
 }
 
 /* error reports: at most 10 a visit, without addresses' query strings */

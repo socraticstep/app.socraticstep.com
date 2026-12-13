@@ -75,7 +75,7 @@ const SB_URL = 'https://phtxoqiumgrdwxfjiwsp.supabase.co';
 const SB_KEY = 'sb_publishable_Rv8StOyBFFyAIuGXFIQJwg_x6dI_-7Y';
 const app = document.getElementById('app');
 const S = { sb: null, user: null, role: '', mailTo: '', names: new Map(), races: [] };
-const SECTIONS = [['overview', 'Overview'], ['analytics', 'Analytics'], ['players', 'Players'], ['boards', 'Leaderboards'], ['bans', 'Bans'], ['errors', 'Errors'], ['feedback', 'Feedback'], ['news', 'Announcements'], ['gifts', 'Gifts'], ['settings', 'Settings'], ['system', 'System'], ['staff', 'Staff'], ['log', 'Log']];
+const SECTIONS = [['overview', 'Overview'], ['analytics', 'Analytics'], ['perf', 'Performance'], ['funnel', 'First visit'], ['retention', 'Retention'], ['economy', 'Economy'], ['map', 'City map'], ['players', 'Players'], ['boards', 'Leaderboards'], ['bans', 'Bans'], ['errors', 'Errors'], ['feedback', 'Feedback'], ['news', 'Announcements'], ['gifts', 'Gifts'], ['settings', 'Settings'], ['system', 'System'], ['alerts', 'Alerts'], ['staff', 'Staff'], ['log', 'Log']];
 const MED = ['', 'Bronze', 'Silver', 'Gold'];
 
 /* ---------- small helpers ---------- */
@@ -202,8 +202,8 @@ function route() {
   const id = SECTIONS.some(s => s[0] === sec) ? sec : 'overview';
   navEl.replaceChildren(...SECTIONS.map(([k, t]) => el('a', { href: '#' + k, text: t, 'aria-current': k === id ? 'page' : null })));
   mainEl.replaceChildren(el('p', { className: 'mute', text: 'Loading…' }));
-  const f = { overview, analytics, players, boards, bans, errors, feedback, news, gifts, settings, system, staff, log }[id];
-  f(arg).catch(e => mainEl.replaceChildren(el('p', { className: 'msg err', text: errText(e) })));
+  const f = { overview, analytics, perf, funnel, retention, economy, map, alerts, players, boards, bans, errors, feedback, news, gifts, settings, system, staff, log }[id];
+  f(arg).catch(e => mainEl.replaceChildren(el('p', { className: 'msg err', text: NEEDS_DB(e) ? 'This page needs the v31 database update, which is not applied yet. The rest of the portal works as before.' : errText(e) })));
 }
 const page = (title, lead, ...kids) => mainEl.replaceChildren(el('h2', { text: title }), el('p', { className: 'lead', text: lead }), ...kids);
 const rerun = () => { if (navEl && navEl.isConnected) route(); };
@@ -439,11 +439,20 @@ async function settings() {
   const cEv = el('input', { type: 'text', maxLength: 60, value: cf.event || '', placeholder: 'Double pay weekend', disabled: !own, style: 'flex:1;min-width:220px' });
   const cEvU = el('input', { type: 'datetime-local', value: cf.event_until ? local(cf.event_until) : '', disabled: !own });
   const cMin = el('input', { type: 'number', min: 0, max: 9999, step: 1, value: cf.min_build || 0, disabled: !own, style: 'width:110px' });
+  const tt = Object.assign({ on: false, key: 'pay', b: 1.2, share: 50, name: '' }, cf.test || {});
+  const tOn = el('input', { type: 'checkbox', checked: !!tt.on, disabled: !own });
+  const tKey = el('select', { ariaLabel: 'What to test', disabled: !own }, el('option', { value: 'pay', text: 'Job pay' }), el('option', { value: 'fine', text: 'Fines' }), el('option', { value: 'race', text: 'Race prizes' }));
+  tKey.value = ['pay', 'fine', 'race'].includes(tt.key) ? tt.key : 'pay';
+  const tB = mult(tt.b, 10), tShare = el('input', { type: 'number', min: 1, max: 99, step: 1, value: tt.share, disabled: !own, style: 'width:90px' });
+  const tName = el('input', { type: 'text', maxLength: 30, value: tt.name || '', placeholder: 'Pay boost', disabled: !own });
   const put = (k, v) => q(S.sb.from('game_settings').update({ value: v }).eq('key', k));
+  const testBox = el('div');
   const save = async () => {
     const n = (i, lo, hi) => { const v = Number(i.value); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v * 100) / 100)) : 1; };
-    const config = { fine: n(cFine, 0, 5), pay: n(cPay, 0, 10), race: n(cRace, 0, 10), event: clean(cEv.value).slice(0, 60), event_until: cEvU.value ? new Date(cEvU.value).toISOString() : null, min_build: Math.round(n(cMin, 0, 9999)) };
-    if (config.min_build > 30 && !confirm(`Players on versions older than v${config.min_build} will be asked to reload. The live version is v30. Save anyway?`)) return;
+    const config = { fine: n(cFine, 0, 5), pay: n(cPay, 0, 10), race: n(cRace, 0, 10), event: clean(cEv.value).slice(0, 60), event_until: cEvU.value ? new Date(cEvU.value).toISOString() : null, min_build: Math.round(n(cMin, 0, 9999)),
+      test: { on: tOn.checked, key: tKey.value, b: n(tB, 0, 10), share: Math.round(n(tShare, 1, 99)), name: clean(tName.value).slice(0, 30).replace(/:/g, '') || 'Test' } };
+    if (config.test.on && (!cf.test || !cf.test.on || cf.test.name !== config.test.name) && !confirm(`Start the test "${config.test.name}"? ${config.test.share}% of players get ${tKey.selectedOptions[0].text.toLowerCase()} x${config.test.b}; the rest get the normal setting. Compare the groups on the Retention and Performance pages.`)) return;
+    if (config.min_build > 31 && !confirm(`Players on versions older than v${config.min_build} will be asked to reload. The live version is v31. Save anyway?`)) return;
     try {
       await put('maintenance', { on: mOn.checked, message: clean(mMsg.value).slice(0, 200) }); await put('leaderboards', { on: lb.checked }); await put('cloud_saves', { on: cs.checked });
       await put('analytics', { on: an.checked }); await put('feedback', { on: fbk.checked }); await put('config', config);
@@ -464,7 +473,16 @@ async function settings() {
       el('div', { className: 'row' }, el('label', null, 'Fines', cFine), el('label', null, 'Job pay', cPay), el('label', null, 'Race prizes', cRace), el('label', null, 'Oldest version allowed', cMin)),
       el('div', { className: 'row', style: 'margin-top:10px' }, el('label', { style: 'flex:1' }, 'City event name shown to players (empty for none)', cEv), el('label', null, 'Event ends', cEvU)),
       el('p', { className: 'mute small', style: 'margin:6px 0 0', text: by('config') })),
-    own ? el('div', { className: 'row' }, btn('Save settings', save, 'pri')) : null, m);
+    el('h3', { text: 'Tuning test' }),
+    el('div', { className: 'card' }, el('p', { className: 'mute small', style: 'margin-top:0', text: 'Try a change on part of the players before giving it to everyone. Each player stays in the same group. The results show under Tuning tests below.' }),
+      el('label', { style: 'display:flex;gap:10px;align-items:center;font-size:15px;color:var(--ink)' }, tOn, 'Test running'),
+      el('div', { className: 'row', style: 'margin-top:10px' }, el('label', null, 'Name', tName), el('label', null, 'What to change', tKey), el('label', null, 'Test group gets', tB), el('label', null, 'Share of players in the test (%)', tShare))),
+    own ? el('div', { className: 'row' }, btn('Save settings', save, 'pri')) : null, m, testBox);
+  insights(30).then(d => {
+    const T = d.tests || [];
+    if (!T.length) return testBox.replaceChildren(el('p', { className: 'mute small', text: 'No test results yet.' }));
+    testBox.replaceChildren(el('h3', { text: 'Tuning tests, last 30 days' }), table(['Group', 'Players', 'Sessions', 'Minutes a session', 'New players back next day'], T.map(r => [r.g.replace(/:a$/, ' (normal)').replace(/:b$/, ' (test)'), num(r.v), num(r.n), r.mins ?? '–', `${pct(r.ret, r.firsts)} of ${num(r.firsts)}`])));
+  }).catch(() => testBox.replaceChildren());
 }
 
 /* ---------- staff ---------- */
@@ -615,6 +633,262 @@ async function vercelPanel(box, days) {
     el('div', { className: 'grid2' }, barList('Pages', list(A.paths)), barList('Referrers', list(A.refs)), barList('Countries', list(A.countries)), barList('Devices', list(A.devices)), barList('Browsers', list(A.browsers)), barList('Systems', list(A.os))),
     errs.length ? el('p', { className: 'mute small', text: `Some Vercel figures could not be read: ${errs.map(([k, e]) => `${k} (${e})`).join('; ')}. If it says analytics is not enabled, switch Web Analytics on for the project.` }) : null,
     el('p', null, el('a', { href: VDASH + '/analytics', target: '_blank', rel: 'noopener', text: 'Open full analytics in Vercel' }), ' · ', el('a', { href: VDASH + '/speed-insights', target: '_blank', rel: 'noopener', text: 'Speed Insights' })));
+}
+
+/* ---------- v31 insight pages: performance, first visit, retention, economy, map, alerts ---------- */
+const NEEDS_DB = e => /Could not find the function|PGRST202|schema cache|does not exist/i.test(String((e && (e.message || e.code || e.hint)) || e || ''));
+const tzName = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+async function insights(days) {
+  const k = days + '|' + tzName();
+  if (S.ins && S.ins.k === k && Date.now() - S.ins.at < 60000) return S.ins.d;
+  const { data } = await q(S.sb.rpc('ops_insights', { p_days: days, p_tz: tzName() }));
+  S.ins = { k, at: Date.now(), d: data || {} };
+  return S.ins.d;
+}
+function daysPick(sec, days, opts = [7, 30, 90]) {
+  const s = el('select', { ariaLabel: 'Time range' }, ...opts.map(v => el('option', { value: v, text: `Last ${v} days` })));
+  s.value = String(days); s.addEventListener('change', () => location.hash = sec + '/' + s.value);
+  return s;
+}
+const argDays = (arg, def = 30) => [1, 7, 30, 90].includes(Number(arg)) ? Number(arg) : def;
+const num = v => v == null ? '–' : Number(v).toLocaleString();
+const secs = ms => ms == null ? '–' : (ms / 1000).toFixed(ms < 10000 ? 1 : 0) + ' s';
+function table(head, rows, opt = {}) {
+  const tb = el('tbody');
+  for (const r of rows) tb.append(el('tr', null, ...r.map((c, i) => el('td', { className: i && opt.mute ? 'mute' : '' }, c instanceof Node ? c : String(c ?? '')))));
+  return el('div', { className: 'wrap' }, el('table', null, el('thead', null, el('tr', null, ...head.map(h => el('th', { text: h })))), tb));
+}
+const TIER = { '0': 'Software (no graphics card)', '1': 'Low', '2': 'Middle', '3': 'High', '?': 'Unknown' };
+const fpsTag = f => f == null ? tag('–') : f >= 50 ? tag(f + ' fps', 'on') : f >= 30 ? tag(f + ' fps', 'warn') : tag(f + ' fps', 'bad');
+
+/* ---------- performance ---------- */
+async function perf(arg) {
+  const days = argDays(arg), d = await insights(days), P = d.perf || {}, R = d.releases || [];
+  const FB = ['under 15', '15 to 24', '25 to 34', '35 to 49', '50 to 57', '58 and up'], LB = ['under 2 s', '2 to 4 s', '4 to 8 s', '8 to 15 s', '15 to 30 s', '30 s and up'];
+  const hist = (vals, labels, title) => colChart((vals || []).map((n, i) => ({ k: labels[i], n: n || 0 })), { title, tickEvery: 1 });
+  page('Performance', 'How smoothly the game runs on players’ devices. Frame rate is measured only while someone is actually playing with the tab in view.',
+    el('div', { className: 'row', style: 'margin-bottom:14px' }, daysPick('perf', days)),
+    el('div', { className: 'stats' }, tile(P.fps ?? '–', 'Typical frames a second', `Measured in ${num(P.n)} of ${num(P.all)} sessions`), tile(P.low ?? '–', 'Frames a second at the slowest moments', 'The slowest 5% of frames'),
+      tile(P.slow == null ? '–' : Math.round(P.slow * 100) + '%', 'Sessions under 30 fps'), tile(secs(P.load), 'Typical load time', `9 in 10 load within ${secs(P.load90)}`),
+      tile(P.heap ? Math.round(P.heap) + ' MB' : '–', 'Typical memory used', 'Chrome and Edge report this'), tile(num(P.gl), 'Sessions with a graphics crash', 'The browser lost WebGL')),
+    colChart((P.daily || []).map(r => ({ k: shortDay(r.d), n: r.fps || 0, tip: shortDay(r.d) })), { title: 'Typical frames a second per day' }),
+    colChart((P.daily || []).map(r => ({ k: shortDay(r.d), n: Math.round((r.load || 0) / 100) / 10, tip: shortDay(r.d) })), { title: 'Average load time per day (seconds)', fmt: n => Number(n).toFixed(1) }),
+    el('div', { className: 'grid2' }, hist(P.fps_hist, FB, 'Sessions by frames a second'), hist(P.load_hist, LB, 'Sessions by load time')),
+    el('h3', { text: 'By graphics card class' }),
+    table(['Class', 'Sessions', 'Average', 'Slowest moments'], (P.tiers || []).map(r => [TIER[r.k] || r.k, num(r.n), fpsTag(r.fps), r.low ?? '–'])),
+    el('h3', { text: 'By device' }),
+    table(['Device', 'Sessions', 'Average', 'Load'], (P.devices || []).map(r => [r.k, num(r.n), fpsTag(r.fps), secs(r.load)])),
+    el('div', { className: 'grid2', style: 'margin-top:14px' },
+      table(['Graphics setting', 'Sessions', 'Average'], (P.quality || []).map(r => [r.k === '?' ? 'Not reported' : r.k, num(r.n), fpsTag(r.fps)])),
+      table(['Device memory', 'Sessions', 'Average'], (P.mem || []).map(r => [r.k + ' GB', num(r.n), fpsTag(r.fps)]))),
+    el('h3', { text: 'Graphics cards' }),
+    el('p', { className: 'mute small', style: 'margin-top:0', text: 'The 15 most common. Cards with low frame rates or crashes are where the game needs lighter settings.' }),
+    table(['Card', 'Class', 'Sessions', 'Average', 'Slowest', 'Crashes'], (P.gpus || []).map(r => [r.k, TIER[String(r.t ?? '?')] || '', num(r.n), fpsTag(r.fps), r.low ?? '–', r.gl ? tag(String(r.gl), 'bad') : '0'])),
+    el('h3', { text: 'Versions' }),
+    el('p', { className: 'mute small', style: 'margin-top:0', text: 'Compare a new release with the one before it. Error reports count every report for that version.' }),
+    table(['Version', 'Sessions', 'Average', 'Graphics crashes', 'Error reports', 'Minutes a session', 'New players who moved', 'Last seen'],
+      R.map(r => [r.b || '?', num(r.n), fpsTag(r.fps), num(r.gl), num(r.errs), r.mins ?? '–', `${num(r.moved)} of ${num(r.firsts)}`, when(r.last)])));
+}
+
+/* ---------- first visit ---------- */
+const STEPS = ['Opened the game', 'Saw the title screen', 'Started playing', 'Drove or walked 100 m', 'Took a job, race or ride', 'Finished a goal'];
+async function funnel(arg) {
+  const days = argDays(arg), d = await insights(days), F = d.funnel || {}, T = F.times || {};
+  const which = el('select', { ariaLabel: 'Players' }, el('option', { value: 'new', text: 'First visits only' }), el('option', { value: 'all', text: 'Every session' }), el('option', { value: 'phone', text: 'First visits on phones and tablets' }));
+  const box = el('div');
+  const draw = () => {
+    const v = F[which.value] || [], top = v[0] || 0, stay = (F.stay || {})[which.value] || 0;
+    const rows = STEPS.map((s, i) => {
+      const n = v[i] || 0, prev = i ? v[i - 1] || 0 : n, lost = prev - n;
+      return el('div', { className: 'bar', title: `${s}: ${n}` }, el('span', { className: 'bk', text: `${i + 1}. ${s}` }),
+        el('span', { className: 'bt' }, el('i', { style: `width:${top ? Math.max(1.5, n / top * 100) : 0}%` })),
+        el('span', { className: 'bn', text: `${num(n)} · ${pct(n, top)}${i && lost > 0 ? ` · ${pct(lost, prev)} left here` : ''}` }));
+    });
+    box.replaceChildren(el('div', { className: 'card' }, el('div', { className: 'bars' }, ...rows),
+      el('p', { className: 'mute small', style: 'margin:12px 0 0', text: `${num(stay)} of these (${pct(stay, top)}) started playing and stayed at least 10 minutes.` })));
+  };
+  which.addEventListener('change', draw); draw();
+  const tb = STEPS.map((s, i) => [s, T[String(i)] != null ? (T[String(i)] < 120 ? T[String(i)] + ' s' : mins(T[String(i)] / 60)) : '–']).slice(1);
+  page('First visit', 'Where new players drop off between opening the game and finishing their first goal. A big drop at one step is the first thing to fix.',
+    el('div', { className: 'row', style: 'margin-bottom:14px' }, daysPick('funnel', days), which), box,
+    el('h3', { text: 'Typical time to reach each step' }), table(['Step', 'Time after opening'], tb));
+}
+
+/* ---------- retention ---------- */
+async function retention(arg) {
+  const days = argDays(arg), d = await insights(days), C = d.cohorts || [], A = d.activity || {};
+  const cell = (n, of, ok) => ok ? el('span', null, el('b', { text: pct(n, of) }), el('span', { className: 'mute small', text: ` ${n}` })) : el('span', { className: 'mute small', text: 'too soon' });
+  const LEN = ['under 1 min', '1 to 5 min', '5 to 15 min', '15 to 30 min', '30 to 60 min', 'over 1 h'], PER = ['1', '2', '3 to 5', '6 to 10', 'over 10'];
+  page('Retention', 'Do players come back? Each row is the players whose first visit was in that week.',
+    el('div', { className: 'row', style: 'margin-bottom:14px' }, daysPick('retention', days)),
+    el('div', { className: 'stats' }, tile(num(A.dau), 'Players today'), tile(num(A.wau), 'Players this week'), tile(num(A.mau), 'Players this month'),
+      tile(pct(A.dau || 0, A.mau || 0), 'Stickiness', 'Players today out of this month')),
+    el('h3', { text: 'Return rate by first week' }),
+    el('p', { className: 'mute small', style: 'margin-top:0', text: 'Next day: played the day after. Week 2: played on days 7 to 13. Month 2: played on days 30 to 59.' }),
+    table(['First week', 'New players', 'Next day', 'Week 2', 'Month 2'], C.map(r => [shortDay(r.w), num(r.n), cell(r.d1, r.n, r.age >= 2), cell(r.d7, r.n, r.age >= 14), cell(r.d30, r.n, r.age >= 60)])),
+    el('div', { className: 'grid2', style: 'margin-top:14px' },
+      colChart((A.len || []).map((n, i) => ({ k: LEN[i], n })), { title: 'How long sessions last', tickEvery: 1 }),
+      colChart((A.per || []).map((n, i) => ({ k: PER[i], n })), { title: `Sessions per player, last ${days} days`, tickEvery: 1 })));
+}
+
+/* ---------- economy ---------- */
+const SRC = { ride_bus: 'Bus fares', ride_metro: 'Metro fares', ride_taxi: 'Taxi fares', ride_flight: 'Flights', study: 'Study pay', car_buy: 'Buying cars', car_sell: 'Selling cars', home_buy: 'Buying homes', rent: 'Rent',
+  wanted_pay: 'Paying off a chase', driving_class: 'Driving class', repair: 'Repairs', tow: 'Towing', food: 'Food', race: 'Race prizes', goal: 'Goal rewards', gift: 'Staff gifts' };
+const srcName = k => SRC[k] || (k.startsWith('job_') ? 'Job: ' + k.slice(4).replace(/_/g, ' ') : k.startsWith('fine_') ? 'Fines: ' + k.slice(5).replace(/_/g, ' ') : k.startsWith('ride_') ? 'Rides: ' + k.slice(5) : k.replace(/_/g, ' '));
+async function economy(arg) {
+  const days = argDays(arg), d = await insights(days), E = d.econ || {}, B = E.bal || {}, Fl = E.flows || [];
+  const tin = Fl.reduce((a, r) => a + Number(r.in || 0), 0), tout = Fl.reduce((a, r) => a + Number(r.out || 0), 0), h = Number(E.hours) || 0;
+  const daily = E.daily || [];
+  page('Economy', 'Where players earn credits and where they spend them. If players pile up credits with nothing to buy, or run dry early, change job pay, fines and prizes in Settings.',
+    el('div', { className: 'row', style: 'margin-bottom:14px' }, daysPick('economy', days),
+      csvBtn('Download flows CSV', async () => csv('economy', ['source', 'earned', 'spent', 'times'], Fl.map(r => [r.k, r.in, r.out, r.n])))),
+    el('div', { className: 'stats' }, tile(cr(tin), 'Earned'), tile(cr(tout), 'Spent'), tile(h ? cr(Math.round(tin / h)) : '–', 'Earned per hour played'), tile(h ? cr(Math.round(tout / h)) : '–', 'Spent per hour played'),
+      tile(cr(B.p50), 'Typical balance', `Half of players hold between ${cr(B.p25)} and ${cr(B.p75)}`), tile(cr(B.p90), 'Richest 10% hold at least', `${num(B.neg)} players are below zero`)),
+    el('div', { className: 'grid2' },
+      barList('Where credits come from', Fl.filter(r => r.in > 0).map(r => ({ k: srcName(r.k), n: Number(r.in) })).sort((a, b) => b.n - a.n)),
+      barList('Where credits go', Fl.filter(r => r.out > 0).map(r => ({ k: srcName(r.k), n: Number(r.out) })).sort((a, b) => b.n - a.n))),
+    colChart(daily.map(r => ({ k: shortDay(r.d), n: Number(r.in) || 0, tip: shortDay(r.d) })), { title: 'Credits earned per day', fmt: n => cr(n) }),
+    colChart(daily.map(r => ({ k: shortDay(r.d), n: Number(r.out) || 0, tip: shortDay(r.d) })), { title: 'Credits spent per day', fmt: n => cr(n) }));
+}
+
+/* ---------- map ---------- */
+const MAPL = [['here', 'Where players spend time'], ['crash', 'Crashes'], ['chase', 'Police chases start'], ['fine', 'Fines'], ['busted', 'Arrests']];
+let mapData = null, liveTimer = 0;
+async function cityMap() { if (!mapData) { const r = await fetch('admin-map.json', { cache: 'force-cache' }); if (!r.ok) throw new Error('The city map could not be loaded.'); mapData = await r.json(); } return mapData; }
+function drawCity(cv, M, cells, cellSize, live) {
+  const [x0, x1, z0, z1] = M.bounds, W = cv.width, H = cv.height, s = Math.min(W / (x1 - x0), H / (z1 - z0));
+  const ox = (W - (x1 - x0) * s) / 2, oz = (H - (z1 - z0) * s) / 2, X = x => ox + (x - x0) * s, Z = z => oz + (z - z0) * s;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#e7ece9'; g.fillRect(0, 0, W, H);
+  for (const [, a, b, c, d, col] of M.dists || []) { g.fillStyle = col || '#dde3e0'; g.globalAlpha = .55; g.fillRect(X(a), Z(c), (b - a) * s, (d - c) * s); }
+  g.globalAlpha = 1; g.fillStyle = '#b9d6e6';
+  if (M.river) g.fillRect(X(M.river[0]), 0, (M.river[1] - M.river[0]) * s, H);
+  if (M.sea) g.fillRect(X(M.sea), 0, W - X(M.sea), H);
+  if (M.lake) { g.beginPath(); g.ellipse(X(M.lake[0]), Z(M.lake[1]), M.lake[2] * s, M.lake[3] * s, 0, 0, Math.PI * 2); g.fill(); }
+  g.strokeStyle = '#fff'; g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = Math.max(2, 9 * s);
+  for (const r of M.roads || []) { g.beginPath(); r.forEach(([x, z], i) => i ? g.lineTo(X(x), Z(z)) : g.moveTo(X(x), Z(z))); g.stroke(); }
+  g.fillStyle = '#c4cbc8';
+  for (const [x, z, w, d, rot] of M.blds || []) { g.save(); g.translate(X(x), Z(z)); g.rotate(rot || 0); g.fillRect(-w * s / 2, -d * s / 2, w * s, d * s); g.restore(); }
+  g.lineWidth = Math.max(1.5, 3 * s);
+  for (const l of M.metro || []) { g.strokeStyle = l.c; g.globalAlpha = .6; g.beginPath(); l.p.forEach(([x, z], i) => i ? g.lineTo(X(x), Z(z)) : g.moveTo(X(x), Z(z))); g.stroke(); }
+  g.globalAlpha = 1;
+  if (cells && cells.length) {
+    const max = Math.max(...cells.map(c => c[2])), r = Math.max(4, cellSize * s * 1.1);
+    g.globalCompositeOperation = 'multiply';
+    for (const [cx, cz, n] of cells) {
+      const t = Math.sqrt(n / max), x = X((cx + .5) * cellSize), z = Z((cz + .5) * cellSize);
+      const gr = g.createRadialGradient(x, z, 0, x, z, r * (1 + t));
+      gr.addColorStop(0, `rgba(${Math.round(255 - 40 * t)},${Math.round(150 - 120 * t)},40,${.35 + .55 * t})`); gr.addColorStop(1, 'rgba(255,200,60,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, z, r * (1 + t), 0, Math.PI * 2); g.fill();
+    }
+    g.globalCompositeOperation = 'source-over';
+  }
+  g.font = '600 11px "Schibsted Grotesk",system-ui,sans-serif'; g.fillStyle = '#12171c'; g.textAlign = 'center';
+  for (const [n, x, z] of M.places || []) { g.beginPath(); g.arc(X(x), Z(z), 2.5, 0, Math.PI * 2); g.fill(); if (s > .45) g.fillText(n, X(x), Z(z) - 6); }
+  if (live) for (const [x, z, m] of live) { g.fillStyle = m === 'walk' ? '#257de0' : m === 'drive' ? '#138c80' : '#a86a00'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(X(x), Z(z), 6, 0, Math.PI * 2); g.fill(); g.stroke(); }
+}
+async function map(arg) {
+  clearInterval(liveTimer);
+  const [lay0, d0] = String(arg || '').split(',');
+  const layer = MAPL.some(l => l[0] === lay0) ? lay0 : lay0 === 'live' ? 'live' : 'here', days = argDays(d0, 7);
+  const [M, ins] = await Promise.all([cityMap(), insights(days)]);
+  const U = ins.use || {};
+  const pick = el('select', { ariaLabel: 'Layer' }, ...MAPL.map(([k, t]) => el('option', { value: k, text: t })), el('option', { value: 'live', text: 'Players right now' }));
+  pick.value = layer;
+  const range = el('select', { ariaLabel: 'Time range', disabled: layer === 'live' }, ...[1, 7, 30, 90].map(v => el('option', { value: v, text: v === 1 ? 'Last day' : `Last ${v} days` })));
+  range.value = String(days);
+  const go = () => location.hash = `map/${pick.value},${range.value}`;
+  pick.addEventListener('change', go); range.addEventListener('change', go);
+  const cv = el('canvas', { width: 1100, height: 940, style: 'width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block', role: 'img', ariaLabel: 'City map' });
+  const note = el('p', { className: 'mute small' });
+  const tm = (U.time || []).map(r => ({ k: r.k.startsWith('car_') ? 'Driving: ' + r.k.slice(4) : ({ walk: 'On foot', drive: 'Driving', bus: 'On the bus', metro: 'On the metro', maglev: 'On the maglev', inside: 'Inside buildings', taxi: 'In a taxi', flight: 'Flying' })[r.k] || r.k, n: Math.round(Number(r.v) / 60) }));
+  const C = U.counts || {};
+  page('City map', 'Where players go and where trouble happens. Positions are sampled every 30 seconds without names. Darker means more.',
+    el('div', { className: 'row', style: 'margin-bottom:14px' }, pick, range),
+    el('div', { className: 'card', style: 'padding:8px' }, cv, note),
+    el('div', { className: 'stats' }, tile(num(C.crash), 'Crashes'), tile(num(C.chase), 'Police chases'), tile(num(C.busted), 'Arrests'), tile(num(C.fine), 'Fines'), tile(num(C.goal), 'Goals finished'), tile(num(C.gl_lost), 'Graphics crashes')),
+    el('div', { className: 'grid2' }, barList('Places visited', kn(U.visits)), barList('Minutes by way of getting around', tm),
+      barList('Rides taken', kn(U.rides)), barList('Jobs taken', kn(U.jobs)), barList('Races run', kn(U.races)), barList('Race medals', kn(U.medals).map(r => ({ k: MED[r.k] || (r.k === '0' ? 'No medal' : r.k), n: r.n }))),
+      barList('Cars bought', kn(U.cars)), barList('Homes bought', kn(U.homes)), barList('Homes rented', kn(U.rents)), barList('Fines by kind', kn(U.fines))));
+  if (layer === 'live') {
+    const tick = async () => {
+      if (!cv.isConnected) return clearInterval(liveTimer);
+      try { const { data } = await q(S.sb.rpc('ops_live')); drawCity(cv, M, null, 20, data.pts || []); note.textContent = `${data.n} playing now, ${(data.pts || []).length} with a position. Blue on foot, green driving, amber riding. Updates every 15 seconds.`; }
+      catch (e) { note.textContent = errText(e); }
+    };
+    await tick(); liveTimer = setInterval(tick, 15000);
+  } else {
+    const { data } = await q(S.sb.rpc('ops_map', { p_days: days, p_layer: layer }));
+    drawCity(cv, M, data.cells || [], data.cell || 20, null);
+    const tot = (data.cells || []).reduce((a, c) => a + c[2], 0);
+    note.textContent = tot ? `${num(tot)} ${layer === 'here' ? 'position samples' : 'events'} in the last ${days === 1 ? 'day' : days + ' days'}.` : 'Nothing recorded for this layer yet.';
+  }
+}
+
+/* ---------- alerts ---------- */
+const AK = { slack: 'Slack', discord: 'Discord', webhook: 'Web hook', email: 'Email' };
+async function alerts() {
+  const own = isOwner(), m = msgEl();
+  const [chs, logR, setR] = await Promise.all([q(S.sb.rpc('ops_alert_channels')), q(S.sb.from('alerts_log').select('at,rule,level,title,body,sent').order('at', { ascending: false }).limit(60)), q(S.sb.from('game_settings').select('value').eq('key', 'alerts').maybeSingle())]);
+  const list = chs.data || [], A = Object.assign({ on: true, errors: 20, new_error: true, down: true, db_ms: 1500, gl: 5, bugs: true, slow: true, digest: true, digest_hour: 9, tz: 'Asia/Dhaka', cooldown: 60 }, setR.data ? setR.data.value : {});
+  const act = async (fn, ok) => { try { await fn(); say(m, ok); setTimeout(rerun, 900); } catch (e) { say(m, errText(e), true); } };
+  const ctb = list.map(c => [el('span', null, el('b', { text: c.label || AK[c.kind] }), el('div', { className: 'mute small', text: `${AK[c.kind]} · ${c.target}` })),
+    c.active ? tag('On', 'on') : tag('Off'),
+    c.status == null ? el('span', { className: 'mute small', text: 'Not used yet' }) : c.status >= 200 && c.status < 300 ? tag('Delivered', 'on') : tag(c.status ? 'Refused ' + c.status : 'No answer', 'bad'),
+    own ? el('div', { className: 'row' }, btn('Send a test', () => act(() => q(S.sb.rpc('ops_alert_test', { p_id: c.id })), 'Test sent. Its result shows here after the next check, within 5 minutes.')),
+      btn(c.active ? 'Switch off' : 'Switch on', () => act(() => q(S.sb.rpc('ops_alert_channel', { p_action: c.active ? 'off' : 'on', p_id: c.id })), 'Saved.')),
+      btn('Remove', () => confirm('Remove this channel?') && act(() => q(S.sb.rpc('ops_alert_channel', { p_action: 'remove', p_id: c.id })), 'Removed.'), 'bad')) : '']);
+  // add a channel
+  const kind = el('select', { ariaLabel: 'Kind' }, ...Object.entries(AK).map(([k, t]) => el('option', { value: k, text: t })));
+  const label = el('input', { type: 'text', maxLength: 40, placeholder: 'Name, for example Team' });
+  const target = el('input', { type: 'text', maxLength: 400, style: 'flex:1;min-width:280px', autocomplete: 'off' });
+  const key = el('input', { type: 'password', maxLength: 120, placeholder: 're_…', autocomplete: 'off' });
+  const sender = el('input', { type: 'text', maxLength: 120, placeholder: 'Alerts <alerts@yourdomain.com>', autocomplete: 'off' });
+  const help = el('p', { className: 'mute small', style: 'margin:6px 0 0' });
+  const emailRow = el('div', { className: 'row', style: 'margin-top:8px' }, el('label', null, 'Resend API key', key), el('label', { style: 'flex:1' }, 'Sender (optional)', sender));
+  const HELP = {
+    slack: ['https://hooks.slack.com/services/…', 'In Slack, add the Incoming WebHooks app (or create an app with Incoming Webhooks), pick a channel and paste its webhook link here.'],
+    discord: ['https://discord.com/api/webhooks/…', 'In Discord, open the channel settings, then Integrations, then Webhooks, create one and copy its link.'],
+    webhook: ['https://…', 'Any public https address. It gets a JSON post with rule, level, title, body and at.'],
+    email: ['you@example.com', 'Emails go through Resend. Make a free account at resend.com, create an API key and paste it here. Until you verify a domain there, Resend only delivers to the address you signed up with, sent from onboarding@resend.dev.']
+  };
+  const sync = () => { const [ph, hp] = HELP[kind.value]; target.placeholder = ph; help.textContent = hp; emailRow.hidden = kind.value !== 'email'; };
+  kind.addEventListener('change', sync); sync();
+  const add = () => act(async () => {
+    await q(S.sb.rpc('ops_alert_channel', { p_action: 'add', p_kind: kind.value, p_label: clean(label.value), p_target: target.value.trim(), p_secret: kind.value === 'email' ? key.value.trim() : null, p_sender: kind.value === 'email' ? sender.value.trim() : null }));
+    key.value = '';
+  }, 'Channel added. Send a test to check it.');
+  // rules
+  const ck = v => el('input', { type: 'checkbox', checked: !!v, disabled: !own });
+  const nm = (v, lo, hi) => el('input', { type: 'number', min: lo, max: hi, step: 1, value: v, disabled: !own, style: 'width:100px' });
+  const R = { on: ck(A.on), errors: nm(A.errors, 0, 10000), new_error: ck(A.new_error), down: ck(A.down), db_ms: nm(A.db_ms, 200, 20000), gl: nm(A.gl, 0, 1000), bugs: ck(A.bugs), slow: ck(A.slow), digest: ck(A.digest), digest_hour: nm(A.digest_hour, 0, 23), cooldown: nm(A.cooldown, 5, 1440) };
+  const saveRules = () => act(async () => {
+    const n = (i, lo, hi, def) => { const v = Math.round(Number(i.value)); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : def; };
+    const v = { on: R.on.checked, errors: n(R.errors, 0, 10000, 20), new_error: R.new_error.checked, down: R.down.checked, db_ms: n(R.db_ms, 200, 20000, 1500), gl: n(R.gl, 0, 1000, 5), bugs: R.bugs.checked, slow: R.slow.checked,
+      digest: R.digest.checked, digest_hour: n(R.digest_hour, 0, 23, 9), tz: tzName(), cooldown: n(R.cooldown, 5, 1440, 60) };
+    await q(S.sb.from('game_settings').update({ value: v }).eq('key', 'alerts'));
+  }, 'Saved. The next check uses these rules.');
+  const rl = (box, text) => el('label', { style: 'display:flex;gap:10px;align-items:center;font-size:15px;color:var(--ink);font-weight:600' }, box, text);
+  const LV = { crit: tag('Urgent', 'bad'), warn: tag('Warning', 'warn'), info: tag('Info') };
+  page('Alerts', 'The database checks the game every 5 minutes and tells you in Slack, Discord, a web hook or by email when something goes wrong. Nothing is sent until a channel is added.',
+    el('h3', { text: 'Where alerts go' }),
+    list.length ? table(['Channel', 'State', 'Last delivery', ''], ctb) : el('div', { className: 'card' }, el('p', { style: 'margin:0', text: 'No channels yet, so alerts are only listed below.' })),
+    own ? el('div', { className: 'card', style: 'margin-top:12px' }, el('h3', { style: 'margin-top:0', text: 'Add a channel' }),
+      el('div', { className: 'row' }, el('label', null, 'Kind', kind), el('label', null, 'Name', label), el('label', { style: 'flex:1' }, 'Link or email address', target)), emailRow, help,
+      el('p', { className: 'mute small', text: 'Links and keys are stored in the database where no player or staff page can read them back. Only the last four characters are shown.' }),
+      el('div', { className: 'row' }, btn('Add channel', add, 'pri'))) : el('p', { className: 'mute small', text: 'Only an owner can add or test channels.' }),
+    el('h3', { text: 'Rules' }),
+    el('div', { className: 'card' }, el('div', { className: 'grid2' },
+      rl(R.on, 'Alerts on'), rl(R.down, 'The game stops answering (two checks in a row)'), rl(R.new_error, 'A new kind of error appears'), rl(R.bugs, 'A player reports a bug'),
+      rl(R.slow, 'Most recent players get under 25 frames a second'), rl(R.digest, 'Daily summary')),
+      el('div', { className: 'row', style: 'margin-top:12px' }, el('label', null, 'Error reports in 5 minutes', R.errors), el('label', null, 'Database slower than (ms)', R.db_ms),
+        el('label', null, 'Graphics crashes in 15 minutes', R.gl), el('label', null, 'Summary hour (your time)', R.digest_hour), el('label', null, 'Wait before repeating (min)', R.cooldown)),
+      el('p', { className: 'mute small', style: 'margin:8px 0 0', text: 'Set a number to 0 to switch that alert off. The game coming back up, new kinds of errors, bug reports and the summary always send.' }),
+      own ? el('div', { className: 'row', style: 'margin-top:10px' }, btn('Save rules', saveRules, 'pri')) : null),
+    m,
+    el('h3', { text: 'Recent alerts' }),
+    (logR.data || []).length ? table(['When', 'Level', 'Alert', 'Sent to'], logR.data.map(a => [when(a.at), LV[a.level] || a.level, el('span', null, el('b', { text: a.title }), el('pre', { text: a.body || '' })), a.sent ? `${a.sent} channel${a.sent > 1 ? 's' : ''}` : 'Listed only']))
+      : el('p', { className: 'mute', text: 'No alerts yet.' }));
 }
 
 /* ---------- errors ---------- */
