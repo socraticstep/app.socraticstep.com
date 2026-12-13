@@ -1,6 +1,6 @@
 # Vehicle generator
 
-These scripts build `vehicles/fleet.bin` and its textures (`atlas.png`, `paint.png`, `orm.png`, `lights.png`). Every vehicle in Stacks City is modelled here in code: bodies are lofted from cross sections along the car, cut with shut lines, and given glass, a cabin with seats and a dashboard, lamps, plates, mirrors and wheels with tyres and rims.
+These scripts build `public/vehicles/fleet.bin` and its textures (`atlas.png`, `paint.png`, `orm.png`, `lights.png`). Every vehicle in Stacks City is modelled here in code: bodies are lofted from cross sections along the car, cut with shut lines, and given glass, a cabin with seats and a dashboard, lamps, plates, mirrors and wheels with tyres and rims.
 
 You only need this to change the vehicles; the game itself loads the finished files.
 
@@ -16,7 +16,7 @@ You only need this to change the vehicles; the game itself loads the finished fi
 mkdir -p out
 OUT=out INTER_DIR=path/to/inter/files python3 tex.py   # textures and out/atlas.json
 OUT=out node gen.mjs --out                             # out/fleet.bin
-cp out/fleet.bin out/atlas.png out/paint.png out/orm.png out/lights.png ../../vehicles/
+cp out/fleet.bin out/atlas.png out/paint.png out/orm.png out/lights.png ../../public/vehicles/
 ```
 
 `node gen.mjs --dump sedan taxi` writes one JSON file per model, and `OUT=out python3 sheet.py sedan,taxi out/sheet.png fq,rq,s` draws a contact sheet of them with a small software renderer, for checking shapes without a browser.

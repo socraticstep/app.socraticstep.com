@@ -1,4 +1,4 @@
-// Builds every vehicle and writes vehicles/fleet.bin (same layout as before, plus a glass section).
+// Builds every vehicle and writes public/vehicles/fleet.bin (same layout as before, plus a glass section).
 import fs from 'node:fs';
 import { THREE, Veh, finish, geos, heroWheel } from './lib.mjs';
 import { BUILD } from './fleet.mjs';

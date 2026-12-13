@@ -1,34 +1,83 @@
-// Checks that the game's files are all present and that its main script parses.
-// Usage: node scripts/check.mjs
-import { readFile, access, writeFile, mkdtemp, rm } from 'node:fs/promises';
-import { execFileSync } from 'node:child_process';
-import { tmpdir } from 'node:os';
+// Release check: the game's asset files are present, and after `npm run build` the built pages
+// point at hashed bundles that exist. Usage: node scripts/check.mjs [--dist]
+import { access, readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const need = ['index.html', 'people/LICENSE.txt'];
-for (let i = 0; i < 10; i++) need.push(`people/p${i}.js`, `people/p${i}.webp`, `people/face/p${i}.webp`);
+const PUB = join(ROOT, 'public');
+const need = [
+  'people/LICENSE.txt',
+  'manifest.webmanifest',
+  'admin-map.json',
+  'licenses/three.txt',
+  'licenses/supabase-js.txt'
+];
+for (let i = 0; i < 10; i++) need.push(`people/p${i}.glb`, `people/p${i}.webp`, `people/face/p${i}.webp`);
 for (let i = 0; i < 16; i++) need.push(`people/q${i}.glb`, `people/q${i}.webp`, `people/face/q${i}.webp`);
-need.push('people/anim_m.js', 'people/anim_f.js');
-need.push('vehicles/fleet.bin', 'vehicles/atlas.png', 'vehicles/paint.png', 'vehicles/orm.png', 'vehicles/lights.png', 'vehicles/LICENSE.txt');
-need.push('cloud.js', 'admin.html', 'vendor/supabase.js', 'vendor/supabase/LICENSE');
+need.push(
+  'vehicles/fleet.bin',
+  'vehicles/atlas.png',
+  'vehicles/paint.png',
+  'vehicles/orm.png',
+  'vehicles/lights.png',
+  'vehicles/LICENSE.txt'
+);
 need.push('town/veg.bin', 'town/leaves.webp', 'town/LICENSE.txt');
 for (const b of ['o', 'w', 'p']) need.push(`town/bark_${b}.jpg`, `town/bark_${b}_n.jpg`);
+
 let failed = 0;
+const fail = msg => {
+  console.error(msg);
+  failed++;
+};
 for (const f of need) {
-  try { await access(join(ROOT, f)); } catch { console.error(`Missing: ${f}`); failed++; }
+  try {
+    await access(join(PUB, f));
+  } catch {
+    fail(`Missing: public/${f}`);
+  }
 }
-for (const page of ['index.html', 'admin.html']) {
-  const html = await readFile(join(ROOT, page), 'utf8');
-  const m = html.match(/<script type="module">([\s\S]*?)<\/script>/);
-  if (!m) { console.error(`No module script found in ${page}`); failed++; continue; }
-  const dir = await mkdtemp(join(tmpdir(), 'stacks-check-'));
-  const file = join(dir, 'main.mjs');
-  await writeFile(file, m[1]);
-  try { execFileSync(process.execPath, ['--check', file], { stdio: 'inherit' }); }
-  catch { console.error(`The main script in ${page} does not parse`); failed++; }
-  await rm(dir, { recursive: true, force: true });
+for (const f of ['index.html', 'admin.html', 'src/game/main.ts', 'src/admin/main.ts', 'src/cloud/cloud.js']) {
+  try {
+    await access(join(ROOT, f));
+  } catch {
+    fail(`Missing: ${f}`);
+  }
 }
-if (failed) { console.error(`${failed} problem(s) found`); process.exit(1); }
-console.log(`All ${need.length} files present and the page scripts parse.`);
+
+if (process.argv.includes('--dist')) {
+  const dist = join(ROOT, 'dist');
+  for (const page of ['index.html', 'admin.html']) {
+    const html = await readFile(join(dist, page), 'utf8').catch(() => '');
+    if (!html) {
+      fail(`Missing: dist/${page} (run npm run build first)`);
+      continue;
+    }
+    const refs = [...html.matchAll(/(?:src|href)="\/?(assets\/[^"]+)"/g)].map(m => m[1]);
+    if (!refs.some(r => r.endsWith('.js'))) fail(`dist/${page} loads no bundle`);
+    for (const r of refs) {
+      try {
+        await access(join(dist, r));
+      } catch {
+        fail(`dist/${page} points at a missing file: ${r}`);
+      }
+    }
+  }
+  const assets = await readdir(join(dist, 'assets')).catch(() => []);
+  if (assets.some(a => a.endsWith('.map'))) fail('dist has source maps; production builds ship without them');
+  const big = [];
+  for (const a of assets.filter(a => a.endsWith('.js'))) {
+    const { size } = await import('node:fs').then(fs => fs.statSync(join(dist, 'assets', a)));
+    if (size > 1_000_000) big.push(`${a} (${Math.round(size / 1024)} KB)`);
+  }
+  if (big.length) fail(`Bundles over 1 MB: ${big.join(', ')}`);
+}
+
+if (failed) {
+  console.error(`${failed} problem(s) found`);
+  process.exit(1);
+}
+console.log(
+  `All ${need.length} asset files present${process.argv.includes('--dist') ? ' and the built pages are complete' : ''}.`
+);

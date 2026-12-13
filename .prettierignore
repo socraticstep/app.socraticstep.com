@@ -1,0 +1,14 @@
+dist
+node_modules
+public
+src/game/engine.js
+src/game/data
+src/game/styles
+src/admin/main.js
+src/admin/admin.css
+src/cloud/cloud.js
+index.html
+admin.html
+tools
+package-lock.json
+*.md
