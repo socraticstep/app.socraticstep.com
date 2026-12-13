@@ -327,6 +327,7 @@ body.inlib .wheel{opacity:1!important;visibility:visible!important}
 .ttc h2{margin:0 0 6px;font-size:28px}
 .ttc .ts{margin:0 0 22px;font-size:18px;max-width:520px;color:#e7e5e0}
 .ttc .tb{display:flex;gap:10px;flex-wrap:wrap}
+.ttc .tn{margin:0 0 14px;max-width:560px;padding:10px 14px;border-left:3px solid var(--sig);background:rgba(18,23,28,.55);border-radius:2px;font-size:15px;color:#eef3f5}.ttc .tn b{display:block;color:#fff}.ttc .tn.warning,.ttc .tn.maint{border-color:#f3a614}.ttc .tn span{white-space:pre-line}
 .ttc .tb button{min-height:54px;padding:0 24px;border-radius:4px;border:0;font-weight:800;font-size:17px;background:#f6eedc;color:var(--graph)}
 .ttc .tb button.pri{background:var(--sig)}
 .ttc .card{background:#f4ead5;color:var(--ink);border-radius:6px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.4);display:grid;gap:12px}
@@ -4747,7 +4748,7 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
   const picksOf=id=>LF.PICKS[id]||LF.PICKS.visitor;
   function lookRow(cur,ids,f){const r=el('div',{className:'swr looks'},el('em',{textContent:'Look'}));ids.forEach((id,n)=>r.append(el('button',{type:'button',className:id===cur?'on':'',title:'Look '+(n+1),ariaLabel:'Look '+(n+1)+(id===cur?', chosen':''),on:()=>f(id)},face(id))));return r}
   function title(screen){closeAll();inTitle=true;ttlScr=screen||null;if(pvOn&&!(screen==='new'&&NG.step===2)){pvOn=false;LF.preview(null)}drv.classList.add('intitle');paused=true;ttl.hidden=false;ttc.textContent='';if(GM.G.watch<0)GM.watch('next');
-    if(!screen){ttc.append(el('p',{className:'tk',textContent:'An open world city'}),el('h1',{textContent:'Stacks City'}),el('p',{className:'ts',textContent:'Pick who you are, what you drive and where you live. Earn credits, keep your licence clean, and find the course library somewhere in town.'}));
+    if(!screen){ttc.append(el('p',{className:'tk',textContent:'An open world city'}),el('h1',{textContent:'Stacks City'}),el('p',{className:'ts',textContent:'Pick who you are, what you drive and where you live. Earn credits, keep your licence clean, and find the course library somewhere in town.'}),...noticeEls());
       const tb=el('div',{className:'tb'});if(ST.started)tb.append(btn(`Continue as ${ST.name||'you'}`,()=>startGame(false),'pri'));tb.append(btn('New game',()=>{Object.assign(NG,{step:anySlot()?0:1,slot:freeSlot(),name:'',perk:'student',look:null,car:'arc',home:'hostel',buy:false});title('new')},ST.started?'':'pri'),btn('Load or import',()=>title('load')),btn(acctLabel(),()=>title('acct')),btn('Credits',()=>title('cred')));
       ttc.append(tb);(tb.querySelector('button')).focus({preventScroll:true});return}
     if(screen==='acct'){const cd=el('div',{className:'card'});cd.append(el('h2',{textContent:'Account'}));accountUI(cd,()=>title('acct'));cd.append(el('div',{className:'nav'},btn('Back',()=>title(null),'pri')));ttc.append(cd);return}
@@ -4795,6 +4796,7 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
   function accountUI(b,redraw){const v=CL?CL.cloudView():{state:'loading'},box=el('div',{className:'acct'});b.append(box);
     if(v.state==='off'||v.state==='loading'){box.append(note('Connecting to the cloud…'));return}
     if(v.state==='unavailable'){box.append(note(v.err||'The cloud is not available right now. Your game still saves in this browser.'));return}
+    if(!v.signedIn&&v.maint)box.append(...cloudNotes(v));
     const err=el('p',{className:'note err',ariaLive:'polite',textContent:v.err||ACC.msg||''});ACC.msg='';
     if(!v.signedIn){
       box.append(note('Sign in to keep your three save slots in the cloud, carry them to other devices and post your race times. You can also play without an account: your saves stay in this browser.'));
@@ -4806,7 +4808,7 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
       const send=()=>CL.emailLink(em.value);em.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();send()}});
       box.append(pv,el('b',{textContent:'Or use your email'}),el('div',{className:'em'},em,btn(v.busy?'Sending…':'Email me a link',send,'pri',v.busy)),err);return}
     if(ACC.name==null)ACC.name=v.name||'';
-    box.append(el('p',{className:'who',textContent:`Signed in with ${provN[v.provider]||v.provider}${v.email?' as '+v.email:''}. ${v.busy?'Syncing…':v.lastSync?'Your saves are in the cloud.':''}`}));
+    box.append(el('p',{className:'who',textContent:`Signed in with ${provN[v.provider]||v.provider}${v.email?' as '+v.email:''}. ${v.busy?'Syncing…':v.lastSync&&v.canSave?'Your saves are in the cloud.':''}`}),...cloudNotes(v));
     for(const c of v.conflicts)box.append(el('div',{className:'slot'},el('div',null,el('b',{textContent:`Slot ${c.slot+1} has a newer cloud save`}),el('span',{textContent:`${c.name} · Day ${c.day} · ${fmtCr(c.cr)} · ${whenSaved(c.at)}. The game you are playing is older.`})),
       el('div',{className:'bt'},btn('Load the cloud save',()=>{CL.keepCloud(c.slot).then(()=>{closeAll();startGame(false)})},'pri'),btn('Keep this game',()=>CL.keepLocal(c.slot)))));
     const nm=el('input',{type:'text',maxLength:18,value:ACC.name,ariaLabel:'Name on the leaderboards'});nm.addEventListener('input',()=>ACC.name=nm.value);
@@ -4815,8 +4817,19 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
     box.append(el('b',{textContent:'Your data'}),note('Deleting your cloud data removes your cloud saves and race times. Deleting your account removes everything, including your sign-in. Saves in this browser stay either way.'),
       el('div',{className:'bt'},ACC.delAsk===1?btn('Sure? Delete cloud data',()=>CL.deleteCloudData().then(e=>{ACC.delAsk=0;ACC.msg=e||'Your cloud saves and race times are deleted.';redraw()})):btn('Delete cloud data',()=>{ACC.delAsk=1;redraw()}),
         ACC.delAsk===2?btn('Sure? Delete my account',()=>CL.deleteAccount().then(e=>{ACC.delAsk=0;ACC.msg=e||'Your account is deleted.';redraw()})):btn('Delete my account',()=>{ACC.delAsk=2;redraw()})))}
+  function noticeEls(){const v=CL?CL.cloudView():null;if(!v||!v.news)return[];const out=[];
+    if(v.maint)out.push(el('div',{className:'tn maint'},el('b',{textContent:'Maintenance'}),el('span',{textContent:v.maint.message||'Cloud saves and leaderboards are paused for a short while. Your game still saves in this browser.'})));
+    for(const n of v.news.slice(0,2))out.push(el('div',{className:'tn '+n.kind},el('b',{textContent:n.title}),n.body?el('span',{textContent:n.body}):null));markSeen(v);return out}
+  const SEENK='stacks-news-seen';function seenSet(){try{return new Set(JSON.parse(localStorage.getItem(SEENK)||'[]'))}catch(e){return new Set()}}
+  function markSeen(v){const s=seenSet();for(const n of v.news)s.add(String(n.id));if(v.maint)s.add('m:'+v.maint.message);try{localStorage.setItem(SEENK,JSON.stringify([...s].slice(-40)))}catch(e){}}
+  function newsTips(v){if(inTitle||!v.news)return;const s=seenSet();let t='';if(v.maint&&!s.has('m:'+v.maint.message))t='Maintenance: '+(v.maint.message||'cloud saves and leaderboards are paused for a short while.');
+    else{const n=v.news.find(n=>!s.has(String(n.id)));if(n)t=n.title+(n.body?': '+n.body:'')}if(t){flashTip(t.length>170?t.slice(0,167)+'…':t);markSeen(v)}}
+  function cloudNotes(v){const o=[];if(v.maint)o.push(note('Maintenance: '+(v.maint.message||'cloud saves and leaderboards are paused for a short while.')+' Your game still saves in this browser.'));
+    if(v.ban)o.push(el('p',{className:'note err',textContent:`${v.ban.scope==='full'?'Your account cannot post race times or save to the cloud':'Your account cannot post race times'}${v.ban.until?' until '+new Date(v.ban.until).toLocaleString():''}.${v.ban.reason?' Reason: '+v.ban.reason:''} Your race times are hidden from the leaderboards meanwhile.`}));
+    else if(!v.maint&&!v.canSave)o.push(note('Cloud saves are paused right now. Your game still saves in this browser.'));
+    else if(!v.maint&&!v.canPost)o.push(note('New race times are paused right now.'));return o}
   function renderAccount(){openApp('Account','Sign in, cloud saves and leaderboards.',b=>accountUI(b,reApp))}
-  function cloudChanged(v){const sig=[v.state,v.signedIn,v.mailTo,v.err,v.busy,v.name,v.conflicts.length,!!v.lastSync].join('|');if(sig!==clSig){clSig=sig;
+  function cloudChanged(v){const sig=[v.state,v.signedIn,v.mailTo,v.err,v.busy,v.name,v.conflicts.length,!!v.lastSync,(v.news||[]).map(n=>n.id+n.title).join(','),v.maint?v.maint.message:'-',v.ban?v.ban.scope+v.ban.until:'-',v.canSave,v.canPost].join('|');newsTips(v);if(sig!==clSig){clSig=sig;
       if(inTitle&&ttc&&!ttl.hidden&&(ttlScr==='acct'||ttlScr==null))title(ttlScr);else if(!appP.hidden&&$('appt').textContent==='Account')reApp()}
     const cs=v.conflicts.map(c=>c.slot).join(',');if(cs&&cs!==confSeen&&!inTitle)flashTip(`Your cloud save for slot ${v.conflicts[0].slot+1} is newer than this game. Open Account on your phone to choose which to keep.`);confSeen=cs}
   import('./cloud.js').then(m=>{CL=m;const H=LF.cloud.H;H.save=i=>m.saved(i);H.del=i=>m.deleted(i);H.race=(r,t,md)=>m.raced(r,t,md).then(ok=>{if(ok)setTimeout(()=>flashTip('Your time is on the leaderboard.'),5200)});

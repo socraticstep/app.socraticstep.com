@@ -10,7 +10,8 @@ const LIB = 'vendor/supabase.js'; // @supabase/supabase-js 2.120.0, MIT, served 
 
 const C = {
   sb: null, state: 'off', user: null, profile: null, err: '', mailTo: '', lastSync: 0,
-  conflicts: [], api: null, subs: new Set(), timers: {}, busy: false
+  conflicts: [], api: null, subs: new Set(), timers: {}, busy: false,
+  news: [], maint: null, ban: null, open: { saves: true, boards: true }
 };
 
 const clean = s => String(s || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 18);
@@ -21,7 +22,8 @@ function view() {
   return {
     state: C.state, err: C.err, mailTo: C.mailTo, lastSync: C.lastSync, busy: C.busy,
     signedIn: !!u, email: u ? (u.email || '') : '', provider: u ? ((u.app_metadata || {}).provider || 'email') : '',
-    name: C.profile ? C.profile.display_name : '', conflicts: C.conflicts.slice()
+    name: C.profile ? C.profile.display_name : '', conflicts: C.conflicts.slice(),
+    news: C.news.slice(), maint: C.maint, ban: C.ban, canSave: canSave(), canPost: canPost()
   };
 }
 
@@ -40,12 +42,44 @@ function loadLib() {
 
 function niceErr(e) {
   const m = String((e && (e.message || e.error_description || e.msg)) || e || '');
+  if (/row-level security|violates row/i.test(m)) return 'The cloud is not taking changes right now. Your game still saves in this browser.';
   if (/rate limit|too many/i.test(m)) return 'Too many emails were sent just now. Wait a little and try again.';
   if (/provider is not enabled|Unsupported provider/i.test(m)) return 'That sign-in option is not switched on yet.';
   if (/token has expired|invalid/i.test(m) && /otp|token/i.test(m)) return 'That code did not work. It may have expired, so ask for a new email.';
   if (/Email address .* invalid|valid email/i.test(m)) return 'That email address does not look right.';
   if (/fetch|network|Failed to/i.test(m)) return 'The cloud cannot be reached right now. Your game still saves in this browser.';
   return m ? m.slice(0, 160) : 'Something went wrong.';
+}
+
+/* -------- notices from the staff: maintenance, announcements and this player's ban -------- */
+const banLive = b => !!b && (!b.until || new Date(b.until) > new Date());
+function canSave() { return C.open.saves && !(C.ban && C.ban.scope === 'full') }
+function canPost() { return C.open.boards && !C.ban }
+
+async function loadNotices() {
+  if (!C.sb) return;
+  try {
+    const [s, a] = await Promise.all([
+      C.sb.from('game_settings').select('key,value'),
+      C.sb.from('announcements').select('id,title,body,kind,starts_at,ends_at').eq('active', true).order('starts_at', { ascending: false }).limit(8)
+    ]);
+    if (!s.error) {
+      const st = {}; for (const r of s.data || []) st[r.key] = r.value || {};
+      const m = st.maintenance || {};
+      C.maint = m.on ? { on: true, message: String(m.message || '').slice(0, 200) } : null;
+      C.open = { saves: !C.maint && !(st.cloud_saves && st.cloud_saves.on === false), boards: !C.maint && !(st.leaderboards && st.leaderboards.on === false) };
+    }
+    if (!a.error) {
+      const now = Date.now();
+      C.news = (a.data || []).filter(n => new Date(n.starts_at) <= now && (!n.ends_at || new Date(n.ends_at) > now))
+        .slice(0, 3).map(n => ({ id: n.id, title: String(n.title || '').slice(0, 80), body: String(n.body || '').slice(0, 600), kind: n.kind }));
+    }
+    if (C.user) {
+      const b = await C.sb.from('bans').select('scope,reason,until').eq('user_id', C.user.id).maybeSingle();
+      if (!b.error) C.ban = banLive(b.data) ? { scope: b.data.scope, reason: String(b.data.reason || '').slice(0, 200), until: b.data.until } : null;
+    } else C.ban = null;
+  } catch (e) {}
+  emit();
 }
 
 /* -------- start up -------- */
@@ -68,7 +102,7 @@ export async function initCloud(api) {
     C.user = now || null;
     C.state = now ? 'in' : 'out';
     if (now && was !== now.id) setTimeout(afterSignIn, 0);
-    if (!now) { C.profile = null; C.conflicts = []; }
+    if (!now) { C.profile = null; C.conflicts = []; C.ban = null; }
     emit();
   });
   try {
@@ -82,11 +116,17 @@ export async function initCloud(api) {
     for (const k of ['code', 'error', 'error_code', 'error_description', 'state']) u.searchParams.delete(k);
     history.replaceState(null, '', u.pathname + (u.search === '?' ? '' : u.search));
   }
-  addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush() });
+  addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); else if (Date.now() - C.noticeAt > 120000) refreshNotices() });
+  setInterval(() => { if (document.visibilityState === 'visible') refreshNotices() }, 300000);
+  refreshNotices();
   addEventListener('pagehide', flush);
   emit();
   return view();
 }
+
+C.noticeAt = 0;
+function refreshNotices() { C.noticeAt = Date.now(); return loadNotices() }
+export { refreshNotices };
 
 export const onCloud = f => { C.subs.add(f); f(view()); return () => C.subs.delete(f) };
 export const cloudView = view;
@@ -159,6 +199,7 @@ export async function setName(n) {
 /* -------- saves -------- */
 async function afterSignIn() {
   try { await loadProfile() } catch (e) { C.err = niceErr(e) }
+  await refreshNotices();
   emit();
   await syncAll();
 }
@@ -175,7 +216,7 @@ function bases() { try { return JSON.parse(localStorage.getItem(baseKey()) || '{
 function setBase(i, c, l) { const b = bases(); if (c == null) delete b[i]; else b[i] = { c, l }; try { localStorage.setItem(baseKey(), JSON.stringify(b)) } catch (e) {} }
 
 async function pushSlot(i) {
-  if (!C.user || !C.sb) return;
+  if (!C.user || !C.sb || !canSave()) return;
   const r = rowOf(i);
   if (!r) return;
   const { error } = await C.sb.from('saves').upsert(r, { onConflict: 'user_id,slot' });
@@ -261,7 +302,7 @@ export async function deleted(i) {
 
 /* -------- race leaderboards -------- */
 async function postTime(race, sec, medal) {
-  if (!C.user || !C.sb || !(sec > 0)) return false;
+  if (!C.user || !C.sb || !(sec > 0) || !canPost()) return false;
   const name = (C.profile && C.profile.display_name) || 'Player';
   const { error } = await C.sb.from('race_times').upsert(
     { user_id: C.user.id, race_id: race, best_ms: Math.round(sec * 1000), medal: medal | 0, player_name: name },

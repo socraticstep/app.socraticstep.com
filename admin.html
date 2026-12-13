@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Stacks City staff</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--con:#e6eaed;--paper:#f6f8f9;--ink:#12171c;--mute:#5d6a74;--sig:#3fd8c8;--sigd:#138c80;--line:rgba(18,23,28,.14);--bad:#b8402a;--warn:#a86a00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--con);color:var(--ink);font:15px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px clamp(14px,3vw,32px);background:var(--ink);color:#fff}
+header h1{margin:0;font-size:18px;letter-spacing:-.01em}
+header h1 i{font-style:normal;color:var(--sig)}
+header .who{margin-left:auto;font-size:13px;color:#c9d2d8}
+header button{background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff}
+nav{display:flex;gap:2px;overflow:auto;padding:0 clamp(14px,3vw,32px);background:#fff;border-bottom:1px solid var(--line)}
+nav a{padding:12px 14px;color:var(--mute);text-decoration:none;font-weight:700;white-space:nowrap;border-bottom:3px solid transparent}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--sig)}
+main{padding:22px clamp(14px,3vw,32px) 60px;max-width:1180px}
+h2{margin:0 0 4px;font-size:24px;letter-spacing:-.01em}
+h3{margin:22px 0 8px;font-size:16px}
+p.lead{margin:0 0 18px;color:var(--mute)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:16px;margin:0 0 14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 18px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px}
+.stat b{display:block;font-size:30px;line-height:1.1}
+.stat span{color:var(--mute);font-size:13px}
+table{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);background:#eef2f4}
+tr:last-child td{border-bottom:0}
+tr.pick{cursor:pointer}tr.pick:hover td{background:#e9f7f5}
+.wrap{overflow:auto}
+button,select,input,textarea{font:inherit}
+button{min-height:36px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:700;cursor:pointer}
+button.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+button.bad{color:var(--bad);border-color:rgba(184,64,42,.4)}
+button:disabled{opacity:.5;cursor:default}
+input,select,textarea{min-height:38px;border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:#fff;color:var(--ink)}
+textarea{width:100%;min-height:80px}
+label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--mute)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:800;background:#e3e8eb;color:var(--mute)}
+.tag.on{background:#d3f4ef;color:var(--sigd)}.tag.bad{background:#f6dcd5;color:var(--bad)}.tag.warn{background:#f7e8c9;color:var(--warn)}
+.msg{min-height:22px;margin:8px 0 0;font-weight:700;color:var(--sigd)}.msg.err{color:var(--bad)}
+.mute{color:var(--mute)}.small{font-size:13px}
+.gate{max-width:440px;margin:8vh auto;padding:0 16px}
+.gate .card{padding:22px}
+.gate h1{margin:0 0 6px;font-size:26px}
+.gate .row button{flex:1}
+code{background:#e3e8eb;padding:1px 5px;border-radius:4px;font-size:13px;word-break:break-all}
+pre{white-space:pre-wrap;word-break:break-word;margin:0;font-size:12px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div id="app"><div class="gate"><p class="mute">Loading…</p></div></div>
+<script src="vendor/supabase.js" integrity="sha256-Qdi7c0qBLEG4dqVb60EP6Be185EO/6LAyuUZnv3R5HQ=" crossorigin="anonymous"></script>
+<script type="module">
+/* Staff portal for Stacks City. Every rule lives in the database: this page only
+   asks, and row-level security decides. A player who is not on the staff sees
+   nothing here, whatever they change in this page. */
+const SB_URL = 'https://phtxoqiumgrdwxfjiwsp.supabase.co';
+const SB_KEY = 'sb_publishable_Rv8StOyBFFyAIuGXFIQJwg_x6dI_-7Y';
+const app = document.getElementById('app');
+const S = { sb: null, user: null, role: '', mailTo: '', names: new Map(), races: [] };
+const SECTIONS = [['overview', 'Overview'], ['players', 'Players'], ['boards', 'Leaderboards'], ['bans', 'Bans'], ['news', 'Announcements'], ['settings', 'Settings'], ['staff', 'Staff'], ['log', 'Log']];
+const MED = ['', 'Bronze', 'Silver', 'Gold'];
+
+/* ---------- small helpers ---------- */
+function el(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  if (props) for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k === 'on') e.addEventListener('click', v);
+    else if (k === 'text') e.textContent = v;
+    else if (k in e && k !== 'list') e[k] = v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c instanceof Node ? c : String(c));
+  return e;
+}
+const btn = (text, on, cls, dis) => el('button', { type: 'button', className: cls || '', text, on, disabled: !!dis });
+const tag = (text, cls) => el('span', { className: 'tag ' + (cls || ''), text });
+const msgEl = () => el('p', { className: 'msg', ariaLive: 'polite' });
+function say(m, text, bad) { m.textContent = text || ''; m.classList.toggle('err', !!bad); }
+const when = t => t ? new Date(t).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '';
+const fms = ms => { const t = ms / 1000, m = Math.floor(t / 60); return `${m}:${(t - m * 60).toFixed(1).padStart(4, '0')}`; };
+const cr = n => n == null ? '' : Number(n).toLocaleString() + ' cr';
+const clean = s => String(s || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
+const isOwner = () => S.role === 'owner';
+function errText(e) {
+  const m = String((e && (e.message || e.error_description || e.msg)) || e || '');
+  if (/row-level security|permission denied|42501|owners only/i.test(m)) return isOwner() ? 'The database refused that change.' : 'Only an owner can do that.';
+  if (/staff only/i.test(m)) return 'This account is not on the staff.';
+  if (/fetch|network|Failed to/i.test(m)) return 'The database cannot be reached right now.';
+  if (/rate limit|too many/i.test(m)) return 'Too many emails were sent just now. Wait a little and try again.';
+  if (/provider is not enabled|Unsupported provider/i.test(m)) return 'That sign-in option is not switched on yet.';
+  return m ? m.slice(0, 200) : 'Something went wrong.';
+}
+async function q(p) { const r = await p; if (r.error) throw r.error; return r; }
+async function names(ids) {
+  const want = [...new Set(ids.filter(id => id && !S.names.has(id)))];
+  for (let i = 0; i < want.length; i += 100) {
+    const { data } = await S.sb.from('profiles').select('id,display_name,email').in('id', want.slice(i, i + 100));
+    for (const p of data || []) S.names.set(p.id, p);
+  }
+  for (const id of want) if (!S.names.has(id)) S.names.set(id, null);
+}
+const nameOf = id => { const p = S.names.get(id); return p ? p.display_name : (id ? 'Player ' + id.slice(0, 8) : ''); };
+const playerLink = id => el('a', { href: '#players/' + id, text: nameOf(id) });
+const banLive = b => b && (!b.until || new Date(b.until) > new Date());
+
+/* ---------- sign-in ---------- */
+async function start() {
+  if (!window.supabase || !window.supabase.createClient) { gateMsg('The sign-in library could not be loaded. Reload the page to try again.'); return; }
+  S.sb = window.supabase.createClient(SB_URL, SB_KEY, {
+    auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true, storageKey: 'stacks-city-auth' }
+  });
+  const qs = new URLSearchParams(location.search);
+  const urlErr = qs.get('error_description');
+  let shown = '-';
+  const show = (u, err) => { S.user = u || null; const k = S.user ? S.user.id : ''; if (k === shown) return; shown = k; boot(err); };
+  const { data } = await S.sb.auth.getSession();
+  if (qs.has('code') || qs.has('error')) history.replaceState(null, '', location.pathname + location.hash);
+  show(data && data.session ? data.session.user : null, urlErr);
+  S.sb.auth.onAuthStateChange((ev, session) => setTimeout(() => show(session && session.user), 0));
+}
+
+function gateMsg(t) { app.replaceChildren(el('div', { className: 'gate' }, el('div', { className: 'card' }, el('h1', { text: 'Stacks City staff' }), el('p', { className: 'mute', text: t })))); }
+
+async function boot(urlErr) {
+  if (!S.user) return signInView(urlErr ? 'Sign-in did not finish: ' + urlErr.slice(0, 140) : '');
+  const { data, error } = await S.sb.from('admins').select('role').eq('user_id', S.user.id).maybeSingle();
+  if (error) return gateMsg(errText(error));
+  if (!data) {
+    app.replaceChildren(el('div', { className: 'gate' }, el('div', { className: 'card' },
+      el('h1', { text: 'Not on the staff' }),
+      el('p', { className: 'mute', text: `You are signed in as ${S.user.email || 'a player'}, but this account is not on the game's staff. An owner can add you from the Staff page.` }),
+      el('div', { className: 'row' }, btn('Sign out', signOut), el('a', { href: '/', text: 'Back to the game' })))));
+    return;
+  }
+  S.role = data.role;
+  try { const r = await q(S.sb.from('races').select('id,name,length_m').order('id')); S.races = r.data || []; } catch (e) { S.races = []; }
+  shell();
+}
+
+function signInView(err) {
+  mainEl = null;
+  const m = msgEl(); if (err) say(m, err, true);
+  const card = el('div', { className: 'card' }, el('h1', { text: 'Stacks City staff' }), el('p', { className: 'mute', text: 'Sign in with the account you use in the game.' }));
+  if (S.mailTo) {
+    const code = el('input', { type: 'text', inputMode: 'numeric', autocomplete: 'one-time-code', maxLength: 10, placeholder: 'Code from the email', ariaLabel: 'Sign-in code' });
+    const go = async () => {
+      const t = code.value.replace(/\D/g, ''); if (t.length < 6) return say(m, 'Type the code from the email.', true);
+      const { error } = await S.sb.auth.verifyOtp({ email: S.mailTo, token: t, type: 'email' });
+      if (error) say(m, errText(error), true); else S.mailTo = '';
+    };
+    card.append(el('p', { text: `We sent a sign-in email to ${S.mailTo}. Type the code from it here, or open its link on this device.` }),
+      el('div', { className: 'row' }, code, btn('Sign in', go, 'pri')), m, el('div', { className: 'row' }, btn('Use another email', () => { S.mailTo = ''; signInView(); })));
+  } else {
+    const em = el('input', { type: 'email', autocomplete: 'email', placeholder: 'you@example.com', ariaLabel: 'Email address' });
+    const send = async () => {
+      const v = em.value.trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return say(m, 'That email address does not look right.', true);
+      const { error } = await S.sb.auth.signInWithOtp({ email: v, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: false } });
+      if (error) return say(m, /signups not allowed|not found|Signups/i.test(error.message || '') ? 'No player has signed in with that email yet. Sign in once in the game first.' : errText(error), true);
+      S.mailTo = v; signInView();
+    };
+    em.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); send(); } });
+    const oauth = p => async () => { const { error } = await S.sb.auth.signInWithOAuth({ provider: p, options: { redirectTo: location.origin + location.pathname } }); if (error) say(m, errText(error), true); };
+    card.append(el('div', { className: 'row' }, btn('Continue with Google', oauth('google')), btn('Continue with GitHub', oauth('github'))),
+      el('label', null, 'Or use your email', el('div', { className: 'row' }, em, btn('Email me a code', send, 'pri'))), m);
+  }
+  app.replaceChildren(el('div', { className: 'gate' }, card));
+}
+
+async function signOut() { await S.sb.auth.signOut({ scope: 'local' }); }
+
+/* ---------- layout ---------- */
+let mainEl, navEl;
+function shell() {
+  navEl = el('nav', { ariaLabel: 'Sections' });
+  mainEl = el('main');
+  app.replaceChildren(el('header', null, el('h1', null, 'Stacks City ', el('i', { text: 'staff' })),
+    el('span', { className: 'who', text: `${S.user.email || ''} · ${S.role === 'owner' ? 'Owner' : 'Moderator'}` }), btn('Sign out', signOut)), navEl, mainEl);
+  route();
+}
+addEventListener('hashchange', () => { if (mainEl) route(); });
+function route() {
+  const [sec, arg] = location.hash.slice(1).split('/');
+  const id = SECTIONS.some(s => s[0] === sec) ? sec : 'overview';
+  navEl.replaceChildren(...SECTIONS.map(([k, t]) => el('a', { href: '#' + k, text: t, 'aria-current': k === id ? 'page' : null })));
+  mainEl.replaceChildren(el('p', { className: 'mute', text: 'Loading…' }));
+  const f = { overview, players, boards, bans, news, settings, staff, log }[id];
+  f(arg).catch(e => mainEl.replaceChildren(el('p', { className: 'msg err', text: errText(e) })));
+}
+const page = (title, lead, ...kids) => mainEl.replaceChildren(el('h2', { text: title }), el('p', { className: 'lead', text: lead }), ...kids);
+const rerun = () => route();
+
+/* ---------- overview ---------- */
+async function overview() {
+  const now = new Date().toISOString();
+  const count = (t, f) => { let p = S.sb.from(t).select('*', { count: 'exact', head: true }); if (f) p = f(p); return p.then(r => r.error ? '?' : (r.count ?? 0)); };
+  const [pl, sv, rt, bn, an, set, newest] = await Promise.all([
+    count('profiles'), count('saves'), count('race_times'),
+    count('bans', p => p.or(`until.is.null,until.gt.${now}`)),
+    count('announcements', p => p.eq('active', true).lte('starts_at', now).or(`ends_at.is.null,ends_at.gt.${now}`)),
+    S.sb.from('game_settings').select('key,value'),
+    S.sb.from('profiles').select('id,display_name,email,created_at').order('created_at', { ascending: false }).limit(8)
+  ]);
+  const st = {}; for (const r of set.data || []) st[r.key] = r.value;
+  const flag = (k, label) => { const on = k === 'maintenance' ? !!(st[k] && st[k].on) : !(st[k] && st[k].on === false); return el('div', { className: 'stat' }, el('b', { text: k === 'maintenance' ? (on ? 'On' : 'Off') : (on ? 'Open' : 'Paused') }), el('span', { text: label })); };
+  const stat = (n, label, href) => el('a', { className: 'stat', href, style: 'color:inherit;text-decoration:none' }, el('b', { text: String(n) }), el('span', { text: label }));
+  const tb = el('tbody'); for (const p of newest.data || []) { S.names.set(p.id, p); tb.append(el('tr', { className: 'pick', on: () => location.hash = 'players/' + p.id }, el('td', { text: p.display_name }), el('td', { className: 'mute', text: p.email || '' }), el('td', { className: 'mute', text: when(p.created_at) }))); }
+  page('Overview', 'How the game stands right now.',
+    el('div', { className: 'stats' }, stat(pl, 'Players with an account', '#players'), stat(sv, 'Cloud saves', '#players'), stat(rt, 'Race times', '#boards'), stat(bn, 'Bans in force', '#bans'), stat(an, 'Live announcements', '#news')),
+    el('div', { className: 'stats' }, flag('maintenance', 'Maintenance'), flag('cloud_saves', 'Cloud saves'), flag('leaderboards', 'Leaderboards')),
+    el('h3', { text: 'Newest players' }), el('div', { className: 'wrap' }, el('table', null, el('thead', null, el('tr', null, el('th', { text: 'Name' }), el('th', { text: 'Email' }), el('th', { text: 'Joined' }))), tb)));
+}
+
+/* ---------- players ---------- */
+async function players(id) {
+  if (id) return player(id);
+  const box = el('div'), m = msgEl();
+  const qIn = el('input', { type: 'search', placeholder: 'Name or email', ariaLabel: 'Search players', value: sessionStorage.getItem('adm-q') || '' });
+  const run = async () => {
+    const t = qIn.value.replace(/[,()*%\\"']/g, ' ').trim().slice(0, 60);
+    sessionStorage.setItem('adm-q', qIn.value);
+    let p = S.sb.from('profiles').select('id,display_name,email,created_at').order('created_at', { ascending: false }).limit(60);
+    if (t) p = p.or(`display_name.ilike.*${t}*,email.ilike.*${t}*`);
+    const { data, error } = await p; if (error) return say(m, errText(error), true);
+    const ids = (data || []).map(r => r.id); for (const r of data || []) S.names.set(r.id, r);
+    const [sv, bn] = await Promise.all([ids.length ? S.sb.from('saves').select('user_id,credits').in('user_id', ids) : { data: [] }, ids.length ? S.sb.from('bans').select('user_id,until').in('user_id', ids) : { data: [] }]);
+    const sc = {}, crs = {}; for (const s of sv.data || []) { sc[s.user_id] = (sc[s.user_id] || 0) + 1; crs[s.user_id] = Math.max(crs[s.user_id] || 0, s.credits || 0); }
+    const bans = new Map((bn.data || []).filter(banLive).map(b => [b.user_id, b]));
+    say(m, data.length ? `${data.length}${data.length === 60 ? ' or more' : ''} player${data.length === 1 ? '' : 's'}` : 'No players match.');
+    const tb = el('tbody');
+    for (const r of data) tb.append(el('tr', { className: 'pick', on: () => location.hash = 'players/' + r.id },
+      el('td', null, r.display_name, ' ', bans.has(r.id) ? tag('Banned', 'bad') : null), el('td', { className: 'mute', text: r.email || '' }),
+      el('td', { text: String(sc[r.id] || 0) }), el('td', { text: sc[r.id] ? cr(crs[r.id]) : '' }), el('td', { className: 'mute', text: when(r.created_at) })));
+    box.replaceChildren(el('div', { className: 'wrap' }, el('table', null, el('thead', null, el('tr', null, ...['Name', 'Email', 'Saves', 'Most credits', 'Joined'].map(h => el('th', { text: h })))), tb)));
+  };
+  qIn.addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
+  page('Players', 'Everyone who has signed in to the game. Open a player to see their saves, race times and ban.',
+    el('div', { className: 'row' }, qIn, btn('Search', run, 'pri')), m, box);
+  await run();
+}
+
+async function player(id) {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) { location.hash = 'players'; return; }
+  const [pr, sv, rt, bn] = await Promise.all([
+    q(S.sb.from('profiles').select('id,display_name,email,created_at').eq('id', id).maybeSingle()),
+    q(S.sb.from('saves').select('slot,player_name,credits,game_day,saved_at,updated_at').eq('user_id', id).order('slot')),
+    q(S.sb.from('race_times').select('race_id,best_ms,medal,player_name,hidden,updated_at').eq('user_id', id).order('race_id')),
+    q(S.sb.from('bans').select('scope,reason,until,created_at,created_by').eq('user_id', id).maybeSingle())
+  ]);
+  const p = pr.data;
+  if (!p) { page('Player not found', 'This player has no profile. They may have deleted their account.', el('a', { href: '#players', text: 'Back to players' })); return; }
+  S.names.set(p.id, p);
+  const m = msgEl();
+
+  const nm = el('input', { type: 'text', maxLength: 18, value: p.display_name, ariaLabel: 'Player name' });
+  const rename = async () => {
+    const n = clean(nm.value).slice(0, 18); if (!n) return say(m, 'Type a name first.', true);
+    try { await q(S.sb.from('profiles').update({ display_name: n }).eq('id', id)); await q(S.sb.from('race_times').update({ player_name: n }).eq('user_id', id)); S.names.delete(id); say(m, 'Name changed here and on the leaderboards.'); }
+    catch (e) { say(m, errText(e), true); }
+  };
+
+  const saves = el('tbody');
+  for (const s of sv.data) {
+    const crIn = el('input', { type: 'number', min: 0, max: 100000000, step: 1, value: s.credits ?? 0, ariaLabel: `Credits in slot ${s.slot + 1}`, style: 'width:130px' });
+    const setCr = async () => {
+      const n = Math.round(Number(crIn.value)); if (!(n >= 0 && n <= 1e8)) return say(m, 'Credits must be between 0 and 100,000,000.', true);
+      if (!confirm(`Set slot ${s.slot + 1} of ${p.display_name} to ${n.toLocaleString()} credits? The player gets it the next time their game syncs.`)) return;
+      try {
+        const cur = await q(S.sb.from('saves').select('data').eq('user_id', id).eq('slot', s.slot).single());
+        const at = Date.now(), d = { ...cur.data.data, cr: n }; if ('at' in d) d.at = at;
+        await q(S.sb.from('saves').update({ data: d, saved_at: at }).eq('user_id', id).eq('slot', s.slot));
+        say(m, `Slot ${s.slot + 1} now has ${n.toLocaleString()} credits.`); setTimeout(rerun, 900);
+      } catch (e) { say(m, errText(e), true); }
+    };
+    const del = async () => {
+      if (!confirm(`Delete cloud save slot ${s.slot + 1} of ${p.display_name}? A copy in their own browser stays.`)) return;
+      try { await q(S.sb.from('saves').delete().eq('user_id', id).eq('slot', s.slot)); say(m, 'Cloud save deleted.'); setTimeout(rerun, 900); } catch (e) { say(m, errText(e), true); }
+    };
+    saves.append(el('tr', null, el('td', { text: 'Slot ' + (s.slot + 1) }), el('td', { text: s.player_name || '' }), el('td', { text: s.game_day != null ? 'Day ' + (s.game_day + 1) : '' }),
+      el('td', null, isOwner() ? el('div', { className: 'row' }, crIn, btn('Set', setCr)) : cr(s.credits)), el('td', { className: 'mute', text: when(Number(s.saved_at)) }),
+      el('td', null, isOwner() ? btn('Delete', del, 'bad') : null)));
+  }
+
+  const times = el('tbody'), raceName = rid => (S.races.find(r => r.id === rid) || {}).name || 'Race ' + rid;
+  for (const t of rt.data) {
+    const rm = async () => { if (!confirm(`Remove ${p.display_name}'s time on ${raceName(t.race_id)}?`)) return; try { await q(S.sb.from('race_times').delete().eq('user_id', id).eq('race_id', t.race_id)); say(m, 'Race time removed.'); setTimeout(rerun, 900); } catch (e) { say(m, errText(e), true); } };
+    times.append(el('tr', null, el('td', { text: raceName(t.race_id) }), el('td', { text: fms(t.best_ms) }), el('td', { text: MED[t.medal] || '' }), el('td', null, t.hidden ? tag('Hidden', 'warn') : tag('Shown', 'on')), el('td', null, btn('Remove', rm, 'bad'))));
+  }
+
+  const b = bn.data, live = banLive(b);
+  const scope = el('select', { ariaLabel: 'Ban scope' }, el('option', { value: 'leaderboard', text: 'Leaderboards only' }), el('option', { value: 'full', text: 'Leaderboards and cloud saves' }));
+  scope.value = b ? b.scope : 'leaderboard';
+  const len = el('select', { ariaLabel: 'Ban length' }, ...[['1', '1 day'], ['7', '7 days'], ['30', '30 days'], ['0', 'Until lifted']].map(([v, t]) => el('option', { value: v, text: t })));
+  len.value = '7';
+  const why = el('input', { type: 'text', maxLength: 200, placeholder: 'Reason the player will see', value: b ? b.reason : '', style: 'min-width:260px;flex:1' });
+  const doBan = async () => {
+    const days = Number(len.value), until = days ? new Date(Date.now() + days * 864e5).toISOString() : null;
+    const row = { user_id: id, scope: scope.value, reason: clean(why.value).slice(0, 200), until };
+    try { await q(b ? S.sb.from('bans').update({ scope: row.scope, reason: row.reason, until }).eq('user_id', id) : S.sb.from('bans').insert(row)); say(m, 'Ban saved. Their race times are hidden while it lasts.'); setTimeout(rerun, 900); }
+    catch (e) { say(m, errText(e), true); }
+  };
+  const lift = async () => { try { await q(S.sb.from('bans').delete().eq('user_id', id)); say(m, 'Ban lifted.'); setTimeout(rerun, 900); } catch (e) { say(m, errText(e), true); } };
+
+  const th = h => el('th', { text: h });
+  page(p.display_name, `${p.email || 'No email'} · joined ${when(p.created_at)}`,
+    el('p', null, el('a', { href: '#players', text: '← All players' })),
+    el('div', { className: 'card' }, el('label', null, 'Name in the game and on the leaderboards', el('div', { className: 'row' }, nm, btn('Rename', rename))), m),
+    el('h3', { text: 'Cloud saves' }),
+    sv.data.length ? el('div', { className: 'wrap' }, el('table', null, el('thead', null, el('tr', null, th('Slot'), th('Character'), th('Day'), th('Credits'), th('Saved'), th(''))), saves)) : el('p', { className: 'mute', text: 'No cloud saves.' }),
+    isOwner() ? null : el('p', { className: 'mute small', text: 'Only an owner can change credits or delete saves.' }),
+    el('h3', { text: 'Race times' }),
+    rt.data.length ? el('div', { className: 'wrap' }, el('table', null, el('thead', null, el('tr', null, th('Race'), th('Best'), th('Medal'), th('Board'), th(''))), times)) : el('p', { className: 'mute', text: 'No race times.' }),
+    el('h3', { text: 'Ban' }),
+    el('div', { className: 'card' },
+      el('p', { style: 'margin-top:0' }, live ? tag('Banned', 'bad') : tag(b ? 'Ban ended' : 'Not banned', b ? 'warn' : 'on'), ' ',
+        b ? `${b.scope === 'full' ? 'Leaderboards and cloud saves' : 'Leaderboards only'}, ${b.until ? (live ? 'until ' : 'ended ') + when(b.until) : 'until lifted'}${b.reason ? '. Reason: ' + b.reason : ''}` : 'This player can post times and save to the cloud.'),
+      el('div', { className: 'row' }, scope, len, why, btn(b ? 'Change ban' : 'Ban player', doBan, 'pri'), b ? btn('Lift ban', lift) : null)));
+}
+
+/* ---------- leaderboards ---------- */
+async function boards(arg) {
+  const rid = Number(arg) || (S.races[0] && S.races[0].id) || 1;
+  const pick = el('select', { ariaLabel: 'Race' }, ...S.races.map(r => el('option', { value: r.id, text: r.name })));
+  pick.value = String(rid); pick.addEventListener('change', () => location.hash = 'boards/' + pick.value);
+  const { data } = await q(S.sb.from('race_times').select('user_id,best_ms,medal,player_name,hidden,updated_at').eq('race_id', rid).order('best_ms').limit(100));
+  const m = msgEl(), tb = el('tbody'); let n = 0;
+  for (const t of data) {
+    if (!t.hidden) n++;
+    const rm = async () => { if (!confirm(`Remove ${t.player_name}'s time?`)) return; try { await q(S.sb.from('race_times').delete().eq('user_id', t.user_id).eq('race_id', rid)); say(m, 'Removed.'); setTimeout(rerun, 700); } catch (e) { say(m, errText(e), true); } };
+    const rn = async () => { const v = clean(prompt('New name on the board (up to 18 letters)', t.player_name) || '').slice(0, 18); if (!v) return; try { await q(S.sb.from('race_times').update({ player_name: v }).eq('user_id', t.user_id).eq('race_id', rid)); say(m, 'Renamed.'); setTimeout(rerun, 700); } catch (e) { say(m, errText(e), true); } };
+    tb.append(el('tr', null, el('td', { text: t.hidden ? '' : String(n) }), el('td', null, el('a', { href: '#players/' + t.user_id, text: t.player_name }), ' ', t.hidden ? tag('Hidden: banned', 'warn') : null),
+      el('td', { text: fms(t.best_ms) }), el('td', { text: MED[t.medal] || '' }), el('td', { className: 'mute', text: when(t.updated_at) }), el('td', null, el('div', { className: 'row' }, btn('Rename', rn), btn('Remove', rm, 'bad')))));
+  }
+  page('Leaderboards', 'The 100 fastest times for each race. Times from banned players are hidden from the game but listed here.',
+    el('div', { className: 'row' }, pick), m,
+    data.length ? el('div', { className: 'wrap' }, el('table', null, el('thead', null, el('tr', null, ...['#', 'Player', 'Time', 'Medal', 'Set', ''].map(h => el('th', { text: h })))), tb)) : el('p', { className: 'mute', text: 'No times on this race yet.' }));
+}
+
+/* ---------- bans ---------- */
+async function bans() {
+  const { data } = await q(S.sb.from('bans').select('user_id,scope,reason,until,created_at,created_by').order('created_at', { ascending: false }).limit(200));
+  await names(data.flatMap(b => [b.user_id, b.created_by]));
+  const m = msgEl(), tb = el('tbody');
+  for (const b of data) {
+    const lift = async () => { try { await q(S.sb.from('bans').delete().eq('user_id', b.user_id)); say(m, 'Ban lifted.'); setTimeout(rerun, 700); } catch (e) { say(m, errText(e), true); } };
+    tb.append(el('tr', null, el('td', null, playerLink(b.user_id)), el('td', null, banLive(b) ? tag('In force', 'bad') : tag('Ended', 'warn')),
+      el('td', { text: b.scope === 'full' ? 'Boards and saves' : 'Boards' }), el('td', { text: b.until ? when(b.until) : 'Until lifted' }), el('td', { text: b.reason || '' }),
+      el('td', { className: 'mute', text: nameOf(b.created_by) }), el('td', null, btn('Lift', lift))));
+  }
+  page('Bans', 'A ban hides the player\'s race times and stops new ones. A full ban also stops their cloud saves. Ban a player from their page under Players.', m,
+    data.length ? el('div', { className: 'wrap' }, el('table', null, el('thead', null, el('tr', null, ...['Player', 'State', 'Covers', 'Ends', 'Reason', 'By', ''].map(h => el('th', { text: h })))), tb)) : el('p', { className: 'mute', text: 'Nobody is banned.' }));
+}
+
+/* ---------- announcements ---------- */
+async function news(editId) {
+  const { data } = await q(S.sb.from('announcements').select('*').order('starts_at', { ascending: false }).limit(100));
+  const ed = data.find(a => String(a.id) === editId) || null;
+  const m = msgEl();
+  const ti = el('input', { type: 'text', maxLength: 80, value: ed ? ed.title : '', placeholder: 'Weekend race event' });
+  const bo = el('textarea', { maxLength: 600, value: ed ? ed.body : '', placeholder: 'What players should know' });
+  const kd = el('select', null, el('option', { value: 'info', text: 'News' }), el('option', { value: 'event', text: 'Event' }), el('option', { value: 'warning', text: 'Warning' })); kd.value = ed ? ed.kind : 'info';
+  const local = t => { const d = new Date(t); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
+  const st = el('input', { type: 'datetime-local', value: local(ed ? ed.starts_at : Date.now()) });
+  const en = el('input', { type: 'datetime-local', value: ed && ed.ends_at ? local(ed.ends_at) : '' });
+  const ac = el('input', { type: 'checkbox', checked: ed ? ed.active : true });
+  const save = async () => {
+    const row = { title: clean(ti.value).slice(0, 80), body: String(bo.value || '').replace(/[<>]/g, '').trim().slice(0, 600), kind: kd.value, active: ac.checked,
+      starts_at: st.value ? new Date(st.value).toISOString() : new Date().toISOString(), ends_at: en.value ? new Date(en.value).toISOString() : null };
+    if (!row.title) return say(m, 'Give it a title.', true);
+    if (row.ends_at && row.ends_at <= row.starts_at) return say(m, 'The end has to come after the start.', true);
+    try { await q(ed ? S.sb.from('announcements').update(row).eq('id', ed.id) : S.sb.from('announcements').insert(row)); location.hash = 'news'; if (!ed) rerun(); }
+    catch (e) { say(m, errText(e), true); }
+  };
+  const now = Date.now(), tb = el('tbody');
+  for (const a of data) {
+    const live = a.active && new Date(a.starts_at) <= now && (!a.ends_at || new Date(a.ends_at) > now);
+    const st2 = !a.active ? tag('Off') : live ? tag('Live', 'on') : new Date(a.starts_at) > now ? tag('Scheduled', 'warn') : tag('Ended');
+    const tog = async () => { try { await q(S.sb.from('announcements').update({ active: !a.active }).eq('id', a.id)); rerun(); } catch (e) { say(m, errText(e), true); } };
+    const del = async () => { if (!confirm(`Delete "${a.title}"?`)) return; try { await q(S.sb.from('announcements').delete().eq('id', a.id)); rerun(); } catch (e) { say(m, errText(e), true); } };
+    tb.append(el('tr', null, el('td', null, el('b', { text: a.title }), el('div', { className: 'mute small', text: a.body })), el('td', { text: { info: 'News', event: 'Event', warning: 'Warning' }[a.kind] }), el('td', null, st2),
+      el('td', { className: 'mute small', text: when(a.starts_at) + (a.ends_at ? ' to ' + when(a.ends_at) : '') }),
+      el('td', null, el('div', { className: 'row' }, btn('Edit', () => location.hash = 'news/' + a.id), btn(a.active ? 'Turn off' : 'Turn on', tog), btn('Delete', del, 'bad')))));
+  }
+  page('Announcements', 'Live announcements show on the title screen and once during play. Times are in your time zone.',
+    el('div', { className: 'card' }, el('h3', { style: 'margin-top:0', text: ed ? 'Edit announcement' : 'New announcement' }),
+      el('div', { className: 'grid2' }, el('label', null, 'Title', ti), el('label', null, 'Kind', kd), el('label', null, 'Starts', st), el('label', null, 'Ends (leave empty to keep it up)', en)),
+      el('label', { style: 'margin-top:12px' }, 'Text', bo),
+      el('div', { className: 'row', style: 'margin-top:12px' }, el('label', { style: 'display:flex;gap:8px;align-items:center' }, ac, 'Show it'), btn(ed ? 'Save changes' : 'Post', save, 'pri'), ed ? btn('Cancel', () => location.hash = 'news') : null), m),
+    data.length ? el('div', { className: 'wrap' }, el('table', null, el('thead', null, el('tr', null, ...['Announcement', 'Kind', 'State', 'When', ''].map(h => el('th', { text: h })))), tb)) : el('p', { className: 'mute', text: 'No announcements yet.' }));
+}
+
+/* ---------- settings ---------- */
+async function settings() {
+  const { data } = await q(S.sb.from('game_settings').select('key,value,updated_at,updated_by'));
+  const st = {}; for (const r of data) st[r.key] = r;
+  await names(data.map(r => r.updated_by));
+  const m = msgEl(), own = isOwner();
+  const mt = st.maintenance ? st.maintenance.value : { on: false, message: '' };
+  const mOn = el('input', { type: 'checkbox', checked: !!mt.on, disabled: !own });
+  const mMsg = el('input', { type: 'text', maxLength: 200, value: mt.message || '', placeholder: 'Back in an hour: we are upgrading the leaderboards.', disabled: !own, style: 'flex:1;min-width:260px' });
+  const lb = el('input', { type: 'checkbox', checked: !(st.leaderboards && st.leaderboards.value.on === false), disabled: !own });
+  const cs = el('input', { type: 'checkbox', checked: !(st.cloud_saves && st.cloud_saves.value.on === false), disabled: !own });
+  const put = (k, v) => q(S.sb.from('game_settings').update({ value: v }).eq('key', k));
+  const save = async () => {
+    try { await put('maintenance', { on: mOn.checked, message: clean(mMsg.value).slice(0, 200) }); await put('leaderboards', { on: lb.checked }); await put('cloud_saves', { on: cs.checked }); say(m, 'Saved. Games pick this up within five minutes.'); }
+    catch (e) { say(m, errText(e), true); }
+  };
+  const by = k => st[k] && st[k].updated_by ? `Changed by ${nameOf(st[k].updated_by)}, ${when(st[k].updated_at)}` : '';
+  const line = (box, title, help, k) => el('div', { className: 'card' }, el('label', { style: 'display:flex;gap:10px;align-items:center;font-size:15px;color:var(--ink)' }, box, title), el('p', { className: 'mute small', style: 'margin:6px 0 0', text: help }), el('p', { className: 'mute small', style: 'margin:2px 0 0', text: by(k) }));
+  page('Settings', own ? 'Switches for the whole game. Players keep playing either way; their games always save in their own browser.' : 'Only an owner can change these.',
+    el('div', { className: 'card' }, el('label', { style: 'display:flex;gap:10px;align-items:center;font-size:15px;color:var(--ink)' }, mOn, 'Maintenance mode'),
+      el('p', { className: 'mute small', style: 'margin:6px 0 10px', text: 'Shows your message to every player and pauses cloud saves and new race times.' }), el('div', { className: 'row' }, mMsg), el('p', { className: 'mute small', style: 'margin:6px 0 0', text: by('maintenance') })),
+    line(cs, 'Cloud saves', 'When off, games stop uploading saves. Saves already in the cloud stay.', 'cloud_saves'),
+    line(lb, 'Leaderboards', 'When off, new race times are not posted. The boards stay visible.', 'leaderboards'),
+    own ? el('div', { className: 'row' }, btn('Save settings', save, 'pri')) : null, m);
+}
+
+/* ---------- staff ---------- */
+async function staff() {
+  const { data } = await q(S.sb.rpc('admin_staff', { p_action: 'list' }));
+  const m = msgEl(), own = isOwner(), tb = el('tbody');
+  const act = async (a, email, role) => { try { await q(S.sb.rpc('admin_staff', { p_action: a, p_email: email, p_role: role || null })); rerun(); } catch (e) { say(m, errText(e), true); } };
+  for (const s of data) {
+    const me = s.user_id === S.user.id;
+    tb.append(el('tr', null, el('td', { text: (s.display_name || '') + (me ? ' (you)' : '') }), el('td', { className: 'mute', text: s.email }), el('td', null, s.role === 'owner' ? tag('Owner', 'on') : tag('Moderator')), el('td', { className: 'mute', text: when(s.created_at) }),
+      el('td', null, own ? el('div', { className: 'row' }, btn(s.role === 'owner' ? 'Make moderator' : 'Make owner', () => act('set', s.email, s.role === 'owner' ? 'moderator' : 'owner')), btn('Remove', () => { if (confirm(`Remove ${s.email} from the staff?`)) act('remove', s.email); }, 'bad')) : null)));
+  }
+  const em = el('input', { type: 'email', placeholder: 'Their sign-in email', style: 'min-width:240px' });
+  const ro = el('select', null, el('option', { value: 'moderator', text: 'Moderator' }), el('option', { value: 'owner', text: 'Owner' }));
+  page('Staff', 'Moderators handle players, bans, leaderboards and announcements. Owners can also change credits, delete saves, change settings and manage the staff.',
+    el('div', { className: 'wrap' }, el('table', null, el('thead', null, el('tr', null, ...['Name', 'Email', 'Role', 'Since', ''].map(h => el('th', { text: h })))), tb)),
+    own ? el('div', { className: 'card', style: 'margin-top:14px' }, el('h3', { style: 'margin-top:0', text: 'Add someone' }), el('p', { className: 'mute small', style: 'margin-top:0', text: 'They need to have signed in to the game once.' }),
+      el('div', { className: 'row' }, em, ro, btn('Add', () => act('set', em.value.trim(), ro.value), 'pri'))) : null, m);
+}
+
+/* ---------- log ---------- */
+async function log() {
+  const { data } = await q(S.sb.from('admin_log').select('*').order('at', { ascending: false }).limit(150));
+  await names(data.flatMap(r => [r.admin_id, r.target_user]));
+  const WHAT = { 'bans.insert': 'Banned', 'bans.update': 'Changed a ban', 'bans.delete': 'Lifted a ban', 'saves.update': 'Changed a save', 'saves.delete': 'Deleted a save', 'race_times.update': 'Changed a race time', 'race_times.delete': 'Removed a race time',
+    'profiles.update': 'Renamed a player', 'profiles.insert': 'Made a profile', 'profiles.delete': 'Removed a profile', 'announcements.insert': 'Posted an announcement', 'announcements.update': 'Edited an announcement', 'announcements.delete': 'Deleted an announcement',
+    'game_settings.update': 'Changed a setting', 'admins.set': 'Set a staff role', 'admins.remove': 'Removed from the staff' };
+  const tb = el('tbody');
+  for (const r of data) tb.append(el('tr', null, el('td', { className: 'mute small', text: when(r.at) }), el('td', { text: nameOf(r.admin_id) }), el('td', { text: WHAT[r.action] || r.action }),
+    el('td', null, r.target_user ? playerLink(r.target_user) : ''), el('td', null, el('pre', { text: JSON.stringify(r.detail).slice(0, 400) }))));
+  page('Log', 'Every change staff make to someone else\'s data, newest first. Nobody can edit or delete this log from here.',
+    data.length ? el('div', { className: 'wrap' }, el('table', null, el('thead', null, el('tr', null, ...['When', 'Staff', 'What', 'Player', 'Details'].map(h => el('th', { text: h })))), tb)) : el('p', { className: 'mute', text: 'Nothing has been logged yet.' }));
+}
+
+start().catch(e => gateMsg(errText(e)));
+</script>
+</body>
+</html>
