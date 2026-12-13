@@ -449,6 +449,51 @@ body.coarse .pvit:not(.low){display:none}
 .ttc .card{position:relative;background:var(--paper)!important;border:1px solid var(--line);border-radius:16px!important;box-shadow:0 24px 60px rgba(8,11,14,.45)!important;overflow:hidden}
 .ttc .card::before{margin:-20px -20px 4px}
 .ttc .card .slots .slot{background:#eef2f4!important}
+/* v33.2: sign-in and account */
+.acct{display:grid;gap:14px;color:#11171c}
+.acct .lead{margin:0;font-size:15px;line-height:1.5;color:#4b5760}
+.acct .lead b{color:#11171c;font-weight:600;word-break:break-all}
+.acct .pv{display:grid;gap:10px}
+.acct .pvb{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 16px;border:1px solid #c9d1d6;border-radius:10px;background:#fff;color:#11171c;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+.acct .pvb:hover{background:#f1f4f6}
+.acct .pvi{display:inline-grid;width:20px;height:20px}.acct .pvi svg{width:20px;height:20px}
+.acct .or{display:flex;align-items:center;gap:12px;margin:2px 0;font-size:13px;color:#69757e}
+.acct .or::before,.acct .or::after{content:"";flex:1;height:1px;background:#d9dfe3}
+.acct .fld{display:grid;gap:6px}
+.acct .fld label{font-size:14px;font-weight:600;color:#11171c}
+.acct input[type=email],.acct input[type=text]{min-height:48px;width:100%;box-sizing:border-box;padding:0 14px;border:1px solid #bfc8ce;border-radius:10px;background:#fff;color:#11171c;font:inherit;font-size:16px}
+.acct input:focus{outline:none;border-color:#11171c;box-shadow:0 0 0 3px rgba(17,23,28,.14)}
+.acct input.code{font-size:24px;font-weight:600;letter-spacing:.32em;text-align:center;font-variant-numeric:tabular-nums}
+.acct .go{min-height:48px;width:100%;padding:0 18px;border:0;border-radius:10px;background:#11171c;color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+.acct .go:hover{background:#2a333b}.acct .go[disabled]{opacity:.55;cursor:default}
+.acct .sec{min-height:44px;padding:0 16px;border:1px solid #c9d1d6;border-radius:10px;background:#fff;color:#11171c;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.acct .sec:hover{background:#f1f4f6}
+.acct .dng{min-height:44px;padding:0 16px;border:1px solid #e3bdb9;border-radius:10px;background:#fff;color:#a8261d;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.acct .dng:hover{background:#fbf1f0}
+.acct .lnks{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 20px}
+.acct .lnk{min-height:40px;padding:0;border:0;background:none;color:#11171c;font:inherit;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.acct .lnk[disabled]{opacity:.5;cursor:default}
+.acct .err{margin:0;padding:10px 12px;border-radius:8px;background:#fbefee;color:#a8261d;font-size:14px}
+.acct .err[hidden]{display:none}
+.acct .fine{margin:0;font-size:13px;line-height:1.45;color:#69757e}
+.acct .note{margin:0;font-size:14px;color:#4b5760}
+.acct .me{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 14px;border:1px solid #dbe1e5;border-radius:12px;background:#fff}
+.acct .me .av{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#11171c;color:#fff;font-weight:700;font-size:17px}
+.acct .me b{display:block;font-size:16px}.acct .me span{display:block;font-size:13px;color:#69757e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct .me em{font-style:normal;font-size:13px;color:#1f7a4d;white-space:nowrap}
+.acct .inl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px}
+.acct .row2{display:flex;flex-wrap:wrap;gap:8px}
+.acct .slot{display:grid;gap:10px;padding:12px 14px;border:1px solid #e9c98a;border-radius:12px;background:#fff8ea}
+.acct .slot b{display:block}.acct .slot span{font-size:14px;color:#4b5760}
+.acct details.data{border-top:1px solid #dbe1e5;padding-top:12px}
+.acct details.data summary{cursor:pointer;font-size:14px;font-weight:600;color:#4b5760;min-height:32px;display:flex;align-items:center}
+.acct details.data[open]{display:grid;gap:10px}
+.acct button:focus-visible,.acct summary:focus-visible,.sib button:focus-visible{outline:3px solid #2f6fe0;outline-offset:2px}
+.ttc .card.sic{width:min(440px,100%);margin:0 auto;padding:28px 28px 30px;gap:6px;background:#fff!important;border:0;border-radius:18px!important;box-shadow:0 30px 80px rgba(6,10,14,.5)!important}
+.ttc .card.sic::before{display:none}
+.ttc .card.sic h2{margin:2px 0 14px;font-size:26px;letter-spacing:-.02em;color:#11171c}
+.sib{margin:0}.sib button{min-height:36px;padding:0;border:0;background:none;color:#4b5760;font:inherit;font-size:14px;font-weight:600;cursor:pointer}.sib button:hover{color:#11171c;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:520px){.ttc .card.sic{padding:22px 20px 24px}.acct .inl{grid-template-columns:1fr}}
 /* v33.1: the home screen, kept simple. The live city plays behind a soft shade; a title, one line and two buttons */
 .ttl.home{place-items:stretch;padding:0;background:linear-gradient(90deg,rgba(8,12,16,.78) 0,rgba(8,12,16,.5) 34%,rgba(8,12,16,0) 68%)!important}
 .ttl.home .ttc{width:auto;min-height:100%;display:flex;align-items:center;padding:clamp(28px,8vh,88px) clamp(22px,7vw,104px)}
@@ -478,9 +523,6 @@ body.coarse .pvit:not(.low){display:none}
 .appb .row .bt{max-width:100%}
 @media (pointer:coarse){.appb .bt button,.appb .act{min-height:44px;padding:0 14px}}
 @media (prefers-reduced-motion:reduce){.slim.over{animation:none}}
-.acct{display:grid;gap:10px}.acct .prov{display:grid;grid-template-columns:1fr 1fr;gap:8px}.acct .prov button{min-height:44px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600}
-.acct input[type=email],.acct input[type=text]{min-height:42px;border:1px solid var(--line);border-radius:4px;padding:0 12px;font:inherit;font-size:16px;width:100%;box-sizing:border-box;background:#fff;color:var(--ink)}
-.acct .em{display:grid;grid-template-columns:1fr auto;gap:8px}.acct .err{color:#b3261e}.acct .who{font-size:13px;color:var(--mute)}
 .lb{display:grid;gap:4px;margin:0;padding:0;list-style:none}.lb li{display:grid;grid-template-columns:28px 1fr auto auto;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:5px;padding:7px 10px;font-size:14px}
 .lb li.me{outline:2px solid var(--graph)}.lb li i{font-style:normal;color:var(--mute);font-variant-numeric:tabular-nums}.lb li em{font-style:normal;font-variant-numeric:tabular-nums;font-weight:600}
 </style>
@@ -4858,7 +4900,7 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
       const links=el('div',{className:'tlinks'},btn('Load a save',()=>title('load')),btn(signed?'Account':'Sign in',()=>title('acct')),btn('Credits',()=>title('cred')));
       ttc.append(el('div',{className:'tm'},el('h1',{className:'tlogo',textContent:'Stacks City'}),el('p',{className:'tlede',textContent:'Drive, walk and earn your way around an open city.'}),...noticeEls(),act,links));
       act.querySelector('button').focus({preventScroll:true});return}
-    if(screen==='acct'){const cd=el('div',{className:'card'});cd.append(el('h2',{textContent:'Account'}));accountUI(cd,()=>title('acct'));cd.append(el('div',{className:'nav'},btn('Back',()=>title(null),'pri')));ttc.append(cd);return}
+    if(screen==='acct'){const cd=el('div',{className:'card sic'}),v=CL?CL.cloudView():null,sg=!!(v&&v.signedIn);cd.append(el('p',{className:'sib'},el('button',{type:'button',textContent:'Back',on:()=>title(null)})),el('h2',{textContent:sg?'Your account':v&&v.mailTo?'Check your email':'Sign in to Stacks City'}));accountUI(cd,()=>title('acct'));ttc.append(cd);const f=cd.querySelector('input,.pvb,.go');if(f)f.focus({preventScroll:true});return}
     if(screen==='load'||screen==='cred'){const cd=el('div',{className:'card'});if(screen==='load'){cd.append(el('h2',{textContent:'Load or import'}),el('p',{textContent:'Three save slots live in this browser. Export a slot to keep it safe or move it to another device.'}));savesUI(cd,false,()=>title('load'))}else{cd.append(el('h2',{textContent:'Credits'}));creditsUI(cd)}cd.append(el('div',{className:'nav'},btn('Back',()=>title(null),'pri')));ttc.append(cd);cd.querySelector('button').focus({preventScroll:true});return}
     const cd=el('div',{className:'card'}),nav=el('div',{className:'nav'}),c=LF.chOf(NG.perk),lk=NG.look||{top:c.top,bot:c.bot,skin:c.skin},cash=1200+(NG.perk==='visitor'?600:0);
     const back=btn('Back',()=>{NG.step--;title(NG.step>0||(NG.step===0&&anySlot())?'new':null)});
@@ -4900,30 +4942,43 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
     CL.board(i).then(r=>{if(!r.ok){msg.textContent=r.err||'The leaderboard could not be loaded.';return}const v=CL.cloudView();
       msg.textContent=r.rows.length?(v.signedIn?(r.me?`You are number ${r.me.rank} with ${fms(r.me.best_ms)}.`:'Finish this race to get on the board.'):'Sign in from Account to post your times here.'):(v.signedIn?'No times yet. Be the first.':'No times yet. Sign in from Account to post yours.');
       if(r.rows.length){const ol=el('ol',{className:'lb'});r.rows.forEach((x,n)=>ol.append(el('li',{className:x.me?'me':''},el('i',{textContent:String(n+1)}),el('span',{textContent:x.name}),el('i',{textContent:MED[x.medal]||''}),el('em',{textContent:fms(x.ms)}))));box.append(ol)}}).catch(()=>{msg.textContent='The leaderboard could not be loaded.'});return box}
+  /* v33.2: sign-in and account, one plain form. Shared by the home screen and the in-game Account app */
+  const GICON='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>',
+    HICON='<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>';
+  const abtn=(t,f,cls,dis)=>el('button',{type:'button',className:cls||'sec',textContent:t,on:f,disabled:!!dis});
+  function pvBtn(name,icon,f){const b=el('button',{type:'button',className:'pvb',on:f});const i=el('span',{className:'pvi'});i.innerHTML=icon;b.append(i,el('span',{textContent:'Continue with '+name}));return b}
+  function field(label,input){const id='f'+Math.random().toString(36).slice(2,8);input.id=id;return el('div',{className:'fld'},el('label',{htmlFor:id,textContent:label}),input)}
   function accountUI(b,redraw){const v=CL?CL.cloudView():{state:'loading'},box=el('div',{className:'acct'});b.append(box);
-    if(v.state==='off'||v.state==='loading'){box.append(note('Connecting to the cloud…'));return}
-    if(v.state==='unavailable'){box.append(note(v.err||'The cloud is not available right now. Your game still saves in this browser.'));return}
+    if(v.state==='off'||v.state==='loading'){box.append(el('p',{className:'lead',textContent:'Connecting to the cloud…'}));return}
+    if(v.state==='unavailable'){box.append(el('p',{className:'lead',textContent:v.err||'Sign-in is not available right now. Your game still saves in this browser.'}));return}
     if(!v.signedIn&&v.maint)box.append(...cloudNotes(v));
-    const err=el('p',{className:'note err',ariaLive:'polite',textContent:v.err||ACC.msg||''});ACC.msg='';
+    const err=el('p',{className:'err',role:'alert',textContent:v.err||ACC.msg||''});err.hidden=!err.textContent;ACC.msg='';
     if(!v.signedIn){
-      box.append(note('Sign in to keep your three save slots in the cloud, carry them to other devices and post your race times. You can also play without an account: your saves stay in this browser.'));
-      if(v.mailTo){const code=el('input',{type:'text',inputMode:'numeric',autocomplete:'one-time-code',maxLength:10,placeholder:'Code from the email',ariaLabel:'Sign-in code',value:ACC.code});code.addEventListener('input',()=>ACC.code=code.value);
-        box.append(note(`We sent a sign-in email to ${v.mailTo}. Open the link in it on this device, or type the code from it here.`),el('div',{className:'em'},code,btn(v.busy?'Checking…':'Sign in',()=>{CL.emailCode(code.value).then(e=>{if(!e)ACC.code=''})},'pri',v.busy)),err,
-          el('div',{className:'bt'},btn('Send it again',()=>CL.emailLink(v.mailTo),'',v.busy),btn('Use another email',()=>CL.cancelEmail())));return}
-      const pv=el('div',{className:'prov'},btn('Continue with Google',()=>CL.signInWith('google')),btn('Continue with GitHub',()=>CL.signInWith('github')));
-      const em=el('input',{type:'email',autocomplete:'email',placeholder:'you@example.com',ariaLabel:'Email address',value:ACC.email});em.addEventListener('input',()=>ACC.email=em.value);
+      if(v.mailTo){const code=el('input',{type:'text',className:'code',inputMode:'numeric',autocomplete:'one-time-code',maxLength:10,placeholder:'000000',value:ACC.code});code.addEventListener('input',()=>ACC.code=code.value);
+        const go=()=>{CL.emailCode(code.value).then(e=>{if(!e)ACC.code=''})};code.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});
+        box.append(el('p',{className:'lead'},'We sent a sign-in email to ',el('b',{textContent:v.mailTo}),'. Open the link in it on this device, or type the code from it here.'),
+          field('Sign-in code',code),err,abtn(v.busy?'Checking…':'Sign in',go,'go',v.busy),
+          el('div',{className:'lnks'},abtn('Send the email again',()=>CL.emailLink(v.mailTo),'lnk',v.busy),abtn('Use another email',()=>CL.cancelEmail(),'lnk')));return}
+      const em=el('input',{type:'email',autocomplete:'email',placeholder:'you@example.com',value:ACC.email});em.addEventListener('input',()=>ACC.email=em.value);
       const send=()=>CL.emailLink(em.value);em.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();send()}});
-      box.append(pv,el('b',{textContent:'Or use your email'}),el('div',{className:'em'},em,btn(v.busy?'Sending…':'Email me a link',send,'pri',v.busy)),err);return}
+      box.append(el('p',{className:'lead',textContent:'Keep your saves in the cloud, play on any device and post your race times. You can always play without an account.'}),
+        el('div',{className:'pv'},pvBtn('Google',GICON,()=>CL.signInWith('google')),pvBtn('GitHub',HICON,()=>CL.signInWith('github'))),
+        el('p',{className:'or'},el('span',{textContent:'or'})),field('Email',em),err,abtn(v.busy?'Sending…':'Email me a sign-in link',send,'go',v.busy),
+        el('p',{className:'fine',textContent:'Saves in this browser stay where they are, whether you sign in or not.'}));return}
     if(ACC.name==null)ACC.name=v.name||'';
-    box.append(el('p',{className:'who',textContent:`Signed in with ${provN[v.provider]||v.provider}${v.email?' as '+v.email:''}. ${v.busy?'Syncing…':v.lastSync&&v.canSave?'Your saves are in the cloud.':''}`}),...cloudNotes(v));
-    for(const c of v.conflicts)box.append(el('div',{className:'slot'},el('div',null,el('b',{textContent:`Slot ${c.slot+1} has a newer cloud save`}),el('span',{textContent:`${c.name} · Day ${c.day} · ${fmtCr(c.cr)} · ${whenSaved(c.at)}. The game you are playing is older.`})),
-      el('div',{className:'bt'},btn('Load the cloud save',()=>{CL.keepCloud(c.slot).then(()=>{closeAll();startGame(false)})},'pri'),btn('Keep this game',()=>CL.keepLocal(c.slot)))));
-    const nm=el('input',{type:'text',maxLength:18,value:ACC.name,ariaLabel:'Name on the leaderboards'});nm.addEventListener('input',()=>ACC.name=nm.value);
-    box.append(el('b',{textContent:'Name on the leaderboards'}),el('div',{className:'em'},nm,btn('Save name',()=>CL.setName(nm.value).then(e=>{ACC.msg=e||'Name saved.';ACC.name=null;redraw()}))),err);
-    box.append(el('div',{className:'bt'},btn('Sync now',()=>CL.syncAll()),btn('Sign out',()=>CL.signOut().then(()=>{ACC.name=null;redraw()}))));
-    box.append(el('b',{textContent:'Your data'}),note('Deleting your cloud data removes your cloud saves and race times. Deleting your account removes everything, including your sign-in. Saves in this browser stay either way.'),
-      el('div',{className:'bt'},ACC.delAsk===1?btn('Sure? Delete cloud data',()=>CL.deleteCloudData().then(e=>{ACC.delAsk=0;ACC.msg=e||'Your cloud saves and race times are deleted.';redraw()})):btn('Delete cloud data',()=>{ACC.delAsk=1;redraw()}),
-        ACC.delAsk===2?btn('Sure? Delete my account',()=>CL.deleteAccount().then(e=>{ACC.delAsk=0;ACC.msg=e||'Your account is deleted.';redraw()})):btn('Delete my account',()=>{ACC.delAsk=2;redraw()})))}
+    const shown=ACC.name||v.name||v.email||'Player';
+    box.append(el('div',{className:'me'},el('span',{className:'av',ariaHidden:'true',textContent:shown.trim().charAt(0).toUpperCase()||'P'}),
+      el('div',null,el('b',{textContent:v.name||'No leaderboard name yet'}),el('span',{textContent:`${provN[v.provider]||v.provider}${v.email?', '+v.email:''}`})),
+      el('em',{textContent:v.busy?'Syncing…':v.lastSync&&v.canSave?'Saves synced':''})),...cloudNotes(v));
+    for(const c of v.conflicts)box.append(el('div',{className:'slot'},el('div',null,el('b',{textContent:`Slot ${c.slot+1} has a newer cloud save`}),el('span',{textContent:`${c.name}, day ${c.day}, ${fmtCr(c.cr)}, ${whenSaved(c.at)}. The game you are playing is older.`})),
+      el('div',{className:'row2'},abtn('Load the cloud save',()=>{CL.keepCloud(c.slot).then(()=>{closeAll();startGame(false)})},'go'),abtn('Keep this game',()=>CL.keepLocal(c.slot)))));
+    const nm=el('input',{type:'text',maxLength:18,value:ACC.name});nm.addEventListener('input',()=>ACC.name=nm.value);
+    box.append(el('div',{className:'inl'},field('Name on the leaderboards',nm),abtn('Save',()=>CL.setName(nm.value).then(e=>{ACC.msg=e||'Name saved.';ACC.name=null;redraw()}))),err,
+      el('div',{className:'row2'},abtn('Sync now',()=>CL.syncAll()),abtn('Sign out',()=>CL.signOut().then(()=>{ACC.name=null;redraw()}))));
+    box.append(el('details',{className:'data'},el('summary',{textContent:'Delete your data'}),el('p',{className:'fine',textContent:'Deleting your cloud data removes your cloud saves and race times. Deleting your account removes everything, including your sign-in. Saves in this browser stay either way.'}),
+      el('div',{className:'row2'},ACC.delAsk===1?abtn('Sure? Delete cloud data',()=>CL.deleteCloudData().then(e=>{ACC.delAsk=0;ACC.msg=e||'Your cloud saves and race times are deleted.';redraw()}),'dng'):abtn('Delete cloud data',()=>{ACC.delAsk=1;redraw()},'dng'),
+        ACC.delAsk===2?abtn('Sure? Delete my account',()=>CL.deleteAccount().then(e=>{ACC.delAsk=0;ACC.msg=e||'Your account is deleted.';redraw()}),'dng'):abtn('Delete my account',()=>{ACC.delAsk=2;redraw()},'dng'))));
+    if(ACC.delAsk)box.querySelector('details.data').open=true}
   function noticeEls(){const v=CL?CL.cloudView():null;if(!v||!v.news)return[];const out=[];
     if(v.update)out.push(el('div',{className:'tn maint'},el('b',{textContent:'A new version is out'}),el('span',{textContent:'Reload the page to get it. Your saves stay.'}),btn('Reload now',()=>{try{LF.save&&LF.save()}catch(e){}location.reload()},'pri')));
     if(v.cfg&&v.cfg.event)out.push(el('div',{className:'tn event'},el('b',{textContent:v.cfg.event}),el('span',{textContent:evLine(v.cfg)})));
