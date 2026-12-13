@@ -1635,14 +1635,14 @@ async function buildExterior(THREE,{renderer,low}){
   const _mc=new THREE.Color();
   /* people on the platforms: they wait at the doors, get on, get off and head for the stairs */
   const MCR={n:low?64:176,P:[],act:[],t:0,rnd:(()=>{let a=9871;return()=>{a=(a*1103515245+12345)&2147483647;return a/2147483647}})()};
-  function mcInit(){if(MCR.im||!PPLX)return;const N=MCR.n,R=MCR.rnd,G1=new THREE.BufferGeometry();for(const k of['position','normal','color','aPart','aCl'])G1.setAttribute(k,PPLX.G0.attributes[k]);
+  function mcInit(){if(MCR.im||!PPLX)return;const N=MCR.n,R=MCR.rnd,G1=new THREE.BufferGeometry();for(const k of['position','normal','color','aPC'])G1.setAttribute(k,PPLX.G0.attributes[k]);
     const bot=new Float32Array(N*3),skin=new Float32Array(N*3),ph=new Float32Array(N),sp=new Float32Array(N);MCR.mv=new THREE.InstancedBufferAttribute(new Float32Array(N),1);MCR.pose=new THREE.InstancedBufferAttribute(new Float32Array(N),1);
     const prop=new THREE.InstancedBufferAttribute(new Float32Array(N),1);MCR.mv.setUsage(THREE.DynamicDrawUsage);MCR.pose.setUsage(THREE.DynamicDrawUsage);
     const im=new THREE.InstancedMesh(G1,PPLX.mat,N);im.userData.dyn=1;im.frustumCulled=false;
     for(let i=0;i<N;i++){const pk=a=>a[Math.floor(R()*a.length)];_mc.set(pk(PBOT)).toArray(bot,i*3);_mc.set(pk(PSKIN)).toArray(skin,i*3);ph[i]=R()*6.28;sp[i]=1.3*4.6;
       prop.array[i]=(R()<.35?32:0)|(R()<.3?256:0);im.setColorAt(i,_mc.set(pk(PTOP)));im.setMatrixAt(i,Z0);MCR.P.push({i,st:0,S:null,sd:1,a:0,u:0,ta:0,tu:0,ry:0,w:0,ph:R()<.45})}
-    G1.setAttribute('aBot',new THREE.InstancedBufferAttribute(bot,3));G1.setAttribute('aSkin',new THREE.InstancedBufferAttribute(skin,3));G1.setAttribute('aPh',new THREE.InstancedBufferAttribute(ph,1));
-    G1.setAttribute('aSp',new THREE.InstancedBufferAttribute(sp,1));G1.setAttribute('aMv',MCR.mv);G1.setAttribute('aPose',MCR.pose);G1.setAttribute('aProp',prop);scene.add(im);MCR.im=im}
+    G1.setAttribute('aBot',new THREE.InstancedBufferAttribute(bot,3));G1.setAttribute('aSkin',new THREE.InstancedBufferAttribute(skin,3));{const ps=new Float32Array(N*2);for(let i=0;i<N;i++){ps[i*2]=ph[i];ps[i*2+1]=sp[i]}G1.setAttribute('aPS',new THREE.InstancedBufferAttribute(ps,2))}
+    G1.setAttribute('aMv',MCR.mv);G1.setAttribute('aPose',MCR.pose);G1.setAttribute('aProp',prop);scene.add(im);MCR.im=im}
   const MGAP=[-26.7,-19.5,-11.3,-4.1,4.1,11.3,19.5,26.7];
   const mcTower=(S,sd)=>{const T=S.T.find(t=>t.sd===sd)||S.T[0];if(!T)return 30*sd;const ax=(T.x-S.x)*S.tx+(T.z-S.z)*S.tz;return ax-Math.sign(ax)*6.2};
   const mcFree=()=>MCR.P.find(p=>p.st===0);
@@ -2123,12 +2123,14 @@ async function buildExterior(THREE,{renderer,low}){
    {const g=new THREE.CylinderGeometry(.11,.1,.2,8,1,true);g.translate(0,1.83,0);add(g,20,0,'#f6f6f2');const t=new THREE.SphereGeometry(.13,8,3);t.scale(1,.55,1);t.translate(0,1.94,0);add(t,20,0,'#f6f6f2')}
    let n=0;for(const p of parts)n+=p.attributes.position.count;const G0=new THREE.BufferGeometry();
    for(const[name,sz]of[['position',3],['normal',3],['color',3],['aPart',1],['aCl',1]]){const a=new Float32Array(n*sz);let i=0;for(const p of parts){a.set(p.attributes[name].array,i*sz);i+=p.attributes.position.count}G0.setAttribute(name,new THREE.BufferAttribute(a,sz))}
+   /* browsers allow 16 vertex inputs, so the crowd packs its single numbers in pairs */
+   {const pa=G0.attributes.aPart.array,ca=G0.attributes.aCl.array,pc=new Float32Array(n*2);for(let i=0;i<n;i++){pc[i*2]=pa[i];pc[i*2+1]=ca[i]}G0.deleteAttribute('aPart');G0.deleteAttribute('aCl');G0.setAttribute('aPC',new THREE.BufferAttribute(pc,2))}
    /* who lives here: pick roles first, then give every parent a child */
    const base=low?130:340,wsum=ROLE.reduce((s,r)=>s+r.w,0),picks=[];for(let i=0;i<base;i++){let pick=r3()*wsum,ro=0;for(;ro<ROLE.length-1;ro++){if(pick<ROLE[ro].w)break;pick-=ROLE[ro].w}picks.push(ro);if(ROLE[ro].n==='Parent')picks.push(RI('Child'))}
    const N=picks.length;pplN=pplOn=N;aBotA=new Float32Array(N*3);aSkinA=new Float32Array(N*3);const aP=new Float32Array(N),aSp=new Float32Array(N);aPose=new THREE.InstancedBufferAttribute(new Float32Array(N),1);aMv=new THREE.InstancedBufferAttribute(new Float32Array(N),1);aProp=new THREE.InstancedBufferAttribute(new Float32Array(N),1);
    aPose.setUsage(THREE.DynamicDrawUsage);aMv.setUsage(THREE.DynamicDrawUsage);
    const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85});
-   mat.onBeforeCompile=sh=>{sh.uniforms.uT=pplU;sh.vertexShader='attribute float aPart;attribute float aCl;attribute vec3 aBot;attribute vec3 aSkin;attribute float aPh;attribute float aSp;attribute float aMv;attribute float aPose;attribute float aProp;uniform float uT;\n'+sh.vertexShader
+   mat.onBeforeCompile=sh=>{sh.uniforms.uT=pplU;sh.vertexShader='attribute vec2 aPC;attribute vec2 aPS;attribute vec3 aBot;attribute vec3 aSkin;\n#define aPart aPC.x\n#define aCl aPC.y\n#define aPh aPS.x\n#define aSp aPS.y\nattribute float aMv;attribute float aPose;attribute float aProp;uniform float uT;\n'+sh.vertexShader
       .replace('#include <begin_vertex>',`vec3 transformed=vec3(position);float mv=min(aMv,1.),amp=aMv>1.5?1.35:1.;float sw=sin(uT*aSp*(aMv>1.5?1.6:1.)+aPh);float pb=floor(aPart+.5);
         if(pb>4.5&&pb<5.5&&abs(aPose-3.)>.1)transformed*=0.;
         if(pb>5.5){float bt=exp2(pb-6.);if(mod(floor(aProp/bt+.01),2.)<.5)transformed*=0.;}
@@ -2164,8 +2166,8 @@ async function buildExterior(THREE,{renderer,low}){
      if(R.n==='Parent')par=a;if(R.n==='Child'){a.kid=par;par.child=a;a.sc=.62;a.v=par.v;a.name=NAMES[(i*11+3)%NAMES.length];a.top=pk3(PTOP);a.home=par.home}
      if(rob){a.v=1.35;a.skin='#e8e6e0'}
      AG.push(a);new THREE.Color(a.bot).toArray(aBotA,i*3);new THREE.Color(a.skin).toArray(aSkinA,i*3);aP[i]=r3()*6.28;aSp[i]=a.v*4.6*(a.kid?1.45:1);aProp.array[i]=a.pr;pplI.setColorAt(i,new THREE.Color(a.top))}
-   G0.setAttribute('aBot',new THREE.InstancedBufferAttribute(aBotA,3));G0.setAttribute('aSkin',new THREE.InstancedBufferAttribute(aSkinA,3));G0.setAttribute('aPh',new THREE.InstancedBufferAttribute(aP,1));
-   G0.setAttribute('aSp',new THREE.InstancedBufferAttribute(aSp,1));G0.setAttribute('aMv',aMv);G0.setAttribute('aPose',aPose);G0.setAttribute('aProp',aProp);scene.add(pplI);PPLX={G0,mat}}
+   G0.setAttribute('aBot',new THREE.InstancedBufferAttribute(aBotA,3));G0.setAttribute('aSkin',new THREE.InstancedBufferAttribute(aSkinA,3));{const ps=new Float32Array(N*2);for(let i=0;i<N;i++){ps[i*2]=aP[i];ps[i*2+1]=aSp[i]}G0.setAttribute('aPS',new THREE.InstancedBufferAttribute(ps,2))}
+   G0.setAttribute('aMv',aMv);G0.setAttribute('aPose',aPose);G0.setAttribute('aProp',aProp);scene.add(pplI);PPLX={G0,mat}}
   const EVT={on:false,x:0,z:0,r:0,until:0,n:''};
   const hourNow=()=>CLK.run?CLK.h:10;
   const minsTo=(h)=>{const n=hourNow();let d=h-n;if(d<=0)d+=24;return d*60};

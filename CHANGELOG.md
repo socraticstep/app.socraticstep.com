@@ -19,7 +19,7 @@ Production architecture. The game plays the same; how it is built, tested and sh
 
 Fixed
 
-- The crowd of people walking around town did not draw: its shader was written for an older Three.js color slot, and browsers rejected it. Found by the new browser tests.
+- The crowd of people walking around town did not draw: its shader was written for an older Three.js color slot, and browsers rejected it; it also used 17 vertex inputs where browsers allow 16, now 15. Found by the new browser tests.
 - Shader errors in error reports now include the compiler's message.
 
 ## v38
