@@ -449,41 +449,31 @@ body.coarse .pvit:not(.low){display:none}
 .ttc .card{position:relative;background:var(--paper)!important;border:1px solid var(--line);border-radius:16px!important;box-shadow:0 24px 60px rgba(8,11,14,.45)!important;overflow:hidden}
 .ttc .card::before{margin:-20px -20px 4px}
 .ttc .card .slots .slot{background:#eef2f4!important}
-/* v33: the home screen. The live city plays behind; the menu is drawn as a metro line with one station for each choice */
-.ttl.home{place-items:stretch;padding:0;background:linear-gradient(90deg,rgba(9,13,17,.88) 0,rgba(9,13,17,.66) 30%,rgba(9,13,17,.16) 62%,rgba(9,13,17,0) 100%)!important}
-.ttl.home .ttc{width:auto;min-height:100%;display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:24px;padding:clamp(24px,7vh,72px) clamp(20px,6vw,88px)}
-.ttl.home .tm{grid-column:1;grid-row:1/3;align-self:center}
-.ttl.home h1.tlogo{margin:0 0 14px;font-size:clamp(54px,8.6vw,116px);font-weight:800;line-height:.88;letter-spacing:-.045em;color:#fff;text-shadow:0 4px 28px rgba(0,0,0,.35)}
-.ttl.home .tlede{margin:0 0 26px;font-size:17px;line-height:1.5;color:#cbd4da;max-width:30em}
-.ttl.home .tn{margin:0 0 18px}
-.tmenu{display:flex;flex-direction:column}
-.ti{position:relative;display:grid;gap:2px;width:100%;text-align:left;padding:11px 14px 11px 50px;background:none;border:0;border-radius:8px;color:#fff;cursor:pointer;font:inherit}
-.ti::before{content:"";position:absolute;left:19px;top:0;bottom:0;width:6px;background:var(--lc)}
-.ti:first-child::before{top:50%}.ti:last-child::before{bottom:50%}.ti:only-child::before{display:none}
-.ti::after{content:"";position:absolute;left:12px;top:50%;width:20px;height:20px;margin-top:-10px;border-radius:50%;box-sizing:border-box;background:#fff;border:4px solid #11171c;transition:transform .15s,background .15s}
-.ti b{font-size:21px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
-.ti span{font-size:14px;line-height:1.35;color:#aab5bd}
-.ti.pri b{font-size:28px;letter-spacing:-.02em}
-.ti:hover,.ti:focus-visible{background:rgba(255,255,255,.09)}
-.ti:hover::after,.ti:focus-visible::after{background:var(--lc);border-color:#fff;transform:scale(1.2)}
-.ti:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.tw{grid-column:2;grid-row:2;justify-self:end;align-self:end;display:grid;gap:2px;width:min(340px,100%);padding:14px 16px;border-radius:10px;background:rgba(9,13,17,.66);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff}
-.tw[hidden]{display:none}
-.tw p{margin:0 0 2px;display:flex;align-items:center;gap:8px;font-size:13px;color:#aab5bd}
-.tw p i{width:8px;height:8px;border-radius:50%;background:#ff5a4e}
-.tw b{font-size:17px;line-height:1.3}
-.tw>span{font-size:14px;color:#cbd4da}
-.tw button{justify-self:start;margin-top:6px;min-height:40px;padding:0 14px;border:1px solid rgba(255,255,255,.34);border-radius:8px;background:none;color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.tw button:hover{background:rgba(255,255,255,.1)}.tw button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* v33.1: the home screen, kept simple. The live city plays behind a soft shade; a title, one line and two buttons */
+.ttl.home{place-items:stretch;padding:0;background:linear-gradient(90deg,rgba(8,12,16,.78) 0,rgba(8,12,16,.5) 34%,rgba(8,12,16,0) 68%)!important}
+.ttl.home .ttc{width:auto;min-height:100%;display:flex;align-items:center;padding:clamp(28px,8vh,88px) clamp(22px,7vw,104px)}
+.ttl.home .tm{width:min(460px,100%)}
+.ttl.home h1.tlogo{margin:0 0 12px;font-size:clamp(56px,8vw,112px);font-weight:800;line-height:.9;letter-spacing:-.045em;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.3)}
+.ttl.home .tlede{margin:0 0 32px;font-size:18px;line-height:1.45;color:#dbe2e6}
+.ttl.home .tn{margin:0 0 20px}
+.tact{display:flex;flex-wrap:wrap;gap:12px}
+.tact button{min-height:56px;padding:0 28px;border-radius:12px;font:inherit;font-size:18px;font-weight:700;cursor:pointer;transition:background .15s,transform .15s}
+.tact .tp{background:#fff;color:#11171c;border:0;min-width:220px}
+.tact .tp:hover{background:#e6ecef}
+.tact .tq{background:rgba(255,255,255,.06);color:#fff;border:1.5px solid rgba(255,255,255,.45)}
+.tact .tq:hover{background:rgba(255,255,255,.14)}
+.tact button:active{transform:translateY(1px)}
+.tlinks{display:flex;flex-wrap:wrap;gap:6px 24px;margin-top:22px}
+.tlinks button{min-height:40px;padding:0;background:none;border:0;color:#cfd8dd;font:inherit;font-size:15px;font-weight:500;cursor:pointer}
+.tlinks button:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.tact button:focus-visible,.tlinks button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media (max-width:760px){
- .ttl.home{background:linear-gradient(0deg,rgba(9,13,17,.92) 0,rgba(9,13,17,.74) 52%,rgba(9,13,17,.1) 86%)!important}
- .ttl.home .ttc{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;align-content:end;padding:20px 18px 22px}
- .ttl.home .tm{grid-row:auto;align-self:end}
- .ttl.home h1.tlogo{font-size:clamp(46px,14vw,64px)}
- .ttl.home .tlede{font-size:16px;margin-bottom:16px}
- .ti{padding-top:9px;padding-bottom:9px}.ti b{font-size:19px}.ti.pri b{font-size:24px}
- .tw{display:none}}
-@media (prefers-reduced-motion:reduce){.ti::after{transition:none}}
+ .ttl.home{background:linear-gradient(0deg,rgba(8,12,16,.86) 0,rgba(8,12,16,.6) 46%,rgba(8,12,16,0) 80%)!important}
+ .ttl.home .ttc{align-items:flex-end;padding:24px 20px 28px}
+ .ttl.home h1.tlogo{font-size:clamp(48px,15vw,68px)}
+ .ttl.home .tlede{font-size:16px;margin-bottom:22px}
+ .tact button{flex:1 1 100%}}
+@media (prefers-reduced-motion:reduce){.tact button{transition:none}}
 .appb h4.sub{margin:10px 0 0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
 .appb .row .bt{max-width:100%}
 @media (pointer:coarse){.appb .bt button,.appb .act{min-height:44px;padding:0 14px}}
@@ -4755,7 +4745,6 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
     if(t.zone!==lastZ){lastZ=t.zone;enterBtn.hidden=!t.zone}
     if(t.hub!==lastH){lastH=t.hub;hubBtn.hidden=t.hub<0;if(t.hub>=0){const s=D[t.hub];hubBtn.style.setProperty('--hc',s.c);hubBtn.textContent=`Open the ${s.n} hub${coarse?'':' (E)'}`}}
     lastT2=t;if(t.flash)flashTip(t.flash);
-    if(inTitle){const W=t.watch,wk=W?W.n+'|'+W.r+'|'+W.a:'';if(wk!==lastTW){lastTW=wk;const e=$('ttw');if(e){$('ttwn').textContent=W?`${W.n}, ${String(W.r).toLowerCase()}`:'';$('ttwa').textContent=W?W.a:'';e.hidden=!W}}}
     if(t.clock!==lastClk){lastClk=t.clock;$('dclock').textContent=t.clock}if(t.cr!==lastCr){lastCr=t.cr;$('dcr').textContent=t.cr+' credits'}if(t.me!==lastMe){lastMe=t.me;$('dme').textContent=t.me}
     const act=t.ride?(t.rideA!=null?t.rideA:t.ride.startsWith('Riding')?(t.ride.includes('getting off')?'':'Get off at the next stop'):'Stop waiting'):t.watch?'':t.station?(t.stL||`Ride the maglev at ${t.station}`):t.taxi?'Take this car':t.far?'Call my car':'';
     const key=act&&!coarse?(t.ride||t.station?' (E)':t.taxi?' (F)':' (V)'):'';if(act+key!==lastAct){lastAct=act+key;$('dact').hidden=!act;$('dact').textContent=act+key}
@@ -4767,7 +4756,7 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
     lifeHUD(t);if((mapI++&1)===0)drawMap(t)}
   /* ---------- the game around you: menu, garage, homes, character, licence, title screen ---------- */
   const LF=GM.life,ST=GM.stats,phone=$('phone'),appP=$('appp'),appB=$('appb'),ttl=$('ttl'),ttc=$('ttc');
-  let inTitle=false,lastTW='',pvOn=false,lastSv=-1,svT=0,curRoute=null,appFn=null,lastPts='',lastWant='',lastPl='',lastSlim='',lastPull='',tktTO=0,lastTk=null;
+  let inTitle=false,pvOn=false,lastSv=-1,svT=0,curRoute=null,appFn=null,lastPts='',lastWant='',lastPl='',lastSlim='',lastPull='',tktTO=0,lastTk=null;
   const el=(tag,props,...kids)=>{const e=document.createElement(tag);if(props)for(const k in props){if(k==='style')e.style.cssText=props[k];else if(k.startsWith('--'))e.style.setProperty(k,props[k]);else if(k==='on')e.onclick=props[k];else e[k]=props[k]}for(const c of kids)if(c!=null)e.append(c);return e};
   const btn=(t,f,cls,dis)=>el('button',{type:'button',textContent:t,on:f,className:cls||'',disabled:!!dis});
   const fmtCr=n=>(n<0?'minus ':'')+Math.abs(n).toLocaleString('en-US')+' credits';
@@ -4863,17 +4852,12 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
   function lookRow(cur,ids,f){const r=el('div',{className:'swr looks'},el('em',{textContent:'Look'}));ids.forEach((id,n)=>r.append(el('button',{type:'button',className:id===cur?'on':'',title:'Look '+(n+1),ariaLabel:'Look '+(n+1)+(id===cur?', chosen':''),on:()=>f(id)},face(id))));return r}
   function title(screen){closeAll();inTitle=true;ttlScr=screen||null;if(pvOn&&!(screen==='new'&&NG.step===2)){pvOn=false;LF.preview(null)}drv.classList.add('intitle');paused=true;ttl.hidden=false;ttc.textContent='';if(GM.G.watch<0)GM.watch('next');
     ttl.classList.toggle('home',!screen);
-    if(!screen){lastTW='';const cur=LF.slotInfo(LF.slot()),sv=()=>{const c=CL&&CL.cloudView();return!!(c&&c.signedIn)};
-      const items=[];if(ST.started)items.push(['Continue',cur&&!cur.empty?`${cur.name}, day ${cur.day}, ${cur.cr.toLocaleString('en-US')} credits`:'Back to where you left off',()=>startGame(false),'#e0362c',1]);
-      items.push(['New game','Pick a character, a car and a home',()=>{Object.assign(NG,{step:anySlot()?0:1,slot:freeSlot(),name:'',perk:'student',look:null,car:'arc',home:'hostel',buy:false});title('new')},'#2f6fe0',!ST.started],
-        ['Load or import','Three save slots in this browser, or a save code',()=>title('load'),'#16a35a'],
-        [acctLabel(),sv()?'Cloud saves and race leaderboards':'Optional. Keeps your saves in the cloud',()=>title('acct'),'#f08a12'],
-        ['Credits','Who made what, and the licences',()=>title('cred'),'#8b4fd8']);
-      const menu=el('nav',{className:'tmenu',ariaLabel:'Main menu'});
-      for(const[t,d,f,c,pri]of items)menu.append(el('button',{type:'button',className:'ti'+(pri?' pri':''),on:f,'--lc':c},el('b',{textContent:t}),el('span',{textContent:d})));
-      ttc.append(el('div',{className:'tm'},el('h1',{className:'tlogo',textContent:'Stacks City'}),el('p',{className:'tlede',textContent:'An original open world city. Pick who you are, what you drive and where you live, then earn your way around town. The course library is somewhere in the middle.'}),...noticeEls(),menu),
-        el('aside',{className:'tw',id:'ttw',hidden:true,ariaLabel:'The city behind this menu'},el('p',null,el('i',{ariaHidden:'true'}),'Now watching, live'),el('b',{id:'ttwn'}),el('span',{id:'ttwa'}),btn('Watch someone else',()=>GM.watch('next'))));
-      menu.querySelector('button').focus({preventScroll:true});return}
+    if(!screen){const signed=(()=>{const c=CL&&CL.cloudView();return!!(c&&c.signedIn)})(),fresh=()=>{Object.assign(NG,{step:anySlot()?0:1,slot:freeSlot(),name:'',perk:'student',look:null,car:'arc',home:'hostel',buy:false});title('new')};
+      const act=el('div',{className:'tact'});
+      if(ST.started)act.append(btn(`Continue as ${ST.name||'you'}`,()=>startGame(false),'tp'),btn('New game',fresh,'tq'));else act.append(btn('Play',fresh,'tp'));
+      const links=el('div',{className:'tlinks'},btn('Load a save',()=>title('load')),btn(signed?'Account':'Sign in',()=>title('acct')),btn('Credits',()=>title('cred')));
+      ttc.append(el('div',{className:'tm'},el('h1',{className:'tlogo',textContent:'Stacks City'}),el('p',{className:'tlede',textContent:'Drive, walk and earn your way around an open city.'}),...noticeEls(),act,links));
+      act.querySelector('button').focus({preventScroll:true});return}
     if(screen==='acct'){const cd=el('div',{className:'card'});cd.append(el('h2',{textContent:'Account'}));accountUI(cd,()=>title('acct'));cd.append(el('div',{className:'nav'},btn('Back',()=>title(null),'pri')));ttc.append(cd);return}
     if(screen==='load'||screen==='cred'){const cd=el('div',{className:'card'});if(screen==='load'){cd.append(el('h2',{textContent:'Load or import'}),el('p',{textContent:'Three save slots live in this browser. Export a slot to keep it safe or move it to another device.'}));savesUI(cd,false,()=>title('load'))}else{cd.append(el('h2',{textContent:'Credits'}));creditsUI(cd)}cd.append(el('div',{className:'nav'},btn('Back',()=>title(null),'pri')));ttc.append(cd);cd.querySelector('button').focus({preventScroll:true});return}
     const cd=el('div',{className:'card'}),nav=el('div',{className:'nav'}),c=LF.chOf(NG.perk),lk=NG.look||{top:c.top,bot:c.bot,skin:c.skin},cash=1200+(NG.perk==='visitor'?600:0);
