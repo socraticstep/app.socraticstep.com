@@ -1,0 +1,21 @@
+name: Look
+# Temporary: screenshots of the city printed to the log, for checking changes without a local browser.
+on:
+  push:
+    branches: ['claude/pedestrian-fix']
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx vite build --mode test
+      - run: npx playwright install --with-deps chromium
+      - run: LOOK=1 npx playwright test look --project desktop --retries 0 --reporter list

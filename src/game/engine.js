@@ -3309,7 +3309,7 @@ async function buildExterior(THREE,{renderer,low}){
     ppos.on=true;ppos.w=G.walk;ppos.y=G.walk?0:G.y;ppos.rd=!!(G.ride&&G.ride.tr);ppos.v=G.walk?0:Math.abs(G.vf);ppos.x=G.walk?W.x:G.x;ppos.z=G.walk?W.z:G.z;
     govStep();npcStep(dt);dmgFrame(dt);cityStep(dt,t);GLW.step(t);bsStep(t);mbStep(t);jobStep();if(G.on)lifeStep(dt,imp);audStep(dt);
     if(EVT.on&&CLK.tm>EVT.until){EVT.on=false;eRing.visible=false}
-    if(imp>2.5)G.shake=Math.min(1,G.shake+imp*.05);if(imp>3&&body.classList.contains('coarse')&&(GM.stats||{}).buzz!==0&&navigator.vibrate&&t-(G.buzzT||0)>.6){G.buzzT=t;try{navigator.vibrate(Math.min(60,Math.round(imp*6)))}catch(e){}}if(imp>6&&t-crashT>4){crashT=t;cev('crash',{...pxz(),v:Math.round(imp)})}G.shake*=Math.exp(-dt*5);
+    if(imp>2.5)G.shake=Math.min(1,G.shake+imp*.05);if(imp>3&&body.classList.contains('coarse')&&STATS.buzz!==0&&navigator.vibrate&&t-(G.buzzT||0)>.6){G.buzzT=t;try{navigator.vibrate(Math.min(60,Math.round(imp*6)))}catch(e){}}if(imp>6&&t-crashT>4){crashT=t;cev('crash',{...pxz(),v:Math.round(imp)})}G.shake*=Math.exp(-dt*5);
     hero.car.position.set(G.x,G.y,G.z);hero.car.rotation.y=G.h;hero.car.rotation.z=G.dk?Math.atan((yAt(G.dk,G.z+.6)-yAt(G.dk,G.z-.6))/1.2*-Math.sin(G.h)):0;
     if(!G.walk){for(const w of hero.wheels)w.rotation.z-=G.vf*dt/.35;hero.wheels[2].rotation.y=hero.wheels[3].rotation.y=G.steer;
       hero.body.rotation.z=Math.max(-.045,Math.min(.045,G.acc*.004))+(G.tp||0);hero.body.rotation.x=Math.max(-.06,Math.min(.06,G.lat*.007))+(G.tr||0);hero.tl.emissiveIntensity=inp.brk>0&&G.vf>.3?2.6:.6}
