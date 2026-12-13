@@ -2,13 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Stacks City, a 3D open world city game</title>
 <meta name="description" content="Stacks City is an original open world city you play in the browser. Pick a character, a car and a home, then drive, walk, ride the metro and earn credits around town.">
 <meta property="og:title" content="Stacks City">
 <meta property="og:description" content="An original 3D open world city you play in the browser. Drive, walk, ride the metro and earn credits around town.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#e9ece7">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stacks City">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..900&display=swap" rel="stylesheet">
@@ -719,6 +727,142 @@ body.driving input,body.driving textarea,body.driving select,body.driving [conte
 body.coarse #drive .dvol{height:34px}body.coarse #drive .dvol input{height:30px}
 body.coarse #drive.dmore .hdock .g-city{top:110px}
 @media (max-height:500px){body.coarse #drive.dmore .hdock .g-city{top:90px}}
+/* v38: every device. Safe areas around notches and home bars, the real visible height, sheets on phones,
+   bigger touch targets, tablets get room to breathe, and big screens a little more map */
+:root{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--vvh:100vh;--vvt:0px}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{overscroll-behavior:none}
+button,summary,label,input[type=range],.chip{touch-action:manipulation}
+@supports (height:100dvh){#stage{height:100dvh}}
+/* the loader keeps clear of notches; on a phone held sideways the map sits beside the progress */
+#boot{padding:calc(clamp(20px,5vh,48px) + var(--sat)) calc(clamp(20px,6vw,88px) + var(--sar)) calc(clamp(20px,5vh,48px) + var(--sab)) calc(clamp(20px,6vw,88px) + var(--sal))}
+@media (max-height:500px) and (orientation:landscape){
+ #boot{grid-template-columns:minmax(0,1fr) minmax(220px,38%);grid-template-rows:auto minmax(0,1fr);gap:10px 28px;padding-top:calc(16px + var(--sat));padding-bottom:calc(16px + var(--sab))}
+ #boot .bw{grid-column:1/-1;font-size:18px}
+ #boot .bm{grid-row:2;grid-column:1}
+ #boot .bs{grid-row:2;grid-column:2;align-self:end;width:100%}
+ #boot .bh{min-height:0;font-size:14px}}
+/* panels scroll inside themselves, and the heading with Close stays in view */
+#drive .fmc,#drive .hubc{overflow:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#drive .fmap,#drive .hubp{padding:calc(16px + var(--sat)) calc(16px + var(--sar)) calc(16px + var(--sab)) calc(16px + var(--sal))}
+#drive .fmh{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:2px;margin:-22px -22px 14px;padding:18px 22px 12px;background:#fff;border-bottom:1px solid #edf0f2}
+#drive .fmh h3{grid-column:1;grid-row:1}
+#drive .fmh p{grid-column:1/-1;grid-row:2}
+#drive .fmh p:empty{display:none}
+#drive .fmh button{grid-column:2;grid-row:1}
+#drive .fmc .fmb{min-height:0}
+/* setup cards: the Back and Next buttons stay in reach at the foot of the card */
+.ttc .card{overflow:hidden;overflow:clip}
+#drive .ttl{padding:calc(16px + var(--sat)) calc(16px + var(--sar)) calc(16px + var(--sab)) calc(16px + var(--sal));overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#drive .ttl.home{padding:0}
+.ttc .card>.nav{position:sticky;bottom:0;z-index:2;margin:4px -20px -20px;padding:12px 20px 16px;background:var(--paper);border-top:1px solid var(--line)}
+.ttl.home .ttc{padding:calc(clamp(28px,8vh,88px) + var(--sat)) calc(clamp(22px,7vw,104px) + var(--sar)) calc(clamp(28px,8vh,88px) + var(--sab)) calc(clamp(22px,7vw,104px) + var(--sal))}
+/* the play screen keeps clear of notches and rounded corners */
+#drive .dbar{top:calc(14px + var(--sat))!important;left:calc(max(3vw,14px) + var(--sal))!important;max-width:calc(100% - max(3vw,14px) - max(2vw,12px) - 170px - var(--sal) - var(--sar))!important}
+#drive .hz-tr{top:calc(14px + var(--sat));right:calc(max(2vw,12px) + var(--sar))}
+#drive .hspd{right:calc(max(3vw,16px) + var(--sar));bottom:calc(clamp(16px,4vh,40px) + var(--sab))}
+#drive .hz-bc{bottom:calc(clamp(16px,4vh,40px) + var(--sab))}
+#drive .hdock{left:calc(max(3vw,14px) + var(--sal))}
+#drive .dme{left:calc(max(3vw,14px) + var(--sal));bottom:calc(clamp(16px,4vh,40px) + var(--sab))}
+#drive .steer{left:calc(max(4vw,16px) + var(--sal))}
+#drive .pedals{right:calc(max(4vw,16px) + var(--sar))}
+body.coarse #drive .dbar{top:calc(12px + var(--sat))!important;left:calc(12px + var(--sal))!important;max-width:calc(100% - 24px - 104px - 12px - var(--sal) - var(--sar))!important}
+body.coarse #drive .hz-tr{top:calc(12px + var(--sat));right:calc(12px + var(--sar))}
+body.coarse #drive .hdock{left:calc(12px + var(--sal));top:calc(68px + var(--sat))}
+body.coarse #drive .hz-bc{width:calc(100% - 132px - var(--sal) - var(--sar))}
+/* a quiet hint when a control is pressed, instead of the grey flash */
+body.coarse #drive .dkb:active,body.coarse #drive .dbtn:active{background:rgba(255,255,255,.18)!important}
+/* touch: every tap target at least 44 px, and fields big enough that phones don't zoom in on them */
+@media (pointer:coarse){
+ #drive .fmh button,#drive .pcb button,#drive .seg button,#drive .jstop,#drive .hubb button,#drive .fml button,#drive .tlinks button,#drive .acct .lnk,#drive .sib button,#drive .ttc .nav button,#drive .appb .bt button,#drive .appb .act{min-height:44px}
+ #drive .swr button{width:40px;height:40px}
+ #drive .swr.looks button{width:48px;height:60px}
+ #drive .io textarea,#drive textarea,#drive select,#drive input[type=text],#drive input[type=email],#drive input[type=number]{font-size:16px}
+ #drive .crow input[type=range]{height:36px}
+}
+/* phones in portrait: panels rise from the bottom as sheets you can read with one hand */
+@media (max-width:640px){
+ #drive .fmap,#drive .hubp{align-items:end;justify-items:stretch;place-items:end stretch;padding:calc(var(--sat) + 10px) 0 0}
+ #drive .fmc,#drive .hubc{width:100%!important;max-height:100%;border-radius:20px 20px 0 0!important;padding:18px 16px calc(20px + var(--sab))!important;animation:v38up .28s cubic-bezier(.2,.8,.2,1)}
+ #drive .fmc{padding-left:calc(16px + var(--sal))!important;padding-right:calc(16px + var(--sar))!important}
+ #drive .fmh{margin:-18px -16px 12px;padding:16px 16px 10px}
+ #drive .fmh h3{font-size:21px}
+ #drive .appb .row{grid-template-columns:44px minmax(0,1fr)}
+ #drive .appb .row>.bt{grid-column:1/-1;justify-content:flex-start}
+ #drive .cgrid{grid-template-columns:minmax(0,1fr)}
+ #drive .fml{max-height:none}
+ #drive .ttl:not(.home){place-items:start stretch;padding:calc(10px + var(--sat)) calc(10px + var(--sar)) calc(10px + var(--sab)) calc(10px + var(--sal))}
+ #drive .ttl:not(.home) .ttc{width:100%}
+ .ttc .card{padding:18px 16px}
+ .ttc .card::before{margin:-18px -16px 4px}
+ .ttc .card>.nav{margin:4px -16px -18px;padding:12px 16px calc(14px + var(--sab))}
+ .ttc .card>.nav button{flex:1 1 auto}
+ #drive .chars{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #drive .picks{grid-template-columns:minmax(0,1fr)}
+ .ttl.home .ttc{padding:24px calc(20px + var(--sar)) calc(28px + var(--sab)) calc(20px + var(--sal))}
+}
+@media (hover:none){#drive .dkb:hover:not(.on){background:transparent!important}}
+@keyframes v38up{from{transform:translateY(40px);opacity:.4}}
+/* narrow phones: the clock steps out of the status strip so the rest fits beside Menu */
+@media (max-width:400px){body.coarse #drive .dclk{display:none}body.coarse #drive .dst .st{padding:0 8px}}
+@media (max-width:340px){body.coarse #drive .dst small{font-size:9.5px}body.coarse #drive .dst b{font-size:12.5px}body.coarse #drive .chars{grid-template-columns:minmax(0,1fr)}}
+/* phones held sideways: shorter sheets centred between the notch and the controls, and a compact home screen */
+@media (max-height:500px) and (orientation:landscape){
+ #drive .fmap,#drive .hubp{padding:calc(8px + var(--sat)) calc(12px + var(--sar)) calc(8px + var(--sab)) calc(12px + var(--sal))}
+ #drive .fmc{padding:14px 18px 16px!important}
+ #drive .fmh{margin:-14px -18px 10px;padding:10px 18px 8px}
+ #drive .fmh h3{font-size:19px}
+ #drive .fmh p{display:none}
+ #drive .ttl:not(.home){padding:calc(8px + var(--sat)) calc(12px + var(--sar)) calc(8px + var(--sab)) calc(12px + var(--sal))}
+ .ttl.home .ttc{align-items:center!important;padding:calc(14px + var(--sat)) calc(24px + var(--sar)) calc(14px + var(--sab)) calc(24px + var(--sal))!important}
+ .ttl.home{background:linear-gradient(90deg,rgba(8,12,16,.84) 0,rgba(8,12,16,.55) 42%,rgba(8,12,16,0) 75%)!important}
+ .ttl.home h1.tlogo{font-size:clamp(38px,9vh,52px)!important;margin-bottom:6px}
+ .ttl.home .tlede{font-size:15px!important;margin:0 0 14px!important}
+ .ttl.home .tn{margin:0 0 10px}
+ .tact button{flex:0 1 auto!important;min-height:46px;font-size:16px;padding:0 20px}
+ .tact .tp{min-width:180px}
+ .tlinks{margin-top:8px}
+ body.coarse #drive .steer{bottom:calc(10px + var(--sab))}
+ body.coarse #drive .pedals{bottom:calc(10px + var(--sab))}
+ body.coarse #drive .hdock{top:calc(62px + var(--sat))}
+ body.coarse #drive .hz-tr .tkt{top:calc(62px + var(--sat))!important}
+}
+/* tablets: the same touch layout with room to breathe, bigger controls and the labels back */
+@media (min-width:768px) and (min-height:600px){
+ body.coarse #drive #map{width:140px!important;height:140px!important}
+ body.coarse #drive .dbar{max-width:calc(100% - 24px - 140px - 16px - var(--sal) - var(--sar))!important}
+ body.coarse #drive .hz-tr{width:min(300px,calc(100% - 24px))}
+ body.coarse #drive .dmenu span{display:inline}
+ body.coarse #drive .dbtn,body.coarse #drive .dst{min-height:46px}
+ body.coarse #drive .dst .st{padding:0 12px}body.coarse #drive .dst b{font-size:15px}body.coarse #drive .dst small{font-size:11px}
+ body.coarse #drive .dk{display:grid!important}
+ body.coarse #drive .spd b{font-size:30px!important}
+ body.coarse #drive .dkb{width:48px;height:48px}
+ body.coarse #drive .hdock{top:calc(76px + var(--sat))}
+ body.coarse #drive.dmore .hdock .g-game,body.coarse #drive.dmore .hdock .g-city{grid-template-columns:repeat(3,48px)}
+ body.coarse #drive.dmore .hdock .g-city{top:122px}
+ body.coarse #drive .steer{width:224px;height:88px;border-radius:44px}
+ body.coarse #drive .steer i{top:12px;width:64px;height:64px;left:calc(50% - 32px)}
+ body.coarse #drive .pedals{gap:14px}
+ body.coarse #drive .pedals button{width:92px;height:108px;font-size:16px}
+ body.coarse #drive #gas{height:140px}
+ body.coarse #drive #horn,body.coarse #drive #runb{width:76px!important;height:76px!important}
+ body.coarse #drive .hz-bc{bottom:calc(max(24px,var(--sab)) + 160px);width:min(560px,calc(100% - 2*96px))}
+ body.coarse #drive .dacts .denter{min-height:54px;font-size:16px!important}
+ body.coarse #drive .hz-tr .dobj{font-size:14px}
+}
+/* big screens: a bigger map and speed, everything else stays put */
+@media (min-width:1680px) and (min-height:900px){
+ body:not(.coarse) #drive #map{width:184px;height:184px}
+ body:not(.coarse) #drive .hz-tr{width:340px}
+ body:not(.coarse) #drive .dbar{max-width:calc(100% - max(3vw,14px) - max(2vw,12px) - 204px)!important}
+ body:not(.coarse) #drive .spd b{font-size:50px!important}
+ body:not(.coarse) #drive .dst b{font-size:16px}
+ #drive .phc{width:min(900px,100%)}
+}
+/* typing on a phone: everything that holds a field fits the space above the keyboard */
+body.kb #drive .fmap,body.kb #drive .hubp,body.kb #drive .ttl{top:var(--vvt);bottom:auto;height:var(--vvh)}
+body.kb #drive .touch,body.kb #drive .hdock,body.kb #drive .hz{visibility:hidden}
 </style>
 <script>/* v30: keep errors that happen before the cloud module loads, so they can be reported */
 window.__errq=[];addEventListener('error',function(e){if(window.__errq&&window.__errq.length<10)window.__errq.push({m:String(e.message||'error'),s:e.filename||'',l:e.lineno|0,c:e.colno|0,k:e.error&&e.error.stack?String(e.error.stack):''})});addEventListener('unhandledrejection',function(e){var r=e.reason;if(window.__errq&&window.__errq.length<10)window.__errq.push({m:'Unhandled: '+String(r&&r.message||r),s:'',l:0,c:0,k:r&&r.stack?String(r.stack):''})});
@@ -4219,7 +4363,7 @@ async function buildExterior(THREE,{renderer,low}){
     ppos.on=true;ppos.w=G.walk;ppos.y=G.walk?0:G.y;ppos.rd=!!(G.ride&&G.ride.tr);ppos.v=G.walk?0:Math.abs(G.vf);ppos.x=G.walk?W.x:G.x;ppos.z=G.walk?W.z:G.z;
     govStep();npcStep(dt);dmgFrame(dt);cityStep(dt,t);GLW.step(t);bsStep(t);mbStep(t);jobStep();if(G.on)lifeStep(dt,imp);audStep(dt);
     if(EVT.on&&CLK.tm>EVT.until){EVT.on=false;eRing.visible=false}
-    if(imp>2.5)G.shake=Math.min(1,G.shake+imp*.05);if(imp>6&&t-crashT>4){crashT=t;cev('crash',{...pxz(),v:Math.round(imp)})}G.shake*=Math.exp(-dt*5);
+    if(imp>2.5)G.shake=Math.min(1,G.shake+imp*.05);if(imp>3&&body.classList.contains('coarse')&&(GM.stats||{}).buzz!==0&&navigator.vibrate&&t-(G.buzzT||0)>.6){G.buzzT=t;try{navigator.vibrate(Math.min(60,Math.round(imp*6)))}catch(e){}}if(imp>6&&t-crashT>4){crashT=t;cev('crash',{...pxz(),v:Math.round(imp)})}G.shake*=Math.exp(-dt*5);
     hero.car.position.set(G.x,G.y,G.z);hero.car.rotation.y=G.h;hero.car.rotation.z=G.dk?Math.atan((yAt(G.dk,G.z+.6)-yAt(G.dk,G.z-.6))/1.2*-Math.sin(G.h)):0;
     if(!G.walk){for(const w of hero.wheels)w.rotation.z-=G.vf*dt/.35;hero.wheels[2].rotation.y=hero.wheels[3].rotation.y=G.steer;
       hero.body.rotation.z=Math.max(-.045,Math.min(.045,G.acc*.004))+(G.tp||0);hero.body.rotation.x=Math.max(-.06,Math.min(.06,G.lat*.007))+(G.tr||0);hero.tl.emissiveIntensity=inp.brk>0&&G.vf>.3?2.6:.6}
@@ -4296,6 +4440,10 @@ async function start(){
 
   const stage=$('stage');
   const low=Math.min(innerWidth,innerHeight)<760||(navigator.hardwareConcurrency||8)<=4;
+  /* v38: how sharp the picture is. Auto starts at the device's best and steps down a quarter at a time while frames run slow,
+     then climbs back when they are quick again; Sharp and Faster hold one level */
+  const PRS={mode:0,dyn:9,lt:0,acc:0,n:0,t:0,good:0};
+  function prNow(){const d=devicePixelRatio||1;if(PRS.mode===1)return Math.min(d,2);if(PRS.mode===2)return Math.min(d,1);const cap=Math.min(d,low?1.5:1.75);return Math.max(Math.min(.75,cap),Math.min(cap,PRS.dyn))}
   renderer.toneMapping=THREE.NeutralToneMapping;renderer.toneMappingExposure=1.0;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
   /* v16: painted look. One extra pass draws ink lines where depth breaks, adds paper grain and a warm grade.
@@ -4344,7 +4492,7 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
   BOOT(36,'Laying out streets and buildings');
   const xs=await buildExterior(THREE,{renderer,low});
   BOOT(86,'Furnishing the library');
-  const extSize=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setPixelRatio(Math.min(devicePixelRatio,low?1.5:1.75));renderer.setSize(w,h,false);xs.cam.aspect=w/h;xs.cam.fov=xs.cam.aspect<1?62:46;xs.cam.updateProjectionMatrix()};extSize();
+  const extSize=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setPixelRatio(prNow());renderer.setSize(w,h,false);xs.cam.aspect=w/h;xs.cam.fov=xs.cam.aspect<1?62:46;xs.cam.updateProjectionMatrix()};extSize();
   renderer.setAnimationLoop(()=>{const max=document.documentElement.scrollHeight-innerHeight,x=max>0?Math.min(1,scrollY/max)*(EXT+D.length+3):0;
     $('hero').style.opacity=1-Math.min(1,x/.4);xs.update(Math.min(x,EXT-.001),performance.now()/1000);renderer.render(xs.scene,xs.cam)});
   await new Promise(r=>setTimeout(r,90));
@@ -4867,7 +5015,7 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
   let W=1,Hh=1,state='hero',bayPos=0,sel=null,hov=null,px=0,py=0,visible=true,dragging=false,body2=0;
   const cp=new THREE.Vector3(),cl=new THREE.Vector3(),tp=new THREE.Vector3(),tl=new THREE.Vector3(),dv=new THREE.Vector3(),rv=new THREE.Vector3(),bp=new THREE.Vector3(),fw=new THREE.Vector3();
   const curBay=()=>((Math.round(bayPos)%N)+N)%N;
-  function size(){extSize();W=stage.clientWidth;Hh=stage.clientHeight;renderer.setPixelRatio(Math.min(devicePixelRatio,low?1.5:1.75));renderer.setSize(W,Hh,false);cam.aspect=W/Hh;cam.fov=cam.aspect<1?60:46;cam.updateProjectionMatrix()}
+  function size(){extSize();W=stage.clientWidth;Hh=stage.clientHeight;renderer.setPixelRatio(prNow());renderer.setSize(W,Hh,false);cam.aspect=W/Hh;cam.fov=cam.aspect<1?60:46;cam.updateProjectionMatrix()}
   const ro=new ResizeObserver(size);ro.observe(stage);size();
   /* ---- scroll-driven walk ----
      0..1 entrance, 1..1+N one segment per subject bay (settle, a course slides out, turn to the next bay),
@@ -5085,7 +5233,7 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
   function startDrive(from){if(driving)return;if(state==='book')unpick(true);closeSheet(true);
     backY=scrollY;driving=true;GM.begin(from||'plaza');body.classList.add('driving');body.classList.remove('inlib');document.documentElement.style.overflow='hidden';drv.hidden=false;enterBtn.hidden=hubBtn.hidden=true;lastZ=null;lastH=-2;lastWalk=null;
     setWalkUI(false);wxI=0;wxUI();sndUI();fsUI();for(const[id,v]of[['cspeed','30'],['cwx','clear'],['csig','1'],['clamp','auto'],['cmg','1'],['cbus','1'],['cmt','1']])segOn(id,v);GM.setSpeed(30);$('ctraf').value=$('cppl').value='1';$('ctrafv').textContent='All cars';$('cpplv').textContent='Everyone';lastAct=lastCard=lastObj=lastClk=lastMe='';lastCr=-1;lastPts=lastWant=lastPl=lastSlim=lastPull='';curRoute=null;LF.route(null);
-    const dpr=Math.min(2,devicePixelRatio||1),cs=coarse?104:150;mapC.width=mapC.height=Math.round(cs*dpr);if(!mapBase)buildMap();
+    const dpr=Math.min(2,devicePixelRatio||1),cs=mapC.clientWidth||(coarse?104:150);mapC.width=mapC.height=Math.round(cs*dpr);if(!mapBase)buildMap();
     tipEl.querySelector('span').textContent=coarse?'Earn credits from jobs, buy cars, rent or buy a home and keep to 60 km/h. The yellow ring is the library.':'Earn credits from jobs, buy cars at Northline Motors, rent or buy a home and keep to the 60 km/h limit: cameras and officers hand out fines. The yellow ring takes you into the library. Esc opens the menu.';
     helpEl.classList.remove('off');tipEl.classList.remove('off');clearTimeout(helpTO);helpTO=0;clearTimeout(tipTO);tipTO=setTimeout(()=>tipEl.classList.add('off'),10000);
     if(document.activeElement)document.activeElement.blur();canvas.style.touchAction='none';canvas.focus({preventScroll:true})}
@@ -5216,7 +5364,7 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
       const links=el('div',{className:'tlinks'},btn('Load a save',()=>title('load')),btn(signed?'Account':'Sign in',()=>title('acct')),btn('Credits',()=>title('cred')));
       ttc.append(el('div',{className:'tm'},el('h1',{className:'tlogo',textContent:'Stacks City'}),el('p',{className:'tlede',textContent:'Drive, walk and earn your way around an open city.'}),...noticeEls(),act,links));
       act.querySelector('button').focus({preventScroll:true});return}
-    if(screen==='acct'){const cd=el('div',{className:'card sic'}),v=CL?CL.cloudView():null,sg=!!(v&&v.signedIn);cd.append(el('p',{className:'sib'},el('button',{type:'button',textContent:'Back',on:()=>title(null)})),el('h2',{textContent:sg?'Your account':v&&v.mailTo?'Check your email':'Sign in to Stacks City'}));accountUI(cd,()=>title('acct'));ttc.append(cd);const f=cd.querySelector('input,.pvb,.go');if(f)f.focus({preventScroll:true});return}
+    if(screen==='acct'){const cd=el('div',{className:'card sic'}),v=CL?CL.cloudView():null,sg=!!(v&&v.signedIn);cd.append(el('p',{className:'sib'},el('button',{type:'button',textContent:'Back',on:()=>title(null)})),el('h2',{textContent:sg?'Your account':v&&v.mailTo?'Check your email':'Sign in to Stacks City'}));accountUI(cd,()=>title('acct'));ttc.append(cd);const f=cd.querySelector(coarse?'.pvb,.go':'input,.pvb,.go');if(f)f.focus({preventScroll:true});return}
     if(screen==='load'||screen==='cred'){const cd=el('div',{className:'card'});if(screen==='load'){cd.append(el('h2',{textContent:'Load or import'}),el('p',{textContent:'Three save slots live in this browser. Export a slot to keep it safe or move it to another device.'}));savesUI(cd,false,()=>title('load'))}else{cd.append(el('h2',{textContent:'Credits'}));creditsUI(cd)}cd.append(el('div',{className:'nav'},btn('Back',()=>title(null),'pri')));ttc.append(cd);cd.querySelector('button').focus({preventScroll:true});return}
     const cd=el('div',{className:'card'}),nav=el('div',{className:'nav'}),c=LF.chOf(NG.perk),lk=NG.look||{top:c.top,bot:c.bot,skin:c.skin},cash=1200+(NG.perk==='visitor'?600:0);
     const back=btn('Back',()=>{NG.step--;title(NG.step>0||(NG.step===0&&anySlot())?'new':null)});
@@ -5392,7 +5540,11 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
       seg('#f3a614','Street lights','Auto turns them on at dusk.',['Auto','On','Off'],['auto','on','off'].indexOf(GM.lampMode()),i=>{GM.lamps(['auto','on','off'][i])}),
       seg('#f3a614','Headlights','O also changes them.',['Auto','On','Off'],ST.hl|0,i=>{ST.hl=i}),
       seg('#f3a614','Lights at home','The ceiling lights inside your home.',['Auto','Bright','Dim','Off'],sv('il',4,0),i=>{ST.il=i}),
-      INK.ok?seg('#f3a614','Painted look','Ink outlines, paper grain and a warm grade. Off runs faster.',['On','Off'],INK.on?0:1,i=>{ST.ink=i?0:1;INK.on=!i}):note('The painted look is not available on this device.'))})}
+      INK.ok?seg('#f3a614','Painted look','Ink outlines, paper grain and a warm grade. Off runs faster.',['On','Off'],INK.on?0:1,i=>{ST.ink=i?0:1;INK.on=!i}):note('The painted look is not available on this device.'),
+      hd('Screen'),
+      seg('#2f8f6a','Sharpness','Auto lowers the detail a little when the game runs slowly, so it stays smooth.',['Auto','Sharp','Faster'],sv('res',3,0),i=>{ST.res=i;PRS.mode=i;PRS.dyn=9;renderer.setPixelRatio(prNow())}),
+      seg('#2f8f6a','Frame rate','Battery saver holds 30 frames a second, so a phone stays cooler and lasts longer.',['Smooth','Battery saver'],ST.fps===1?1:0,i=>{ST.fps=i}),
+      ...(body.classList.contains('coarse')?[seg('#2f8f6a','Buzz on crashes','A short buzz when you hit something, on phones that can.',['On','Off'],ST.buzz===0?1:0,i=>{ST.buzz=i?0:1})]:[]))})}
   function renderCredits(){openApp('Credits','Where the ideas came from.',creditsUI)}
 
   /* car condition, food, races, horn, radio, goals and the controller */
@@ -5438,7 +5590,24 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
     const bad=()=>{const kids=[...bc.children].map(R).filter(Boolean);return kids.some(k=>others.some(o=>hit(k,o)))};
     let n=0;drv.classList.remove(...FIT);while(n<FIT.length&&bad()){drv.classList.add(FIT[n]);n++}}
   addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTimeout(hudFit,120)});
-  setInterval(hudFit,700);fsUI();sndUI();wxUI();if(coarse)$('qtilt').hidden=!('DeviceOrientationEvent' in window);
+  setInterval(hudFit,700);fsUI();sndUI();wxUI();
+  /* v38: every device. A touch on a laptop's screen brings the touch controls; the map keeps its sharpness at any size;
+     the screen stays awake while you play; a tap outside a panel closes it; typing on a phone keeps the field above the keyboard */
+  document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!body.classList.contains('coarse')){body.classList.add('coarse');mapFit();setTimeout(hudFit,60)}},{capture:true,passive:true});
+  function mapFit(){if(!driving)return;const dpr=Math.min(2,devicePixelRatio||1),n=Math.round((mapC.clientWidth||104)*dpr);if(n>0&&Math.abs(mapC.width-n)>2)mapC.width=mapC.height=n}
+  let WL=null,wlBusy=false;
+  async function wakeSync(){const want=driving&&!document.hidden;if(wlBusy||!('wakeLock' in navigator))return;wlBusy=true;
+    try{if(want&&!WL){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if(!want&&WL){const w=WL;WL=null;await w.release()}}catch(e){}wlBusy=false}
+  document.addEventListener('visibilitychange',wakeSync);setInterval(wakeSync,3000);
+  for(const[sec,x]of[['fmap','fmapx'],['cityp','cpx'],['jobp','jpx'],['phone','phx'],['appp','appx'],['hubp','hubx']]){const S9=$(sec),X9=$(x);if(S9&&X9)S9.addEventListener('click',e=>{if(e.target===S9)X9.click()})}
+  document.addEventListener('gesturestart',e=>{if(driving)e.preventDefault()},{passive:false});
+  const VV=window.visualViewport,rootS=document.documentElement.style,typing=()=>{const a=document.activeElement;return!!(a&&a.matches&&a.matches('input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]),textarea,[contenteditable="true"]'))};
+  function vvUp(){const h=VV?VV.height:innerHeight,t=VV?VV.offsetTop:0;rootS.setProperty('--vvh',Math.round(h)+'px');rootS.setProperty('--vvt',Math.round(t)+'px');body.classList.toggle('kb',!!VV&&coarse&&typing()&&innerHeight-h>120)}
+  if(VV){VV.addEventListener('resize',vvUp);VV.addEventListener('scroll',vvUp)}vvUp();
+  document.addEventListener('focusin',e=>{vvUp();if(body.classList.contains('coarse')&&typing())setTimeout(()=>{vvUp();try{e.target.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}},320)});
+  document.addEventListener('focusout',()=>setTimeout(vvUp,60));
+  const reflow=()=>{mapFit();vvUp();clearTimeout(fitT);fitT=setTimeout(hudFit,140)};
+  addEventListener('resize',reflow);addEventListener('orientationchange',()=>setTimeout(reflow,250));const SO=window.screen&&window.screen.orientation;if(SO&&SO.addEventListener)SO.addEventListener('change',()=>setTimeout(reflow,250));if(coarse)$('qtilt').hidden=!('DeviceOrientationEvent' in window);
   function doHorn(){const n=LF.horn();if(n>0&&!lastHornT){lastHornT=1;setTimeout(()=>lastHornT=0,4000);flashTip(n===1?'Someone steps out of your way.':n+' people step out of your way.')}}
   function doRadio(){LF.sndInit();const s=LF.radio();flashTip(s==='Off'?'Radio off.':'Radio: '+s+'.')}
   let lastHornT=0,lastVit='',lastRace='';
@@ -5510,8 +5679,15 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
   /* loop */
   const timer=new THREE.Timer();timer.connect(document);
   placeDust(0);
+  let lastRF=0;
+  function prAdapt(){const n=performance.now(),f=n-PRS.lt;PRS.lt=n;const S8=GM.stats||{};PRS.mode=S8.res|0;
+    if(f>0&&f<250){PRS.acc+=f;PRS.n++}
+    if(n-PRS.t>2000){const avg=PRS.n>20?PRS.acc/PRS.n:0,cap=Math.min(devicePixelRatio||1,low?1.5:1.75),slow=S8.fps===1?40:27,quick=S8.fps===1?35:18.5;PRS.acc=PRS.n=0;PRS.t=n;
+      if(PRS.mode===0&&avg){if(PRS.dyn>cap)PRS.dyn=cap;if(avg>slow&&PRS.dyn>.75){PRS.dyn=Math.max(.75,PRS.dyn-.25);PRS.good=0}else if(avg<quick&&PRS.dyn<cap){if(++PRS.good>=3){PRS.dyn=Math.min(cap,PRS.dyn+.25);PRS.good=0}}else PRS.good=0}}
+    const p=prNow();if(Math.abs(p-renderer.getPixelRatio())>.01)renderer.setPixelRatio(p)}
   renderer.setAnimationLoop(()=>{
-    timer.update();if(!visible)return;
+    if(driving&&GM.stats&&GM.stats.fps===1){const n=performance.now();if(n-lastRF<29)return;lastRF=n}
+    timer.update();if(!visible)return;if(driving)prAdapt();
     const dt=Math.min(.05,timer.getDelta()),time=timer.getElapsed();
     if(driving){driveFrame(dt,time);return}if(body.classList.contains('inlib')&&spT<EXT-.2&&!veil.classList.contains('on')){startDrive('plaza');return}
     if(!reduce)sp+=(spT-sp)*(1-Math.exp(-dt*(sp<EXT?4.2:5.5)));

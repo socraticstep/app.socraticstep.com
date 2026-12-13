@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Stacks City staff</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -187,6 +187,15 @@ details{margin-top:8px}details table{margin-top:6px}summary{cursor:pointer;color
 @media (max-width:620px){header.top .who>span:first-child{display:none}.stat b{font-size:24px}main{padding-top:16px}.ph .tools{width:100%}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (forced-colors:active){.line ol::before,.bt i,.chart .m1,.chart .m2{forced-color-adjust:none}}
+/* v38: phones and tablets. Room for notches and home bars, fields that don't zoom the page, taps of at least 44 px */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,a,summary,label,select{touch-action:manipulation}
+header.top{padding-left:max(clamp(14px,3vw,32px),env(safe-area-inset-left));padding-right:max(clamp(14px,3vw,32px),env(safe-area-inset-right));padding-top:max(8px,env(safe-area-inset-top))}
+main{padding-left:max(clamp(14px,3vw,32px),env(safe-area-inset-left));padding-right:max(clamp(14px,3vw,32px),env(safe-area-inset-right));padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+aside.side{padding-top:max(18px,env(safe-area-inset-top));padding-bottom:calc(24px + env(safe-area-inset-bottom));padding-left:max(14px,env(safe-area-inset-left))}
+@supports (height:100dvh){aside.side{height:100dvh}}
+.wrap{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+@media (pointer:coarse){input,select,textarea{font-size:16px!important}button,select,.btn{min-height:44px}input:not([type=checkbox]):not([type=radio]){min-height:44px}}
 </style>
 </head>
 <body>
