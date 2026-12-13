@@ -2,7 +2,18 @@
 
 Player-visible changes and anything that affects running the game. Versions match `src/shared/version.js`.
 
-## v39 (unreleased)
+## v40
+
+People in the streets.
+
+- People near the camera keep their own space. Two people who chose the same spot used to stand inside each other; now they stand side by side, and walkers pass each other instead of through each other.
+- Your car no longer drives through people. Anyone in its path steps aside as it comes, and someone it would still reach jumps clear at the last moment. Someone sitting in the way gets up first.
+
+Fixed
+
+- On phones and tablets, the first hard knock in a car stopped the game: the crash buzz read a setting from the wrong place and threw an error inside the frame loop. Seen 4 times on an iPad since v38.
+
+## v39
 
 Production architecture. The game plays the same; how it is built, tested and shipped changed.
 
