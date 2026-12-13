@@ -437,6 +437,11 @@ body.coarse .pvit:not(.low){display:none}
 .lb{display:grid;gap:4px;margin:0;padding:0;list-style:none}.lb li{display:grid;grid-template-columns:28px 1fr auto auto;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:5px;padding:7px 10px;font-size:14px}
 .lb li.me{outline:2px solid var(--graph)}.lb li i{font-style:normal;color:var(--mute);font-variant-numeric:tabular-nums}.lb li em{font-style:normal;font-variant-numeric:tabular-nums;font-weight:600}
 </style>
+<script>/* v30: keep errors that happen before the cloud module loads, so they can be reported */
+window.__errq=[];addEventListener('error',function(e){if(window.__errq&&window.__errq.length<10)window.__errq.push({m:String(e.message||'error'),s:e.filename||'',l:e.lineno|0,c:e.colno|0,k:e.error&&e.error.stack?String(e.error.stack):''})});addEventListener('unhandledrejection',function(e){var r=e.reason;if(window.__errq&&window.__errq.length<10)window.__errq.push({m:'Unhandled: '+String(r&&r.message||r),s:'',l:0,c:0,k:r&&r.stack?String(r.stack):''})});
+window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};window.si=window.si||function(){(window.siq=window.siq||[]).push(arguments)};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script defer src="/_vercel/speed-insights/script.js"></script>
 </head>
 <body>
 <header class="top">
@@ -505,7 +510,7 @@ body.coarse .pvit:not(.low){display:none}
   <section class="fmap phone" id="phone" hidden><div class="fmc phc"><div class="fmh"><h3 id="phn">Menu</h3><p id="phs"></p><button id="phx" type="button">Back to the game</button></div>
     <div class="apps"><button type="button" id="dmap"><b>City map</b><span>Go anywhere (M)</span></button><button type="button" id="djobs"><b>Jobs</b><span>Earn credits (J)</span></button><button type="button" id="dgar"><b>Garage</b><span>Your vehicles (G)</span></button><button type="button" id="dhom"><b>Homes</b><span>Rent or buy (H)</span></button>
       <button type="button" id="dchr"><b>Character</b><span>Look and stats (K)</span></button><button type="button" id="dlicb"><b>Licence</b><span>Points and fines (L)</span></button><button type="button" id="dcity"><b>Run the city</b><span>Time, weather, people (P)</span></button><button type="button" id="dlib"><b>The library</b><span>Go to the course library</span></button>
-      <button type="button" id="dview"><b>Camera and light</b><span>Views, brightness, time, lights (I)</span></button><button type="button" id="dcam"><b>Camera</b><span>Change the view (C)</span></button><button type="button" id="dreset"><b>Back to the road</b><span>If you get stuck (R)</span></button><button type="button" id="dcarb"><b>Car</b><span>Condition, lights, radio (X)</span></button><button type="button" id="dgoal"><b>Goals</b><span>Things to do (B)</span></button><button type="button" id="dsav"><b>Saves</b><span>Slots, export, import</span></button><button type="button" id="dacct"><b>Account</b><span>Sign in and cloud saves</span></button><button type="button" id="dset"><b>Settings</b><span>Sound and quality</span></button><button type="button" id="dcred"><b>Credits</b><span>Sources and licences</span></button><button type="button" id="dquit"><b>Save and quit</b><span>Back to the title</span></button></div></div></section>
+      <button type="button" id="dview"><b>Camera and light</b><span>Views, brightness, time, lights (I)</span></button><button type="button" id="dcam"><b>Camera</b><span>Change the view (C)</span></button><button type="button" id="dreset"><b>Back to the road</b><span>If you get stuck (R)</span></button><button type="button" id="dcarb"><b>Car</b><span>Condition, lights, radio (X)</span></button><button type="button" id="dgoal"><b>Goals</b><span>Things to do (B)</span></button><button type="button" id="dsav"><b>Saves</b><span>Slots, export, import</span></button><button type="button" id="dacct"><b>Account</b><span>Sign in and cloud saves</span></button><button type="button" id="dset"><b>Settings</b><span>Sound and quality</span></button><button type="button" id="dfb"><b>Feedback</b><span>Report a bug or an idea</span></button><button type="button" id="dcred"><b>Credits</b><span>Sources and licences</span></button><button type="button" id="dquit"><b>Save and quit</b><span>Back to the title</span></button></div></div></section>
   <section class="fmap" id="appp" hidden><div class="fmc apc"><div class="fmh"><h3 id="appt">App</h3><p id="apps"></p><button id="appx" type="button">Close</button></div><div class="appb" id="appb"></div></div></section>
   <section class="ttl" id="ttl" hidden><div class="ttc" id="ttc"></div></section>
 </div>
@@ -2328,7 +2333,7 @@ async function buildExterior(THREE,{renderer,low}){
   const txLabel=T=>T.k==='bus'?(T.lines.length>1?`Take the next bus at ${T.n} (${FARE.bus} credits)`:`Take the ${BUSL[T.lines[0].L].n} at ${T.n} (${FARE.bus} credits)`):T.k==='metro'?`Take the ${MNET[T.L].n} towards ${mtSide(T.st,T.sd).to} at ${T.n} (${PT<MFREE?'free change':FARE.metro+' credits'})`:T.k==='fly'?`Fly over the city (${FARE.fly} credits)`:`Take the harbour ferry (${FARE.ferry} credits)`;
   function txStart(T){TXC.on=false;if(T.k==='bus'&&!busOn||T.k==='metro'&&!mtOn)return'off';const f=T.k==='metro'&&PT<MFREE?0:FARE[T.k];if(STATS.cr<f)return'cash';G.ride={k:T.k,L:T.L,si:T.si,T,tr:null,off:false,f};AV.visible=true;return'wait'}
   function txOff(T,msg){W.x=T.x;W.z=T.z;W.sp=0;G.ride=null;AV.visible=true;if(msg)flash=msg;crowdHere(W.x,W.z)}
-  const txPay=R=>{STATS.cr-=R.f;saveStats();AV.visible=false;TXC.on=false};
+  const txPay=R=>{cev('ride',{k:R.k});STATS.cr-=R.f;saveStats();AV.visible=false;TXC.on=false};
   function txStep(R){const k=R.k;
     if(k==='bus'){if(!R.tr){for(const n of NPC)if(n.bus&&!n.off&&n.dw>0&&R.T.lines.some(q=>q.L===n.line&&q.si===n.at)){R.tr=n;R.L=n.line;R.b=n.at;txPay(R);break}return}const Ln=BUSL[R.L];
       const n=R.tr;if(n.off){txOff({x:n.p.x+Math.sin(n.ry)*4,z:n.p.z+Math.cos(n.ry)*4},'The buses stopped, so you got off');return}W.x=n.p.x;W.z=n.p.z;W.h=n.ry;
@@ -3080,7 +3085,7 @@ async function buildExterior(THREE,{renderer,low}){
   /* jobs that keep you moving between the library and its hubs */
   const SLOTK=i=>i===0?'stacks-city':'stacks-city-'+i;let SLOT=0;try{SLOT=Math.min(2,Math.max(0,(+localStorage.getItem('stacks-city-last'))|0))}catch(e){}
   const STATS={cr:0,hrs:0,jobs:0};try{Object.assign(STATS,JSON.parse(localStorage.getItem(SLOTK(SLOT))||'{}'))}catch(e){}
-  const SAVEI={n:0},CLOUDH={save:null,del:null,race:null};const saveStats=()=>{try{STATS.at=Date.now();localStorage.setItem(SLOTK(SLOT),JSON.stringify(STATS));localStorage.setItem('stacks-city-last',String(SLOT));SAVEI.n++}catch(e){}if(CLOUDH.save&&STATS.started)try{CLOUDH.save(SLOT)}catch(e){}};let flash='';
+  const SAVEI={n:0},CLOUDH={save:null,del:null,race:null,ev:null};const saveStats=()=>{try{STATS.at=Date.now();localStorage.setItem(SLOTK(SLOT),JSON.stringify(STATS));localStorage.setItem('stacks-city-last',String(SLOT));SAVEI.n++}catch(e){}if(CLOUDH.save&&STATS.started)try{CLOUDH.save(SLOT)}catch(e){}};let flash='';
   const DEST=()=>{const h=pk3(HUBS);return r3()<.25?{x:ZC.x,z:ZC.z+6,n:'the library'}:{x:h.x,z:h.z,n:'the '+SUBN(h.i)+' hub',hub:h.i}};
   function jobStart(k){jobStop(true);const px=ppos.x,pz=ppos.z;let J;
     if(k==='ride'){const c=[];for(let i=0;i<pplOn;i++){const a=AG[i];if(a.hid||a.ctl||a.kid||a.child||a.pr&ROB)continue;const d=Math.hypot(a.x-px,a.z-pz);if(d>120&&d<520)c.push(i)}if(!c.length)return null;const i=pk3(c),a=AG[i];a.ctl=1;a.st='do';a.mv=0;a.pose=4;
@@ -3089,7 +3094,7 @@ async function buildExterior(THREE,{renderer,low}){
     else{const s=pk3(SPOT.any.filter(s=>{const d=Math.hypot(s.x-px,s.z-pz);return d>150&&d<600}));if(!s)return null;J={k,stage:0,x:s.x,z:s.z,t:'Someone feels unwell near '+s.d+'. Drive there',car:1}}
     J.t0=performance.now();G.job=J;jBeam.visible=jRing.visible=true;return J.t}
   function jobStop(quiet){const J=G.job;if(!J)return;if(J.pass!=null){const a=AG[J.pass];a.ctl=0;a.hid=0;a.st='idle'}G.job=null;jBeam.visible=jRing.visible=false}
-  function pay(n){const k=G.job&&G.job.k,v=vehOf(STATS.car),pk=STATS.perk;n=Math.round(n*(k==='kit'?(pk==='courier'?1.25:1)*(v.kit||1):k==='ride'?(pk==='driver'?1.25:1)*(v.ride||1):k==='medic'&&pk==='medic'?1.25:1));STATS.cr+=n;STATS.jobs++;saveStats();flash='Job done: +'+n+' credits';jobStop()}
+  function pay(n){const k=G.job&&G.job.k,v=vehOf(STATS.car),pk=STATS.perk;n=Math.round(LIVE.pay*n*(k==='kit'?(pk==='courier'?1.25:1)*(v.kit||1):k==='ride'?(pk==='driver'?1.25:1)*(v.ride||1):k==='medic'&&pk==='medic'?1.25:1));STATS.cr+=n;STATS.jobs++;saveStats();cev('job',{k:k||'',n});flash='Job done: +'+n+' credits';jobStop()}
   function jobStep(){const J=G.job;if(!J)return;const px=ppos.x,pz=ppos.z,d=Math.hypot(px-J.x,pz-J.z),slow=G.walk||Math.abs(G.vf)<2,inCar=!G.walk;
     jBeam.position.set(J.x,30,J.z);jRing.position.set(J.x,.09,J.z);if(d>(J.car?8:6)||!slow)return;if(J.car&&!inCar&&J.stage<2){flash='This job needs your car';return}
     const el=(performance.now()-J.t0)/1000;
@@ -3136,6 +3141,7 @@ async function buildExterior(THREE,{renderer,low}){
   const hRing=mkRing('#21c37a',3.4,4),hBeam=mkBeam('#21c37a',1.1,40),dRing=mkRing('#b9a7ff',4.4,5.1),dBeam=mkBeam('#b9a7ff',1.2,40),qRing=mkRing('#4a8cff',3.4,4),qBeam=mkBeam('#4a8cff',1.1,40),rBeam=mkBeam('#ffffff',1.4,70);
   dRing.position.set(DEAL.x,.09,DEAL.z);dBeam.position.set(DEAL.x,20,DEAL.z);qRing.position.set(HQ.x,.09,HQ.z);qBeam.position.set(HQ.x,20,HQ.z);
   const OFFR=new Set(ROLE.map((r,i)=>/^(Officer|Traffic officer)$/.test(r.n)?i:-1));
+  const LIVE={fine:1,pay:1,race:1};const cev=(n,p)=>{if(CLOUDH.ev)try{CLOUDH.ev(n,p)}catch(e){}};
   const FINES={speed:{n:'Speeding',f:60,p:2},red:{n:'Running a red light',f:150,p:3},ped:{n:'Hitting a pedestrian',f:250,p:4},crash:{n:'Crashing into another car',f:120,p:2},pave:{n:'Driving on the pavement',f:90,p:2},susp:{n:'Driving while suspended',f:250,p:0}};
   const LIFE={home:null,route:null,pull:null,ticket:null,offT:{},chk:0,pav:0,lastH:-1,carNpc:null,carImp:0};
   const gmin=()=>(STATS.day||0)*1440+CLK.h*60;
@@ -3143,16 +3149,16 @@ async function buildExterior(THREE,{renderer,low}){
   function applyCar(){const v=vehOf(STATS.car);VP.top=v.top;VP.acc=v.a;VP.grip=v.g;paintM.color.set((STATS.paints&&STATS.paints[STATS.car])||v.col);setBody(v.id)}
   function applyMe(){const L=STATS.look||{};const c=chOf(STATS.perk);ME.name=STATS.name||c.n;ME.title=c.t;ME.ro=c.ro;ME.top=L.top||c.top;ME.bot=L.bot||c.bot;ME.skin=L.skin||c.skin;ME.pr=c.pr;const pk=RBPICK[c.id]||RBCAS;ME.av=L.av&&pk.includes(L.av)?L.av:pk[0];dressAV()}
   function applyHome(){const h=homeOf(STATS.home);LIFE.home=h;hRing.position.set(h.x,.09,h.z);hBeam.position.set(h.x,20,h.z)}
-  function newGame(o){const keepVis=STATS.hrs;for(const k of Object.keys(STATS))delete STATS[k];
+  function newGame(o){cev('new_game',{perk:String(o&&o.perk||'')});const keepVis=STATS.hrs;for(const k of Object.keys(STATS))delete STATS[k];
     Object.assign(STATS,{started:1,cr:1200+(o.perk==='visitor'?600:0),hrs:0,jobs:0,name:(o.name||'').trim().slice(0,18)||chOf(o.perk).n,perk:o.perk,look:o.look,cars:[o.car],car:o.car,homes:[],home:'hostel',rentH:null,pts:0,log:[],day:0,susp:0,wanted:0,fines:0,lastOff:0});
     const r=o.home&&o.home!=='hostel'?(o.buy?buyHome(o.home):rentHome(o.home)):null;applyAll();saveStats();return r}
   function applyAll(){applyMe();applyCar();applyHome()}
   function owned(){return STATS.cars||(STATS.cars=['arc'])}
-  function buyCar(id){const v=vehOf(id);if(owned().includes(id))return'have';if(STATS.cr<v.p)return'cash';if(owned().length>=homeOf(STATS.home).g)return'space';STATS.cr-=v.p;owned().push(id);STATS.car=id;applyCar();saveStats();return'ok'}
+  function buyCar(id){const v=vehOf(id);if(owned().includes(id))return'have';if(STATS.cr<v.p)return'cash';if(owned().length>=homeOf(STATS.home).g)return'space';STATS.cr-=v.p;owned().push(id);cev('car_buy',{id});STATS.car=id;applyCar();saveStats();return'ok'}
   function sellCar(id){const v=vehOf(id);if(!owned().includes(id)||owned().length<2)return'last';STATS.cars=owned().filter(x=>x!==id);STATS.cr+=Math.round(v.p*.5);if(STATS.car===id){STATS.car=STATS.cars[0];applyCar()}saveStats();return'ok'}
   function setCar(id){if(!owned().includes(id))return false;STATS.car=id;applyCar();saveStats();return true}
-  function buyHome(id){const h=homeOf(id);STATS.homes=STATS.homes||[];if(STATS.homes.includes(id))return'have';if(STATS.cr<h.p)return'cash';STATS.cr-=h.p;STATS.homes.push(id);if(STATS.rentH===id)STATS.rentH=null;if(owned().length>h.g){saveStats();return'bought'}STATS.home=id;applyHome();saveStats();return'ok'}
-  function rentHome(id){const h=homeOf(id);if(owned().length>h.g)return'space';if(STATS.cr<h.r)return'cash';STATS.cr-=h.r;STATS.rentH=id;STATS.home=id;applyHome();saveStats();return'ok'}
+  function buyHome(id){const h=homeOf(id);STATS.homes=STATS.homes||[];if(STATS.homes.includes(id))return'have';if(STATS.cr<h.p)return'cash';STATS.cr-=h.p;STATS.homes.push(id);cev('home_buy',{id});if(STATS.rentH===id)STATS.rentH=null;if(owned().length>h.g){saveStats();return'bought'}STATS.home=id;applyHome();saveStats();return'ok'}
+  function rentHome(id){const h=homeOf(id);if(owned().length>h.g)return'space';if(STATS.cr<h.r)return'cash';STATS.cr-=h.r;STATS.rentH=id;cev('home_rent',{id});STATS.home=id;applyHome();saveStats();return'ok'}
   function moveIn(id){const ok=id==='hostel'||(STATS.homes||[]).includes(id)||STATS.rentH===id;if(!ok)return'no';if(owned().length>homeOf(id).g)return'space';STATS.home=id;applyHome();saveStats();return'ok'}
   function endRent(){if(!STATS.rentH)return;if(STATS.home===STATS.rentH){STATS.home=(STATS.homes&&STATS.homes[0])||'hostel';applyHome()}STATS.rentH=null;saveStats()}
   function newDay(){STATS.day=(STATS.day||0)+1;if(STATS.rentH){const h=homeOf(STATS.rentH);if(STATS.cr>=h.r){STATS.cr-=h.r;flash='Rent paid for the '+h.n+': '+h.r+' credits'}else{STATS.rentH=null;if(!(STATS.homes||[]).includes(STATS.home)){STATS.home=(STATS.homes&&STATS.homes[0])||'hostel';applyHome()}flash='You could not pay the rent, so you are back at the '+homeOf(STATS.home).n}}saveStats()}
@@ -3162,9 +3168,9 @@ async function buildExterior(THREE,{renderer,low}){
   function witness(x,z,cam){for(const n of NPC)if(n.kind==='police'&&!n.off&&Math.hypot(n.p.x-x,n.p.z-z)<60)return'police';
     for(let i=0;i<pplOn;i++){const a=AG[i];if(a.hid||a.off||!OFFR.has(a.ro))continue;if(Math.hypot(a.x-x,a.z-z)<34)return'police'}
     if(cam)for(const c of CAMS)if(Math.hypot(c.x-x,c.z-z)<18&&(cam===true||c.J===cam))return'camera';return null}
-  function fine(n,f,p,by){STATS.cr-=f;STATS.pts=(STATS.pts||0)+p;STATS.lastOff=gmin();STATS.fines=(STATS.fines||0)+f;(STATS.log=STATS.log||[]).unshift({n,f,p,by,at:hhmm(CLK.h)});if(STATS.log.length>12)STATS.log.length=12;
+  function fine(n,f,p,by){STATS.cr-=f;STATS.pts=(STATS.pts||0)+p;STATS.lastOff=gmin();STATS.fines=(STATS.fines||0)+f;(STATS.log=STATS.log||[]).unshift({n,f,p,by,at:hhmm(CLK.h)});cev('fine',{f,by:by||''});if(STATS.log.length>12)STATS.log.length=12;
     const T={n,f,p,by};if(STATS.pts>=12){STATS.pts=0;STATS.susp=gmin()+360;T.susp=until(STATS.susp);if(!G.walk)forceOut()}LIFE.ticket=T;saveStats()}
-  function offence(k,ex,by){const now=performance.now()/1000;if(V5.race&&V5.race.go&&(k==='speed'||k==='red'||k==='pave'))return;if(now-(LIFE.offT[k]||-99)<10)return;LIFE.offT[k]=now;const o=FINES[k];let f=Math.round((o.f+(ex||0))*(STATS.perk==='teacher'?.75:1));if(k==='crash'&&vehOf(STATS.car).tough)f=Math.round(f/2);
+  function offence(k,ex,by){const now=performance.now()/1000;if(V5.race&&V5.race.go&&(k==='speed'||k==='red'||k==='pave'))return;if(now-(LIFE.offT[k]||-99)<10)return;LIFE.offT[k]=now;const o=FINES[k];let f=Math.round((o.f+(ex||0))*(STATS.perk==='teacher'?.75:1)*LIVE.fine);if(k==='crash'&&vehOf(STATS.car).tough)f=Math.round(f/2);
     if(by==='police'&&v4CH.on)return;if(by==='police'&&!LIFE.pull&&!G.walk){LIFE.pull={n:o.n,f,p:o.p,t:now+9};LIFE.ticket={n:o.n,f,p:o.p,by,pull:1};return}fine(o.n,f,o.p,by)}
   function forceOut(){G.vx=G.vz=G.vf=0;toggleWalk()}
   function toHQ(){if(INSIDE.on)intLeave();travel(HQ.x,HQ.z);G.vx=G.vz=G.vf=0;toggleWalk();W.x=HQ.x;W.z=HQ.z}
@@ -3464,7 +3470,7 @@ async function buildExterior(THREE,{renderer,low}){
     const ax=Math.abs(fx)>Math.abs(fz);c.p.x=j.x;c.p.z=j.z;c.ry=ax?Math.PI/2:0;c.v=0;c.mode='block';
     const sg=ax?Math.sign(fx):Math.sign(fz),sx=ax?j.x-sg*17:j.x,sz=ax?j.z:j.z-sg*17;SPK.position.set(sx,.04,sz);SPK.rotation.y=ax?0:Math.PI/2;SPK.visible=true;
     v4CH.spike={x:sx,z:sz,ax};v4CH.block={x:j.x,z:j.z,t:now+35,n:c};flash='Roadblock ahead. Watch for the spike strip'}
-  function busted(){const f=500+250*Math.max(0,v4CH.heat-1);chaseEnd();for(const n of v4CH.u)n.back=1;fine('Caught while wanted',f,0,'police');if(INSIDE.on)intLeave();toHQ();flash=`The police caught you. That cost ${f} credits, and your car was towed to City Police HQ`}
+  function busted(){const f=500+250*Math.max(0,v4CH.heat-1);chaseEnd();for(const n of v4CH.u)n.back=1;fine('Caught while wanted',f,0,'police');cev('busted',{f});if(INSIDE.on)intLeave();toHQ();flash=`The police caught you. That cost ${f} credits, and your car was towed to City Police HQ`}
   function chaseStep(dt){const now=performance.now()/1000;
     if(!v4CH.on){if(wanted()&&STATS.started)chaseStart(STATS.heat||1);else return}
     if(!wanted()){chaseEnd();return}STATS.wanted=gmin()+600;
@@ -3657,7 +3663,7 @@ async function buildExterior(THREE,{renderer,low}){
     if(!r.go)return;const d=Math.hypot(ppos.x-c.x,ppos.z-c.z);if(d>700)return raceStop('Race abandoned: you went too far off the course');if(r.t>R.par[0]*3)return raceStop('Race abandoned: out of time');
     if(d<12){r.cp++;beep(720,1040,.12);if(r.cp>=R.cps.length)raceEnd(R,r.t)}}
   function raceEnd(R,T){const m=T<=R.par[2]?3:T<=R.par[1]?2:T<=R.par[0]?1:0;STATS.race=STATS.race||{};const old=STATS.race[R.i]||{best:0,m:0};const best=!old.best||T<old.best;
-    let pay=0;if(m>old.m)pay=R.pay[m-1];else if(m)pay=20;STATS.race[R.i]={best:best?Math.round(T*10)/10:old.best,m:Math.max(m,old.m)};STATS.cr+=pay;if(m)gMark('race');saveStats();if((best||m>old.m)&&CLOUDH.race)try{CLOUDH.race(R.i,STATS.race[R.i].best,STATS.race[R.i].m)}catch(e){}V5.race=null;cRing.visible=cBeam.visible=false;
+    let pay=0;if(m>old.m)pay=R.pay[m-1];else if(m)pay=20;pay=Math.round(pay*LIVE.race);cev('race',{r:R.i,m,t:Math.round(T*10)/10});STATS.race[R.i]={best:best?Math.round(T*10)/10:old.best,m:Math.max(m,old.m)};STATS.cr+=pay;if(m)gMark('race');saveStats();if((best||m>old.m)&&CLOUDH.race)try{CLOUDH.race(R.i,STATS.race[R.i].best,STATS.race[R.i].m)}catch(e){}V5.race=null;cRing.visible=cBeam.visible=false;
     flash=`Finished ${R.n} in ${fmtT(T)}. ${m?['Bronze','Silver','Gold'][m-1]+' medal'+(pay?': +'+pay+' credits':''):'No medal this time'}${best?'. New best time':''}`}
   /* horn */
   function hornSnd(){const C=SND.ctx;if(!C||STATS.snd===0)return;try{const t=C.currentTime,g=C.createGain(),lp=C.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1700;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.13,t+.02);g.gain.setValueAtTime(.13,t+.34);g.gain.linearRampToValueAtTime(0,t+.42);lp.connect(g);g.connect(C.destination);
@@ -3827,7 +3833,7 @@ async function buildExterior(THREE,{renderer,low}){
 
   return{scene,cam,update,refl:()=>{try{RFL.draw()}catch(e){RFL.off=true;console.warn('Wet road reflections turned off:',e&&e.message)}},game:{begin,end,tick,reset,cam:()=>{if(G.walk)G.fp=!G.fp;else{G.cm=((G.cm|0)+1)%4;CAMX.sc=null;CAMX.oy=CAMX.op=0}return G.walk?(G.fp?'first person':'over the shoulder'):['close chase','far chase','front view','street cameras'][G.cm]},lookBack:v=>{CAMX.back=v?1:0},camx:CAMX,lampMode:()=>lampMode,map,G,walk:toggleWalk,look,travel,visit,visited:VIS,hubs:HUBS,
     clock:CLK,setClock,setSpeed:s=>{CLK.sp=s},setWeather,setTraffic:f=>{trafF=f;return setTraffic(f)},setCrowd,signals:o=>{sigOn=o},transit:(m,b,mt=true)=>{mgOn=m;busOn=b;mtOn=mt;setTraffic(trafF)},lamps:m=>{lampMode=m;lightAt(CLK.h)},
-    life:{cloud:{H:CLOUDH,out:cloudOut,in:cloudIn,raceBests},CHARS,LOOKS,PICKS:RBPICK,VEH,HOMES,DEAL,HQ,LIMIT,CAMS,newGame,applyAll,buyCar,sellCar,setCar,buyHome,rentHome,moveIn,endRent,sleep,hqPay,owned,homeOf,vehOf,chOf,route:(x,z,n)=>{LIFE.route=x==null?null:{x,z,n}},susp:()=>susp()?until(STATS.susp):null,wanted:()=>v4CH.on?v4CH.heat:0,enter:intEnter,leave:intLeave,nap:napHour,studyHome,preview,sndInit,beep,units:()=>v4CH.u.filter(n=>!n.back&&!n.off).map(n=>n.p),slotInfo,useSlot,pickSlot,saveTo,delSlot,exportSave,saveCode,importSave,slot:()=>SLOT,chase:v4CH,int:INT,home:()=>LIFE.home,save:saveStats,applyCar,cond:condOf,repairCost,repair:repairCar,tow:towCar,eat,FOOD,races:raceInfo,raceStart,raceStop,horn,lights:setLights,radio:setRadio,stations:STNS.map(s=>s.n),goals:goalList,gMark},
+    life:{live:LIVE,gift:n=>{n=Math.round(+n||0);if(!(n>0)||!STATS.started)return false;STATS.cr+=n;saveStats();return true},cloud:{H:CLOUDH,out:cloudOut,in:cloudIn,raceBests},CHARS,LOOKS,PICKS:RBPICK,VEH,HOMES,DEAL,HQ,LIMIT,CAMS,newGame,applyAll,buyCar,sellCar,setCar,buyHome,rentHome,moveIn,endRent,sleep,hqPay,owned,homeOf,vehOf,chOf,route:(x,z,n)=>{LIFE.route=x==null?null:{x,z,n}},susp:()=>susp()?until(STATS.susp):null,wanted:()=>v4CH.on?v4CH.heat:0,enter:intEnter,leave:intLeave,nap:napHour,studyHome,preview,sndInit,beep,units:()=>v4CH.u.filter(n=>!n.back&&!n.off).map(n=>n.p),slotInfo,useSlot,pickSlot,saveTo,delSlot,exportSave,saveCode,importSave,slot:()=>SLOT,chase:v4CH,int:INT,home:()=>LIFE.home,save:saveStats,applyCar,cond:condOf,repairCost,repair:repairCar,tow:towCar,eat,FOOD,races:raceInfo,raceStart,raceStop,horn,lights:setLights,radio:setRadio,stations:STNS.map(s=>s.n),goals:goalList,gMark},
     event:cityEvent,watch,takeover,callCar,ride:rideStart,rideToggle,metroFirst:i=>{const S=MNET[i]&&MNET[i].ST[0],T=S&&S.T[0];return T?{n:S.n,x:T.x,z:T.z}:null},mtEta,busFirst:i=>{const s=BUSL[i]&&BUSL[i].S[0];return s?{n:s.n,x:s.B.T.x,z:s.B.T.z}:null},busEta,jobStart,jobStop,study,stats:STATS,hhmm,roles:ROLE,census,find:ro=>{const i=findRole(ro);if(i>=0)watch(i);return i},dbg:{v28:{PN,PE,PS,PX,PG,PSIG,RDS,AG,crossRoad,pRoute,pSeg,go:(i,x,z)=>go(AG[i],x,z),sigPh,redLeft,SJ,sgT:()=>sgT,NPC,ROLE},v26:{MNET,MSTA,MTR,MXS,MZ,MCR,MBD,MI,mtEta,mtP,metroD,mtOn:()=>mtOn},v25:{BUSL,BSTOP,BSV,busEta},v24:{RFL,GLW,WX,ENVB},v22:{det:DET,str:STR,trees:()=>TREES&&{n:TREES.n,cnt:TREES.cnt,st:TREES.st,kinds:TREES.kinds}},v21:{DMG:()=>DMG,npcHurt,heroKB:()=>heroKB(),DEB,PUF,wreck},v20:{TG,TL,TY,VT,VF:()=>!!VF,vRelocate,SPRK,LIFE,hero:()=>({body:curBody,heroM,hw:heroCol.hw,CO:[...CO],spin:G.spin,slip:G.slip,vis:hero.body.children.filter(c=>c.visible).length})},v19:{TXS,PLN,SHIPS,FER,XC,FLY,TUN,BUSL,FARE,yAt,BOARD,stationAt},v17:{renderer,chaseStart,chaseEnd,IX,IZ,CAMX,carCam,colAt,COL,RIV,INT,INSIDE,sun,hemi,lightAt,intStep,BRI,camBlock,bonnet,STATS},RG,gather,nearL:()=>near,hit,hN,W,ppos,AG,SIG,PN,PE,SPOT,SEAT,STALL,NPC,TRAINS,BOARD,WX,EVT,SITES,CARTS,BUSK,POSTS,FIRE,PARKW,FOC}}}}
 
 
@@ -4773,7 +4779,7 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
         for(const[t,buy,ok]of opts)pk.append(el('button',{type:'button',disabled:!ok,className:NG.home===h.id&&NG.buy===buy?'on':'',on:()=>{NG.home=h.id;NG.buy=buy;title('new')}},el('i',{className:'sw','--c':h.id==='hostel'?'#d9d6cf':'#21c37a'}),el('b',{textContent:h.n}),el('span',{textContent:`${t} · ${h.d}`}),el('span',{textContent:ok?h.k:'You need more credits for this one'})))}
       cd.append(pk);nav.append(back,btn('Start the game',()=>{LF.pickSlot(NG.slot==null?LF.slot():NG.slot);LF.newGame({name:NG.name,perk:NG.perk,look:NG.look,car:NG.car,home:NG.home,buy:NG.buy});startGame(true)},'pri'))}
     cd.append(nav);ttc.append(cd);const f=cd.querySelector('.on')||cd.querySelector('button');if(f)f.focus({preventScroll:true})}
-  function startGame(fresh){ttl.hidden=true;inTitle=false;drv.classList.remove('intitle');GM.watch(-1);paused=false;LF.applyAll();const h=LF.home();if(h)GM.travel(h.x,h.z);
+  function startGame(fresh){setTimeout(()=>{if(CL&&CL.claimGifts)CL.claimGifts()},1500);ttl.hidden=true;inTitle=false;drv.classList.remove('intitle');GM.watch(-1);paused=false;LF.applyAll();const h=LF.home();if(h)GM.travel(h.x,h.z);
     $('dpass').textContent=`Hubs ${GM.visited.size}/8`;lastPts=lastWant=lastPl=lastSlim=lastPull='';lastCr=-1;lastSv=-1;lastMe='';
     flashTip(fresh?`Welcome, ${ST.name}. Your home is the green beacon. Open the menu (Esc) for jobs, the garage, homes and your licence.`:`Welcome back, ${ST.name}. You are at home.`);canvas.focus({preventScroll:true})}
   function quitToTitle(){ST.h=GM.clock.h;LF.save();if(CL)CL.flush();closeAll();title(null)}
@@ -4781,7 +4787,7 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
   $('dmenu').onclick=()=>phone.hidden?openPhone():closePhone();$('phx').onclick=closePhone;$('appx').onclick=closeApp;
   $('dgar').onclick=()=>renderGarage(false);$('dhom').onclick=renderHomes;$('dchr').onclick=renderChar;$('dlicb').onclick=()=>renderLic(false);
   $('dlib').onclick=()=>{closeAll();if(go(-8,31))flashTip('The yellow ring takes you inside the library. Drive or walk into it.')};$('dquit').onclick=quitToTitle;
-  $('dplace').onclick=()=>openPlace(lastT2&&lastT2.place);$('dsav').onclick=renderSaves;$('dacct').onclick=renderAccount;$('dcarb').onclick=renderCar;$('dgoal').onclick=renderGoals;$('dset').onclick=renderSettings;$('dcred').onclick=renderCredits;
+  $('dplace').onclick=()=>openPlace(lastT2&&lastT2.place);$('dsav').onclick=renderSaves;$('dacct').onclick=renderAccount;$('dcarb').onclick=renderCar;$('dgoal').onclick=renderGoals;$('dset').onclick=renderSettings;$('dcred').onclick=renderCredits;$('dfb').onclick=renderFeedback;
   addEventListener('pointerdown',()=>LF.sndInit(),{passive:true});addEventListener('keydown',()=>LF.sndInit());
 /* ---------- account: Supabase sign-in, cloud saves and leaderboards (cloud.js) ---------- */
   let CL=null,ttlScr=null,clSig='',confSeen='';const ACC={email:'',code:'',name:null,msg:'',delAsk:0};
@@ -4818,6 +4824,8 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
       el('div',{className:'bt'},ACC.delAsk===1?btn('Sure? Delete cloud data',()=>CL.deleteCloudData().then(e=>{ACC.delAsk=0;ACC.msg=e||'Your cloud saves and race times are deleted.';redraw()})):btn('Delete cloud data',()=>{ACC.delAsk=1;redraw()}),
         ACC.delAsk===2?btn('Sure? Delete my account',()=>CL.deleteAccount().then(e=>{ACC.delAsk=0;ACC.msg=e||'Your account is deleted.';redraw()})):btn('Delete my account',()=>{ACC.delAsk=2;redraw()})))}
   function noticeEls(){const v=CL?CL.cloudView():null;if(!v||!v.news)return[];const out=[];
+    if(v.update)out.push(el('div',{className:'tn maint'},el('b',{textContent:'A new version is out'}),el('span',{textContent:'Reload the page to get it. Your saves stay.'}),btn('Reload now',()=>{try{LF.save&&LF.save()}catch(e){}location.reload()},'pri')));
+    if(v.cfg&&v.cfg.event)out.push(el('div',{className:'tn event'},el('b',{textContent:v.cfg.event}),el('span',{textContent:evLine(v.cfg)})));
     if(v.maint)out.push(el('div',{className:'tn maint'},el('b',{textContent:'Maintenance'}),el('span',{textContent:v.maint.message||'Cloud saves and leaderboards are paused for a short while. Your game still saves in this browser.'})));
     for(const n of v.news.slice(0,2))out.push(el('div',{className:'tn '+n.kind},el('b',{textContent:n.title}),n.body?el('span',{textContent:n.body}):null));markSeen(v);return out}
   const SEENK='stacks-news-seen';function seenSet(){try{return new Set(JSON.parse(localStorage.getItem(SEENK)||'[]'))}catch(e){return new Set()}}
@@ -4828,13 +4836,29 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
     if(v.ban)o.push(el('p',{className:'note err',textContent:`${v.ban.scope==='full'?'Your account cannot post race times or save to the cloud':'Your account cannot post race times'}${v.ban.until?' until '+new Date(v.ban.until).toLocaleString():''}.${v.ban.reason?' Reason: '+v.ban.reason:''} Your race times are hidden from the leaderboards meanwhile.`}));
     else if(!v.maint&&!v.canSave)o.push(note('Cloud saves are paused right now. Your game still saves in this browser.'));
     else if(!v.maint&&!v.canPost)o.push(note('New race times are paused right now.'));return o}
+  /* v30: live settings from the staff portal: fine and pay multipliers, city events, version check */
+  let evSeen='',updSeen=false;
+  function evLine(c){const p=[];if(c.pay!==1)p.push(`job pay x${c.pay}`);if(c.race!==1)p.push(`race prizes x${c.race}`);if(c.fine!==1)p.push(`fines x${c.fine}`);return(p.length?p.join(', ')+'. ':'')+(c.eventUntil?'Until '+new Date(c.eventUntil).toLocaleString()+'.':'On now.')}
+  function liveCfg(v){const c=v.cfg;if(!c)return;const L=LF.live;if(L){L.fine=c.fine;L.pay=c.pay;L.race=c.race}
+    if(!inTitle&&c.event&&evSeen!==c.event){evSeen=c.event;setTimeout(()=>flashTip(c.event+': '+evLine(c)),800)}
+    if(!inTitle&&v.update&&!updSeen){updSeen=true;flashTip('A new version of the game is out. Save and reload the page to get it.')}}
+  function renderFeedback(){const F={k:'bug',m:'',msg:''};openApp('Feedback','Tell the people who run the city what went wrong or what you would like.',function draw(b){
+    const v=CL?CL.cloudView():null;if(!v||v.state==='unavailable'){b.append(note('Feedback cannot be sent right now.'));return}
+    if(!v.fbOn){b.append(note('Feedback is closed for now. Try again later.'));return}
+    const kinds=[['bug','Something broke'],['idea','An idea'],['player','Another player'],['other','Something else']];
+    const seg=el('div',{className:'bt'});for(const[k,n]of kinds)seg.append(btn(n,()=>{F.k=k;b.textContent='';draw(b)},F.k===k?'pri':''));
+    const ta=el('textarea',{maxLength:1000,rows:5,placeholder:F.k==='bug'?'What happened, and where in the city?':F.k==='player'?'Which name, which leaderboard, and what did they do?':'Write it here',ariaLabel:'Your message',value:F.m});ta.style.cssText='width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);resize:vertical';ta.addEventListener('input',()=>F.m=ta.value);
+    const msg=el('p',{className:'note',ariaLive:'polite',textContent:F.msg});
+    const G=GM.G||{},ctx={day:(ST.day|0)+1,car:String(ST.car||'').slice(0,20),walk:!!G.walk,x:Math.round(G.walk&&GM.W?GM.W.x:G.x||0),z:Math.round(G.walk&&GM.W?GM.W.z:G.z||0)};
+    b.append(seg,ta,msg,el('div',{className:'bt'},btn('Send',()=>{msg.textContent='Sending…';CL.sendFeedback(F.k,F.m,ctx).then(e=>{if(e){F.msg=e;msg.textContent=e;return}F.m='';F.msg='Thank you. Your message is with the staff.';b.textContent='';draw(b)})},'pri')),
+      note('Your message goes with the game version, the day in your game and where you are on the map'+(v.signedIn?', and your account so the staff can follow up':'')+'.'))})}
   function renderAccount(){openApp('Account','Sign in, cloud saves and leaderboards.',b=>accountUI(b,reApp))}
-  function cloudChanged(v){const sig=[v.state,v.signedIn,v.mailTo,v.err,v.busy,v.name,v.conflicts.length,!!v.lastSync,(v.news||[]).map(n=>n.id+n.title).join(','),v.maint?v.maint.message:'-',v.ban?v.ban.scope+v.ban.until:'-',v.canSave,v.canPost].join('|');newsTips(v);if(sig!==clSig){clSig=sig;
+  function cloudChanged(v){liveCfg(v);const sig=[v.cfg?v.cfg.event:'',v.update,v.fbOn,v.statsOn,v.state,v.signedIn,v.mailTo,v.err,v.busy,v.name,v.conflicts.length,!!v.lastSync,(v.news||[]).map(n=>n.id+n.title).join(','),v.maint?v.maint.message:'-',v.ban?v.ban.scope+v.ban.until:'-',v.canSave,v.canPost].join('|');newsTips(v);if(sig!==clSig){clSig=sig;
       if(inTitle&&ttc&&!ttl.hidden&&(ttlScr==='acct'||ttlScr==null))title(ttlScr);else if(!appP.hidden&&$('appt').textContent==='Account')reApp()}
     const cs=v.conflicts.map(c=>c.slot).join(',');if(cs&&cs!==confSeen&&!inTitle)flashTip(`Your cloud save for slot ${v.conflicts[0].slot+1} is newer than this game. Open Account on your phone to choose which to keep.`);confSeen=cs}
-  import('./cloud.js').then(m=>{CL=m;const H=LF.cloud.H;H.save=i=>m.saved(i);H.del=i=>m.deleted(i);H.race=(r,t,md)=>m.raced(r,t,md).then(ok=>{if(ok)setTimeout(()=>flashTip('Your time is on the leaderboard.'),5200)});
+  import('./cloud.js').then(m=>{CL=m;const H=LF.cloud.H;H.save=i=>m.saved(i);H.del=i=>m.deleted(i);H.ev=(n,p)=>m.ev(n,p);H.race=(r,t,md)=>m.raced(r,t,md).then(ok=>{if(ok)setTimeout(()=>flashTip('Your time is on the leaderboard.'),5200)});
     m.onCloud(cloudChanged);return m.initCloud({exportSlot:LF.cloud.out,importSlot:LF.cloud.in,raceBests:LF.cloud.raceBests,slot:()=>LF.slot(),playing:()=>!inTitle&&!!ST.started,
-      reloadSlot:()=>{LF.useSlot(LF.slot());if(inTitle)title(ttlScr)}})}).catch(()=>{CL=null});
+      reloadSlot:()=>{LF.useSlot(LF.slot());if(inTitle)title(ttlScr)},gift:n=>LF.gift(n),tip:t=>setTimeout(()=>flashTip(t),600)})}).catch(()=>{CL=null});
   function anySlot(){for(let i=0;i<3;i++)if(!LF.slotInfo(i).empty)return true;return false}
   function freeSlot(){for(let i=0;i<3;i++)if(LF.slotInfo(i).empty)return i;return LF.slot()}
   let delAsk=-1;
@@ -4863,7 +4887,7 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
   function renderSaves(){openApp('Saves',()=>`Slot ${LF.slot()+1} is in use. The game also saves by itself as you play.`,b=>savesUI(b,true,reApp))}
   function renderSettings(){openApp('Settings','Changes are kept with your game.',b=>{
     const tg=(name,sub,val,f)=>row('#a59e90',name,sub,[btn('On',()=>{f(1);reApp()},val?'pri':''),btn('Off',()=>{f(0);reApp()},val?'':'pri')]);
-    b.append(tg('Sound','Police sirens and alerts.',ST.snd!==0,v=>{ST.snd=v;LF.save();if(v)LF.sndInit()}),tg('Automatic quality','Fewer people on the street when the game runs slowly.',ST.autoq!==0,v=>{ST.autoq=v;LF.save()}),INK.ok?tg('Painted look','Ink outlines, paper grain and a warm grade. Off runs faster.',INK.on,v=>{ST.ink=v;INK.on=v;LF.save()}):note('The painted look is not available on this device, so the game uses the plain view.'),note('You can also set how many people and cars there are in Run the city (P).'))})}
+    b.append(tg('Sound','Police sirens and alerts.',ST.snd!==0,v=>{ST.snd=v;LF.save();if(v)LF.sndInit()}),tg('Automatic quality','Fewer people on the street when the game runs slowly.',ST.autoq!==0,v=>{ST.autoq=v;LF.save()}),CL&&CL.setStatsOff?tg('Share play statistics','How long you play, which parts of the city you use, and errors. No names or emails.',!CL.statsOff(),v=>{CL.setStatsOff(!v)}):null,INK.ok?tg('Painted look','Ink outlines, paper grain and a warm grade. Off runs faster.',INK.on,v=>{ST.ink=v;INK.on=v;LF.save()}):note('The painted look is not available on this device, so the game uses the plain view.'),note('You can also set how many people and cars there are in Run the city (P).'))})}
   const CREDITS=[['bridge-mind/leonida','MIT','route finding on the road network, chase levels, enterable homes, saving each part of the game'],['appleweiping/overdrive-city','MIT','line of sight checks, heat that drops only out of sight, getting caught when stopped next to an officer'],['pranshuparmar/neon-mayhem','Apache 2.0','ramming, boxing in, roadblocks and spike strips, searching the last place you were seen, sirens with Web Audio, rooms you can walk into, thinning the crowd when frames are slow'],['comanjoni/svrljig-auto-theft','MIT','police reacting when someone is hit, saving in the browser'],['swift502/Sketchbook','MIT','a separate setup for each vehicle, getting in and out'],['Mugen87/yuka','MIT','pursuit steering for police cars'],['2600th/Kinema','MIT','vehicles built in code, game feel'],['Faizankhan17623/OpenCity','no licence, ideas only','save slots on the start screen']];
   function creditsUI(b){b.append(note('Stacks City is an original game: its design, names, map and art were made for it. These open source projects taught the techniques behind the chase, vehicles, homes and saves. No code was copied from them.'));
     const ul=el('ul',{className:'cred'});for(const[n,l,w]of CREDITS)ul.append(el('li',null,el('a',{href:'https://github.com/'+n,target:'_blank',rel:'noopener noreferrer',textContent:n}),el('span',{textContent:` (${l}): ${w}.`})));

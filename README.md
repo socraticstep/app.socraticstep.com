@@ -106,6 +106,9 @@ About 120 vehicles drive the city on desktop and about 50 on phones: cars, taxis
 - **Traffic damage:** a hit vehicle dents too, slows down and smokes; a hard hit wrecks it. A wreck rolls to the kerb so traffic can pass, and is towed away once you are out of sight. Motorbikes and e-bikes go down when hit. Damaged traffic is repaired once you are far away.
 - **Pedestrians:** people walk on the pavements and cross only at crossings. Every junction arm has a zebra; where the lights control the junction, a walk signal at each end shows a red or green figure, and people wait at the kerb until it turns green with enough time to cross. Elsewhere they wait for a gap in the traffic. Drivers stop short of any crossing that someone is using.
 - **Staff portal:** `/admin` is for the game's staff. Owners and moderators can look up players, see their cloud saves and race times, rename them, ban them from the leaderboards or from cloud saves, clean up the leaderboards, post announcements and read a log of every staff change. Owners can also change a save's credits, delete saves, switch maintenance mode, pause cloud saves or new race times, and add or remove staff. Every rule is enforced by row-level security in the database, so the page only asks. Announcements and maintenance show on the title screen and once during play; a banned player sees why in Account.
+- **Analytics, errors and feedback (v30):** the game counts play sessions, time played and a few events (fines, jobs, races, purchases) without names, and reports script errors with query strings and emails removed. Players can switch statistics off in Settings, and browsers that send Global Privacy Control are not counted. The portal shows this under Analytics with daily charts, retention, devices and versions, next to Vercel Web Analytics and Speed Insights. Errors and Feedback are inboxes staff can resolve, note and export as CSV.
+- **Live control (v30):** owners can change fines, job pay and race prizes, run a named city event, require a newer version, switch statistics or the Feedback button off, give credit gifts to one player or everyone, clear old statistics, and download players, race times, sessions and the staff log. System shows the live build, database speed, the latest deployments and, for owners, a rollback to an earlier production deployment.
+- **Server functions:** `api/health.js` is a public health check. `api/vercel.js` reads deployments and Web Analytics for staff and rolls back for owners. It needs a Vercel access token in the project's `VERCEL_TOKEN` environment variable; without it the portal shows how to add one.
 
 ## The town
 
@@ -146,7 +149,10 @@ vehicles/           the vehicle fleet (fleet.bin) and its shared textures
 vehicles/LICENSE.txt  CC0 and in-house terms for the vehicles
 town/               trees (veg.bin), leaf sprites and bark textures
 town/LICENSE.txt    MIT, CC0 and in-house terms for the town models
-cloud.js            sign-in, cloud saves and leaderboards (Supabase)
+cloud.js            sign-in, cloud saves, leaderboards, play statistics, error reports,
+                    gifts and feedback (Supabase)
+admin.html          staff portal at /admin
+api/                Vercel functions: health check and staff hosting tools
 vendor/             supabase-js 2.120.0 (MIT) and its licence
 vercel.json         redirect from app.socraticstep.com and security headers
 scripts/serve.mjs   local static server with no dependencies

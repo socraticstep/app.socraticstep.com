@@ -11,7 +11,8 @@ const LIB = 'vendor/supabase.js'; // @supabase/supabase-js 2.120.0, MIT, served 
 const C = {
   sb: null, state: 'off', user: null, profile: null, err: '', mailTo: '', lastSync: 0,
   conflicts: [], api: null, subs: new Set(), timers: {}, busy: false,
-  news: [], maint: null, ban: null, open: { saves: true, boards: true }
+  news: [], maint: null, ban: null, open: { saves: true, boards: true },
+  token: '', stats: true, fbOn: true, cfg: { fine: 1, pay: 1, race: 1, event: '', minBuild: 0 }
 };
 
 const clean = s => String(s || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 18);
@@ -23,7 +24,8 @@ function view() {
     state: C.state, err: C.err, mailTo: C.mailTo, lastSync: C.lastSync, busy: C.busy,
     signedIn: !!u, email: u ? (u.email || '') : '', provider: u ? ((u.app_metadata || {}).provider || 'email') : '',
     name: C.profile ? C.profile.display_name : '', conflicts: C.conflicts.slice(),
-    news: C.news.slice(), maint: C.maint, ban: C.ban, canSave: canSave(), canPost: canPost()
+    news: C.news.slice(), maint: C.maint, ban: C.ban, canSave: canSave(), canPost: canPost(),
+    cfg: Object.assign({}, C.cfg), fbOn: C.fbOn, statsOn: C.stats && !statsOff(), update: BUILD_N < (C.cfg.minBuild || 0)
   };
 }
 
@@ -68,6 +70,10 @@ async function loadNotices() {
       const m = st.maintenance || {};
       C.maint = m.on ? { on: true, message: String(m.message || '').slice(0, 200) } : null;
       C.open = { saves: !C.maint && !(st.cloud_saves && st.cloud_saves.on === false), boards: !C.maint && !(st.leaderboards && st.leaderboards.on === false) };
+      C.stats = !(st.analytics && st.analytics.on === false);
+      C.fbOn = !(st.feedback && st.feedback.on === false);
+      C.cfg = cfgOf(st.config || {});
+      if (C.stats && !statsOff()) startTracking(); else stopTracking();
     }
     if (!a.error) {
       const now = Date.now();
@@ -78,6 +84,7 @@ async function loadNotices() {
       const b = await C.sb.from('bans').select('scope,reason,until').eq('user_id', C.user.id).maybeSingle();
       if (!b.error) C.ban = banLive(b.data) ? { scope: b.data.scope, reason: String(b.data.reason || '').slice(0, 200), until: b.data.until } : null;
     } else C.ban = null;
+    await claimGifts();
   } catch (e) {}
   emit();
 }
@@ -99,6 +106,7 @@ export async function initCloud(api) {
   const urlErr = q.get('error_description') || h.get('error_description');
   C.sb.auth.onAuthStateChange((ev, session) => {
     const was = C.user && C.user.id, now = session && session.user;
+    C.token = session && session.access_token || '';
     C.user = now || null;
     C.state = now ? 'in' : 'out';
     if (now && was !== now.id) setTimeout(afterSignIn, 0);
@@ -108,6 +116,7 @@ export async function initCloud(api) {
   try {
     const { data } = await C.sb.auth.getSession();
     C.user = data && data.session ? data.session.user : null;
+    C.token = data && data.session && data.session.access_token || '';
     C.state = C.user ? 'in' : 'out';
   } catch (e) { C.state = 'out'; }
   if (urlErr) C.err = 'Sign-in did not finish: ' + urlErr.slice(0, 140);
@@ -116,10 +125,11 @@ export async function initCloud(api) {
     for (const k of ['code', 'error', 'error_code', 'error_description', 'state']) u.searchParams.delete(k);
     history.replaceState(null, '', u.pathname + (u.search === '?' ? '' : u.search));
   }
-  addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); else if (Date.now() - C.noticeAt > 120000) refreshNotices() });
+  addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { flush(); beat(true) } else if (Date.now() - C.noticeAt > 120000) refreshNotices() });
   setInterval(() => { if (document.visibilityState === 'visible') refreshNotices() }, 300000);
   refreshNotices();
-  addEventListener('pagehide', flush);
+  addEventListener('pagehide', () => { flush(); beat(true) });
+  drainErrors();
   emit();
   return view();
 }
@@ -352,4 +362,141 @@ export async function deleteAccount() {
   await C.sb.auth.signOut({ scope: 'local' });
   C.user = null; C.profile = null; C.conflicts = []; C.state = 'out'; emit();
   return '';
+}
+
+/* -------- v30: build, live settings, play statistics, error reports, gifts and feedback -------- */
+export const BUILD = 'v30', BUILD_N = 30;
+const num = (v, lo, hi, d) => { v = Number(v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d };
+function cfgOf(c) {
+  const until = c.event_until ? new Date(c.event_until) : null;
+  const ev = String(c.event || '').slice(0, 60);
+  return { fine: num(c.fine, 0, 5, 1), pay: num(c.pay, 0, 10, 1), race: num(c.race, 0, 10, 1),
+    event: ev && (!until || until > new Date()) ? ev : '', eventUntil: until && until > new Date() ? until.toISOString() : null,
+    minBuild: Math.round(num(c.min_build, 0, 9999, 0)) };
+}
+
+const VKEY = 'stacks-visitor', OPTK = 'stacks-stats-off';
+function visitor() {
+  let v = '';
+  try { v = localStorage.getItem(VKEY) || '' } catch (e) {}
+  if (!/^[A-Za-z0-9_-]{8,40}$/.test(v)) {
+    const a = new Uint8Array(12); crypto.getRandomValues(a);
+    v = Array.from(a, b => b.toString(16).padStart(2, '0')).join('');
+    try { localStorage.setItem(VKEY, v) } catch (e) {}
+  }
+  return v;
+}
+export function statsOff() {
+  try { if (localStorage.getItem(OPTK) === '1') return true } catch (e) {}
+  return navigator.globalPrivacyControl === true;
+}
+export function setStatsOff(off) {
+  try { off ? localStorage.setItem(OPTK, '1') : localStorage.removeItem(OPTK) } catch (e) {}
+  if (off) stopTracking(); else if (C.stats) startTracking();
+  emit();
+}
+
+/* calls a database function straight over HTTP, so it also works while the page is closing */
+function rpc(name, body, keep) {
+  const h = { apikey: SB_KEY, 'Content-Type': 'application/json' };
+  if (C.token) h.Authorization = 'Bearer ' + C.token;
+  return fetch(SB_URL + '/rest/v1/rpc/' + name, { method: 'POST', headers: h, body: JSON.stringify(body), keepalive: !!keep })
+    .then(r => r.ok ? r.json().catch(() => null) : null).catch(() => null);
+}
+
+function uaInfo() {
+  const u = navigator.userAgent || '', touch = navigator.maxTouchPoints > 1;
+  const os = /Windows/.test(u) ? 'Windows' : /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && touch) ? 'iOS' : /Mac OS X/.test(u) ? 'macOS'
+    : /Android/.test(u) ? 'Android' : /CrOS/.test(u) ? 'ChromeOS' : /Linux/.test(u) ? 'Linux' : 'Other';
+  const browser = /Edg\//.test(u) ? 'Edge' : /OPR\/|Opera/.test(u) ? 'Opera' : /SamsungBrowser/.test(u) ? 'Samsung' : /Firefox\//.test(u) ? 'Firefox'
+    : /Chrome\/|CriOS/.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : 'Other';
+  const device = /iPad/.test(u) || (/Macintosh/.test(u) && touch) || (/Android/.test(u) && !/Mobile/.test(u)) ? 'tablet'
+    : /Mobi|iPhone|Android/.test(u) ? 'phone' : 'desktop';
+  let ref = '';
+  try { const r = document.referrer && new URL(document.referrer); if (r && r.host !== location.host) ref = r.hostname } catch (e) {}
+  return { device, os, browser, lang: String(navigator.language || '').slice(0, 12), screen: ((globalThis.screen || {}).width | 0) + 'x' + ((globalThis.screen || {}).height | 0), ref, build: BUILD,
+    quality: C.api && C.api.quality ? String(C.api.quality()).slice(0, 12) : '' };
+}
+
+const T = { id: '', on: false, q: [], secs: 0, mark: 0, tick: 0, beatAt: 0 };
+function startTracking() {
+  if (T.on || !C.sb) return;
+  T.on = true; T.id = crypto.randomUUID ? crypto.randomUUID() : fallbackId(); T.mark = performance.now(); T.beatAt = Date.now();
+  rpc('track_start', { p_id: T.id, p_visitor: visitor(), p_info: uaInfo() }).then(ok => { if (ok !== true) { T.on = false; T.q = [] } });
+  T.tick = setInterval(() => {
+    const t = performance.now();
+    if (document.visibilityState === 'visible') T.secs += Math.min(30, (t - T.mark) / 1000);
+    T.mark = t;
+    if (Date.now() - T.beatAt > 60000 && document.visibilityState === 'visible') beat(false);
+  }, 15000);
+}
+function fallbackId() {
+  const a = new Uint8Array(16); crypto.getRandomValues(a); a[6] = (a[6] & 15) | 64; a[8] = (a[8] & 63) | 128;
+  const h = Array.from(a, b => b.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+function stopTracking() { if (T.on) beat(true); T.on = false; T.q = []; clearInterval(T.tick) }
+function beat(keep) {
+  if (!T.on || !T.id) return;
+  const t = performance.now();
+  if (document.visibilityState === 'visible' || keep) T.secs += Math.min(30, (t - T.mark) / 1000);
+  T.mark = t; T.beatAt = Date.now();
+  const evs = T.q.splice(0, 30);
+  rpc('track_beat', { p_id: T.id, p_seconds: Math.round(T.secs), p_events: evs }, keep);
+}
+/* a game event, such as a finished race or a fine */
+export function ev(n, p) {
+  if (!T.on || !/^[a-z_]{2,32}$/.test(n)) return;
+  let props = null;
+  try { if (p && typeof p === 'object') { const j = JSON.stringify(p); if (j.length < 400) props = JSON.parse(j) } } catch (e) {}
+  if (T.q.length < 100) T.q.push(props ? { n, p: props } : { n });
+  if (T.q.length >= 25) beat(false);
+}
+
+/* error reports: at most 10 a visit, without addresses' query strings */
+const E = { sent: new Set(), n: 0, q: [] };
+const scrub = t => String(t || '').replace(/\?[^\s:)'"]*/g, '').replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[email]');
+function noteError(m, src, line, col, stack) {
+  m = scrub(m).slice(0, 300);
+  if (!m || /ResizeObserver loop|Script error\.?$/.test(m)) return;
+  if (src && !/^https?:/.test(src)) return; // browser extensions
+  const k = m + '|' + line;
+  if (E.sent.has(k) || E.n >= 10) return;
+  E.sent.add(k); E.n++;
+  E.q.push({ p_message: m, p_source: scrub(src).slice(0, 200), p_line: line | 0, p_col: col | 0, p_stack: scrub(stack).slice(0, 2000), p_build: BUILD, p_ua: String(navigator.userAgent || '').slice(0, 160) });
+  sendErrors();
+}
+function sendErrors() {
+  if (!C.sb || !C.stats || statsOff()) return;
+  while (E.q.length) rpc('report_error', E.q.shift());
+}
+function drainErrors() {
+  const q = window.__errq || []; window.__errq = null;
+  for (const e of q) noteError(e.m, e.s, e.l, e.c, e.k);
+  sendErrors();
+}
+addEventListener('error', e => noteError(e.message, e.filename, e.lineno, e.colno, e.error && e.error.stack));
+addEventListener('unhandledrejection', e => { const r = e.reason; noteError('Unhandled: ' + (r && r.message || r), '', 0, 0, r && r.stack) });
+export function reportError(err, where) { noteError((where ? where + ': ' : '') + (err && err.message || err), '', 0, 0, err && err.stack) }
+
+/* credit gifts from the owners, added to the game being played */
+async function claimGifts() {
+  if (!C.user || !C.sb || !C.api || !C.api.playing() || !C.api.gift) return;
+  const { data, error } = await C.sb.rpc('claim_gifts');
+  if (error || !data || !data.length) return;
+  let total = 0, note = '';
+  for (const g of data) if (C.api.gift(g.credits)) { total += g.credits; note = note || String(g.note || '').slice(0, 140) }
+  if (total && C.api.tip) C.api.tip(`A gift from the city: +${total} credits${note ? '. ' + note : ''}`);
+}
+export { claimGifts };
+
+/* feedback from the player */
+export async function sendFeedback(kind, message, context) {
+  if (!C.sb) return 'Feedback cannot be sent right now.';
+  message = String(message || '').trim();
+  if (message.length < 3) return 'Write a few words first.';
+  const r = await rpc('send_feedback', { p_kind: kind, p_message: message.slice(0, 1000), p_visitor: visitor(), p_build: BUILD, p_context: context || null });
+  if (r === 'ok') return '';
+  return r === 'off' ? 'Feedback is closed for now.' : r === 'slow' ? 'You have sent a lot just now. Try again in an hour.'
+    : r === 'banned' ? 'Your account cannot send feedback right now.' : r === 'bad' ? 'Pick a kind and write a few words.' : 'Feedback could not be sent. Check your connection and try again.';
 }

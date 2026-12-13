@@ -54,6 +54,14 @@ label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--mute)}
 .gate .row button{flex:1}
 code{background:#e3e8eb;padding:1px 5px;border-radius:4px;font-size:13px;word-break:break-all}
 pre{white-space:pre-wrap;word-break:break-word;margin:0;font-size:12px;color:var(--mute)}
+.chart{position:relative}.chart svg{display:block;width:100%;height:auto}
+.tip{position:absolute;top:0;width:140px;padding:6px 8px;border-radius:6px;background:var(--ink);color:#fff;font-size:12px;pointer-events:none}
+.tip b{font-size:14px}
+details{margin-top:8px}details table{margin-top:6px}summary{cursor:pointer}
+.bars{display:grid;gap:6px}.bar{display:grid;grid-template-columns:minmax(80px,38%) 1fr auto;gap:8px;align-items:center;font-size:13px}
+.bk{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bt{height:10px;background:#e3e8eb;border-radius:4px;overflow:hidden}.bt i{display:block;height:100%;background:#257de0;border-radius:0 4px 4px 0}
+.bn{color:var(--mute);white-space:nowrap}
+.stat .mute.small{margin-top:4px}
 </style>
 </head>
 <body>
@@ -67,7 +75,7 @@ const SB_URL = 'https://phtxoqiumgrdwxfjiwsp.supabase.co';
 const SB_KEY = 'sb_publishable_Rv8StOyBFFyAIuGXFIQJwg_x6dI_-7Y';
 const app = document.getElementById('app');
 const S = { sb: null, user: null, role: '', mailTo: '', names: new Map(), races: [] };
-const SECTIONS = [['overview', 'Overview'], ['players', 'Players'], ['boards', 'Leaderboards'], ['bans', 'Bans'], ['news', 'Announcements'], ['settings', 'Settings'], ['staff', 'Staff'], ['log', 'Log']];
+const SECTIONS = [['overview', 'Overview'], ['analytics', 'Analytics'], ['players', 'Players'], ['boards', 'Leaderboards'], ['bans', 'Bans'], ['errors', 'Errors'], ['feedback', 'Feedback'], ['news', 'Announcements'], ['gifts', 'Gifts'], ['settings', 'Settings'], ['system', 'System'], ['staff', 'Staff'], ['log', 'Log']];
 const MED = ['', 'Bronze', 'Silver', 'Gold'];
 
 /* ---------- small helpers ---------- */
@@ -194,30 +202,33 @@ function route() {
   const id = SECTIONS.some(s => s[0] === sec) ? sec : 'overview';
   navEl.replaceChildren(...SECTIONS.map(([k, t]) => el('a', { href: '#' + k, text: t, 'aria-current': k === id ? 'page' : null })));
   mainEl.replaceChildren(el('p', { className: 'mute', text: 'Loading…' }));
-  const f = { overview, players, boards, bans, news, settings, staff, log }[id];
+  const f = { overview, analytics, players, boards, bans, errors, feedback, news, gifts, settings, system, staff, log }[id];
   f(arg).catch(e => mainEl.replaceChildren(el('p', { className: 'msg err', text: errText(e) })));
 }
 const page = (title, lead, ...kids) => mainEl.replaceChildren(el('h2', { text: title }), el('p', { className: 'lead', text: lead }), ...kids);
-const rerun = () => route();
+const rerun = () => { if (navEl && navEl.isConnected) route(); };
 
 /* ---------- overview ---------- */
 async function overview() {
   const now = new Date().toISOString();
   const count = (t, f) => { let p = S.sb.from(t).select('*', { count: 'exact', head: true }); if (f) p = f(p); return p.then(r => r.error ? '?' : (r.count ?? 0)); };
-  const [pl, sv, rt, bn, an, set, newest] = await Promise.all([
+  const [pl, sv, rt, bn, an, set, newest, on, er, fb] = await Promise.all([
     count('profiles'), count('saves'), count('race_times'),
     count('bans', p => p.or(`until.is.null,until.gt.${now}`)),
     count('announcements', p => p.eq('active', true).lte('starts_at', now).or(`ends_at.is.null,ends_at.gt.${now}`)),
     S.sb.from('game_settings').select('key,value'),
-    S.sb.from('profiles').select('id,display_name,email,created_at').order('created_at', { ascending: false }).limit(8)
+    S.sb.from('profiles').select('id,display_name,email,created_at').order('created_at', { ascending: false }).limit(8),
+    count('play_sessions', p => p.gt('last_seen', new Date(Date.now() - 180000).toISOString())),
+    count('client_errors', p => p.eq('status', 'open')), count('feedback', p => p.eq('status', 'new'))
   ]);
   const st = {}; for (const r of set.data || []) st[r.key] = r.value;
   const flag = (k, label) => { const on = k === 'maintenance' ? !!(st[k] && st[k].on) : !(st[k] && st[k].on === false); return el('div', { className: 'stat' }, el('b', { text: k === 'maintenance' ? (on ? 'On' : 'Off') : (on ? 'Open' : 'Paused') }), el('span', { text: label })); };
   const stat = (n, label, href) => el('a', { className: 'stat', href, style: 'color:inherit;text-decoration:none' }, el('b', { text: String(n) }), el('span', { text: label }));
   const tb = el('tbody'); for (const p of newest.data || []) { S.names.set(p.id, p); tb.append(el('tr', { className: 'pick', on: () => location.hash = 'players/' + p.id }, el('td', { text: p.display_name }), el('td', { className: 'mute', text: p.email || '' }), el('td', { className: 'mute', text: when(p.created_at) }))); }
   page('Overview', 'How the game stands right now.',
+    el('div', { className: 'stats' }, stat(on, 'Playing now', '#analytics'), stat(er, 'Open errors', '#errors'), stat(fb, 'New feedback', '#feedback')),
     el('div', { className: 'stats' }, stat(pl, 'Players with an account', '#players'), stat(sv, 'Cloud saves', '#players'), stat(rt, 'Race times', '#boards'), stat(bn, 'Bans in force', '#bans'), stat(an, 'Live announcements', '#news')),
-    el('div', { className: 'stats' }, flag('maintenance', 'Maintenance'), flag('cloud_saves', 'Cloud saves'), flag('leaderboards', 'Leaderboards')),
+    el('div', { className: 'stats' }, flag('maintenance', 'Maintenance'), flag('cloud_saves', 'Cloud saves'), flag('leaderboards', 'Leaderboards'), flag('analytics', 'Play statistics'), flag('feedback', 'Feedback button')),
     el('h3', { text: 'Newest players' }), el('div', { className: 'wrap' }, el('table', null, el('thead', null, el('tr', null, el('th', { text: 'Name' }), el('th', { text: 'Email' }), el('th', { text: 'Joined' }))), tb)));
 }
 
@@ -251,11 +262,12 @@ async function players(id) {
 
 async function player(id) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) { location.hash = 'players'; return; }
-  const [pr, sv, rt, bn] = await Promise.all([
+  const [pr, sv, rt, bn, ps] = await Promise.all([
     q(S.sb.from('profiles').select('id,display_name,email,created_at').eq('id', id).maybeSingle()),
     q(S.sb.from('saves').select('slot,player_name,credits,game_day,saved_at,updated_at').eq('user_id', id).order('slot')),
     q(S.sb.from('race_times').select('race_id,best_ms,medal,player_name,hidden,updated_at').eq('user_id', id).order('race_id')),
-    q(S.sb.from('bans').select('scope,reason,until,created_at,created_by').eq('user_id', id).maybeSingle())
+    q(S.sb.from('bans').select('scope,reason,until,created_at,created_by').eq('user_id', id).maybeSingle()),
+    S.sb.from('play_sessions').select('seconds,last_seen,device,build').eq('user_id', id).order('last_seen', { ascending: false }).limit(1000)
   ]);
   const p = pr.data;
   if (!p) { page('Player not found', 'This player has no profile. They may have deleted their account.', el('a', { href: '#players', text: 'Back to players' })); return; }
@@ -315,6 +327,7 @@ async function player(id) {
   page(p.display_name, `${p.email || 'No email'} · joined ${when(p.created_at)}`,
     el('p', null, el('a', { href: '#players', text: '← All players' })),
     el('div', { className: 'card' }, el('label', null, 'Name in the game and on the leaderboards', el('div', { className: 'row' }, nm, btn('Rename', rename))), m),
+    playTime(ps.data || []),
     el('h3', { text: 'Cloud saves' }),
     sv.data.length ? el('div', { className: 'wrap' }, el('table', null, el('thead', null, el('tr', null, th('Slot'), th('Character'), th('Day'), th('Credits'), th('Saved'), th(''))), saves)) : el('p', { className: 'mute', text: 'No cloud saves.' }),
     isOwner() ? null : el('p', { className: 'mute small', text: 'Only an owner can change credits or delete saves.' }),
@@ -325,6 +338,13 @@ async function player(id) {
       el('p', { style: 'margin-top:0' }, live ? tag('Banned', 'bad') : tag(b ? 'Ban ended' : 'Not banned', b ? 'warn' : 'on'), ' ',
         b ? `${b.scope === 'full' ? 'Leaderboards and cloud saves' : 'Leaderboards only'}, ${b.until ? (live ? 'until ' : 'ended ') + when(b.until) : 'until lifted'}${b.reason ? '. Reason: ' + b.reason : ''}` : 'This player can post times and save to the cloud.'),
       el('div', { className: 'row' }, scope, len, why, btn(b ? 'Change ban' : 'Ban player', doBan, 'pri'), b ? btn('Lift ban', lift) : null)));
+}
+
+function playTime(rows) {
+  if (!rows.length) return el('p', { className: 'mute small', text: 'No play statistics for this player while signed in.' });
+  const secs = rows.reduce((a, r) => a + (r.seconds || 0), 0), dev = {}; for (const r of rows) dev[r.device || 'unknown'] = (dev[r.device || 'unknown'] || 0) + 1;
+  return el('div', { className: 'stats' }, tile(mins(secs / 60), 'Time played while signed in'), tile(rows.length.toLocaleString(), 'Sessions'),
+    tile(when(rows[0].last_seen), 'Last seen', rows[0].build || ''), tile(Object.keys(dev).sort((a, b) => dev[b] - dev[a]).join(', '), 'Devices'));
 }
 
 /* ---------- leaderboards ---------- */
@@ -342,7 +362,7 @@ async function boards(arg) {
       el('td', { text: fms(t.best_ms) }), el('td', { text: MED[t.medal] || '' }), el('td', { className: 'mute', text: when(t.updated_at) }), el('td', null, el('div', { className: 'row' }, btn('Rename', rn), btn('Remove', rm, 'bad')))));
   }
   page('Leaderboards', 'The 100 fastest times for each race. Times from banned players are hidden from the game but listed here.',
-    el('div', { className: 'row' }, pick), m,
+    el('div', { className: 'row' }, pick, data.length ? csvBtn('Download CSV', () => csv('race-' + rid, ['player', 'user_id', 'best_ms', 'time', 'medal', 'hidden', 'set'], data.map(t => [t.player_name, t.user_id, t.best_ms, fms(t.best_ms), MED[t.medal] || '', t.hidden, t.updated_at]))) : null), m,
     data.length ? el('div', { className: 'wrap' }, el('table', null, el('thead', null, el('tr', null, ...['#', 'Player', 'Time', 'Medal', 'Set', ''].map(h => el('th', { text: h })))), tb)) : el('p', { className: 'mute', text: 'No times on this race yet.' }));
 }
 
@@ -410,10 +430,25 @@ async function settings() {
   const mMsg = el('input', { type: 'text', maxLength: 200, value: mt.message || '', placeholder: 'Back in an hour: we are upgrading the leaderboards.', disabled: !own, style: 'flex:1;min-width:260px' });
   const lb = el('input', { type: 'checkbox', checked: !(st.leaderboards && st.leaderboards.value.on === false), disabled: !own });
   const cs = el('input', { type: 'checkbox', checked: !(st.cloud_saves && st.cloud_saves.value.on === false), disabled: !own });
+  const an = el('input', { type: 'checkbox', checked: !(st.analytics && st.analytics.value.on === false), disabled: !own });
+  const fbk = el('input', { type: 'checkbox', checked: !(st.feedback && st.feedback.value.on === false), disabled: !own });
+  const cf = Object.assign({ fine: 1, pay: 1, race: 1, event: '', event_until: null, min_build: 0 }, st.config ? st.config.value : {});
+  const local = t => { const d = new Date(t); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
+  const mult = (v, max) => el('input', { type: 'number', min: 0, max, step: 0.05, value: v, disabled: !own, style: 'width:110px' });
+  const cFine = mult(cf.fine, 5), cPay = mult(cf.pay, 10), cRace = mult(cf.race, 10);
+  const cEv = el('input', { type: 'text', maxLength: 60, value: cf.event || '', placeholder: 'Double pay weekend', disabled: !own, style: 'flex:1;min-width:220px' });
+  const cEvU = el('input', { type: 'datetime-local', value: cf.event_until ? local(cf.event_until) : '', disabled: !own });
+  const cMin = el('input', { type: 'number', min: 0, max: 9999, step: 1, value: cf.min_build || 0, disabled: !own, style: 'width:110px' });
   const put = (k, v) => q(S.sb.from('game_settings').update({ value: v }).eq('key', k));
   const save = async () => {
-    try { await put('maintenance', { on: mOn.checked, message: clean(mMsg.value).slice(0, 200) }); await put('leaderboards', { on: lb.checked }); await put('cloud_saves', { on: cs.checked }); say(m, 'Saved. Games pick this up within five minutes.'); }
-    catch (e) { say(m, errText(e), true); }
+    const n = (i, lo, hi) => { const v = Number(i.value); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v * 100) / 100)) : 1; };
+    const config = { fine: n(cFine, 0, 5), pay: n(cPay, 0, 10), race: n(cRace, 0, 10), event: clean(cEv.value).slice(0, 60), event_until: cEvU.value ? new Date(cEvU.value).toISOString() : null, min_build: Math.round(n(cMin, 0, 9999)) };
+    if (config.min_build > 30 && !confirm(`Players on versions older than v${config.min_build} will be asked to reload. The live version is v30. Save anyway?`)) return;
+    try {
+      await put('maintenance', { on: mOn.checked, message: clean(mMsg.value).slice(0, 200) }); await put('leaderboards', { on: lb.checked }); await put('cloud_saves', { on: cs.checked });
+      await put('analytics', { on: an.checked }); await put('feedback', { on: fbk.checked }); await put('config', config);
+      say(m, 'Saved. Games pick this up within five minutes.');
+    } catch (e) { say(m, errText(e), true); }
   };
   const by = k => st[k] && st[k].updated_by ? `Changed by ${nameOf(st[k].updated_by)}, ${when(st[k].updated_at)}` : '';
   const line = (box, title, help, k) => el('div', { className: 'card' }, el('label', { style: 'display:flex;gap:10px;align-items:center;font-size:15px;color:var(--ink)' }, box, title), el('p', { className: 'mute small', style: 'margin:6px 0 0', text: help }), el('p', { className: 'mute small', style: 'margin:2px 0 0', text: by(k) }));
@@ -422,6 +457,13 @@ async function settings() {
       el('p', { className: 'mute small', style: 'margin:6px 0 10px', text: 'Shows your message to every player and pauses cloud saves and new race times.' }), el('div', { className: 'row' }, mMsg), el('p', { className: 'mute small', style: 'margin:6px 0 0', text: by('maintenance') })),
     line(cs, 'Cloud saves', 'When off, games stop uploading saves. Saves already in the cloud stay.', 'cloud_saves'),
     line(lb, 'Leaderboards', 'When off, new race times are not posted. The boards stay visible.', 'leaderboards'),
+    line(an, 'Play statistics', 'When off, games stop sending sessions and events. Error reports still arrive.', 'analytics'),
+    line(fbk, 'Feedback button', 'When off, the Feedback button in the phone menu says feedback is closed.', 'feedback'),
+    el('h3', { text: 'Live game tuning' }),
+    el('div', { className: 'card' }, el('p', { className: 'mute small', style: 'margin-top:0', text: 'Change the economy without a new release. 1 means normal; 2 doubles it; 0.5 halves it.' }),
+      el('div', { className: 'row' }, el('label', null, 'Fines', cFine), el('label', null, 'Job pay', cPay), el('label', null, 'Race prizes', cRace), el('label', null, 'Oldest version allowed', cMin)),
+      el('div', { className: 'row', style: 'margin-top:10px' }, el('label', { style: 'flex:1' }, 'City event name shown to players (empty for none)', cEv), el('label', null, 'Event ends', cEvU)),
+      el('p', { className: 'mute small', style: 'margin:6px 0 0', text: by('config') })),
     own ? el('div', { className: 'row' }, btn('Save settings', save, 'pri')) : null, m);
 }
 
@@ -449,12 +491,289 @@ async function log() {
   await names(data.flatMap(r => [r.admin_id, r.target_user]));
   const WHAT = { 'bans.insert': 'Banned', 'bans.update': 'Changed a ban', 'bans.delete': 'Lifted a ban', 'saves.update': 'Changed a save', 'saves.delete': 'Deleted a save', 'race_times.update': 'Changed a race time', 'race_times.delete': 'Removed a race time',
     'profiles.update': 'Renamed a player', 'profiles.insert': 'Made a profile', 'profiles.delete': 'Removed a profile', 'announcements.insert': 'Posted an announcement', 'announcements.update': 'Edited an announcement', 'announcements.delete': 'Deleted an announcement',
-    'game_settings.update': 'Changed a setting', 'admins.set': 'Set a staff role', 'admins.remove': 'Removed from the staff' };
+    'game_settings.update': 'Changed a setting', 'admins.set': 'Set a staff role', 'admins.remove': 'Removed from the staff',
+    'gifts.insert': 'Made a credit gift', 'gifts.update': 'Changed a gift', 'gifts.delete': 'Deleted a gift', 'ops.prune': 'Cleared old statistics', 'ops.rollback': 'Rolled the site back' };
   const tb = el('tbody');
   for (const r of data) tb.append(el('tr', null, el('td', { className: 'mute small', text: when(r.at) }), el('td', { text: nameOf(r.admin_id) }), el('td', { text: WHAT[r.action] || r.action }),
     el('td', null, r.target_user ? playerLink(r.target_user) : ''), el('td', null, el('pre', { text: JSON.stringify(r.detail).slice(0, 400) }))));
-  page('Log', 'Every change staff make to someone else\'s data, newest first. Nobody can edit or delete this log from here.',
+  page('Log', 'Every change staff make to someone else\'s data, newest first. Nobody can edit or delete this log from here. Download all of it under System.',
     data.length ? el('div', { className: 'wrap' }, el('table', null, el('thead', null, el('tr', null, ...['When', 'Staff', 'What', 'Player', 'Details'].map(h => el('th', { text: h })))), tb)) : el('p', { className: 'mute', text: 'Nothing has been logged yet.' }));
+}
+
+
+/* ---------- v30: charts, CSV, analytics, errors, feedback, gifts, system ---------- */
+const SERIES = '#257de0';
+const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
+const mins = m => m == null ? '–' : m < 60 ? `${Math.round(m * 10) / 10} min` : `${Math.floor(m / 60)} h ${Math.round(m % 60)} min`;
+const niceMax = v => { const p = Math.pow(10, Math.floor(Math.log10(Math.max(1, v)))); for (const k of [1, 2, 2.5, 5, 10]) if (k * p >= v) return k * p; return 10 * p; };
+const shortDay = d => new Date(d + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+async function token() { const { data } = await S.sb.auth.getSession(); return data && data.session ? data.session.access_token : ''; }
+async function api(path, opt = {}) {
+  const r = await fetch(path, { ...opt, headers: { Authorization: 'Bearer ' + await token(), ...(opt.headers || {}) }, cache: 'no-store' });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || `The server answered ${r.status}.`);
+  return j;
+}
+
+/* A downloadable CSV. Cells that start like a spreadsheet formula get a quote mark so Excel shows them as text. */
+function csv(name, head, rows) {
+  const cell = v => { let s = v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const text = '﻿' + [head, ...rows].map(r => r.map(cell).join(',')).join('\r\n');
+  const a = el('a', { href: URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' })), download: `stacks-${name}-${new Date().toISOString().slice(0, 10)}.csv` });
+  document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+const csvBtn = (label, fn) => btn(label, async e => { const b = e.currentTarget; b.disabled = true; try { await fn(); } catch (er) { alert(errText(er)); } b.disabled = false; });
+async function allRows(make, cap = 20000) { const out = []; for (let i = 0; i < cap; i += 1000) { const { data, error } = await make().range(i, i + 999); if (error) throw error; out.push(...data); if (data.length < 1000) break; } return out; }
+
+/* Column chart: one series, a hover tooltip on every column, and a table view underneath. */
+function colChart(rows, { title, fmt = n => Number(n).toLocaleString(), h = 170, tickEvery } = {}) {
+  const W = 760, H = h, L = 44, R = 8, T = 10, B = 24, n = rows.length || 1;
+  const top = niceMax(Math.max(1, ...rows.map(r => r.n))), cw = (W - L - R) / n, bw = Math.max(2, cw - 2);
+  const y = v => T + (H - T - B) * (1 - v / top);
+  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+  const mk = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', title || 'Chart');
+  for (const v of [0, top / 2, top]) {
+    svg.append(mk('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: 'rgba(18,23,28,.12)', 'stroke-width': 1 }));
+    const t = mk('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end', 'font-size': 11, fill: '#5d6a74' }); t.textContent = fmt(v); svg.append(t);
+  }
+  const every = tickEvery || Math.max(1, Math.ceil(n / 7));
+  const tip = el('div', { className: 'tip', hidden: true }), wrap = el('div', { className: 'chart' });
+  rows.forEach((r, i) => {
+    const x = L + i * cw + (cw - bw) / 2, yt = y(r.n), yb = y(0), rr = Math.min(4, bw / 2, yb - yt);
+    if (r.n > 0) svg.append(mk('path', { fill: SERIES, d: `M${x},${yb}V${yt + rr}Q${x},${yt} ${x + rr},${yt}H${x + bw - rr}Q${x + bw},${yt} ${x + bw},${yt + rr}V${yb}Z` }));
+    if (i % every === 0 || i === n - 1) { const t = mk('text', { x: x + bw / 2, y: H - 6, 'text-anchor': 'middle', 'font-size': 11, fill: '#5d6a74' }); t.textContent = r.k; svg.append(t); }
+    const hit = mk('rect', { x: L + i * cw, y: T, width: cw, height: H - T - B, fill: 'transparent' });
+    hit.addEventListener('pointerenter', () => { tip.hidden = false; tip.replaceChildren(el('b', { text: fmt(r.n) }), ' ', r.tip || r.k); const bx = (L + i * cw + cw / 2) / W; tip.style.left = `calc(${bx * 100}% - ${bx * 140}px)`; });
+    hit.addEventListener('pointerleave', () => { tip.hidden = true; });
+    svg.append(hit);
+  });
+  wrap.append(svg, tip);
+  const tb = el('tbody'); for (const r of rows) tb.append(el('tr', null, el('td', { text: r.tip || r.k }), el('td', { text: fmt(r.n) })));
+  return el('div', { className: 'card' }, el('h3', { style: 'margin-top:0', text: title }), wrap,
+    el('details', null, el('summary', { className: 'small mute', text: 'Show as a table' }), el('table', null, tb)));
+}
+/* Ranked list with bars: label, bar and value in one row, so nothing depends on colour alone. */
+function barList(title, rows, total) {
+  const max = Math.max(1, ...rows.map(r => r.n)), sum = total || rows.reduce((a, r) => a + r.n, 0);
+  return el('div', { className: 'card' }, el('h3', { style: 'margin-top:0', text: title }),
+    rows.length ? el('div', { className: 'bars' }, ...rows.map(r => el('div', { className: 'bar', title: `${r.k}: ${r.n.toLocaleString()}` },
+      el('span', { className: 'bk', text: r.k }), el('span', { className: 'bt' }, el('i', { style: `width:${Math.max(1.5, r.n / max * 100)}%` })),
+      el('span', { className: 'bn', text: `${r.n.toLocaleString()} · ${pct(r.n, sum)}` })))) : el('p', { className: 'mute small', text: 'No data yet.' }));
+}
+const tile = (v, label, sub) => el('div', { className: 'stat' }, el('b', { text: String(v) }), el('span', { text: label }), sub ? el('div', { className: 'mute small', text: sub }) : null);
+const kv = o => Object.entries(o || {}).map(([k, n]) => ({ k, n: Number(n) || 0 })).sort((a, b) => b.n - a.n);
+const kn = a => (a || []).map(r => ({ k: String(r.k), n: Number(r.n) || 0 }));
+
+/* ---------- analytics ---------- */
+const VDASH = 'https://vercel.com/socraticstep/app-socraticstep';
+async function analytics(arg) {
+  const days = [7, 30, 90].includes(Number(arg)) ? Number(arg) : 30;
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  const { data: s } = await q(S.sb.rpc('ops_stats', { p_days: days, p_tz: tz }));
+  const range = el('select', { ariaLabel: 'Time range' }, ...[[7, 'Last 7 days'], [30, 'Last 30 days'], [90, 'Last 90 days']].map(([v, t]) => el('option', { value: v, text: t })));
+  range.value = String(days); range.addEventListener('change', () => location.hash = 'analytics/' + range.value);
+  const D = s.days || [], T = s.totals || {}, N = s.now || {}, R = s.retention || {};
+  const col = (key, title, fmt) => colChart(D.map(d => ({ k: shortDay(d.d), n: d[key] || 0, tip: shortDay(d.d) })), { title, fmt });
+  const hours = Array.from({ length: 24 }, (_, h) => ({ k: String(h).padStart(2, '0'), n: ((s.hours_of_day || []).find(x => x.h === h) || {}).n || 0, tip: `${String(h).padStart(2, '0')}:00 to ${String(h).padStart(2, '0')}:59` }));
+  const ver = el('div', null, el('p', { className: 'mute', text: 'Loading Vercel…' }));
+  const exportDays = () => csv('daily', ['day', 'sessions', 'visitors', 'signed_in_players', 'minutes', 'new_accounts', 'races', 'fines'], D.map(d => [d.d, d.sessions, d.visitors, d.players, d.minutes, d.signups, d.races, d.fines]));
+  page('Analytics', `Play statistics from the game itself, counted in ${s.tz}. Players who switch statistics off in Settings, or whose browser sends Global Privacy Control, are not counted.`,
+    el('div', { className: 'row', style: 'margin-bottom:14px' }, range, csvBtn('Download daily CSV', exportDays)),
+    el('div', { className: 'stats' }, tile(N.online ?? 0, 'Playing now', 'Seen in the last 3 minutes'), tile(N.dau ?? 0, 'Players today'), tile(N.wau ?? 0, 'Players this week'), tile(N.mau ?? 0, 'Players this month')),
+    el('div', { className: 'stats' }, tile((T.sessions ?? 0).toLocaleString(), 'Sessions'), tile((T.visitors ?? 0).toLocaleString(), 'Different players'), tile(`${T.hours ?? 0} h`, 'Time played'),
+      tile(mins(T.median_min), 'Typical session', `Average ${mins(T.avg_min)}`), tile(pct(R.d1 || 0, R.cohort || 0), 'Came back next day', `${R.back || 0} of ${R.cohort || 0} new players returned at some point`)),
+    col('sessions', 'Sessions per day'), col('minutes', 'Minutes played per day'), col('signups', 'New accounts per day'),
+    colChart(hours, { title: 'When sessions start (your time)', tickEvery: 3 }),
+    el('div', { className: 'grid2' }, barList('Devices', kv(s.devices)), barList('Browsers', kn(s.browsers)), barList('Systems', kn(s.os)), barList('Where players came from', kn(s.refs)),
+      barList('Graphics quality', kn(s.quality)), barList('Game version', kn(s.builds)), barList('Languages', kn(s.langs)), barList('What players did', kn(s.events))),
+    el('h2', { style: 'margin-top:28px', text: 'Vercel Web Analytics' }), el('p', { className: 'lead', text: 'Page visits counted by Vercel, which also sees visitors who never start a game.' }), ver);
+  vercelPanel(ver, days).catch(e => ver.replaceChildren(el('p', { className: 'msg err', text: errText(e) })));
+}
+function vercelSetup(box) {
+  box.replaceChildren(el('div', { className: 'card' }, el('h3', { style: 'margin-top:0', text: 'Connect Vercel to this portal' }),
+    el('p', { className: 'small', text: 'The portal reads Vercel through a private key that only the server sees. To switch it on, an owner of the Vercel team does this once:' }),
+    el('ol', { className: 'small' }, el('li', { text: 'In Vercel, open Account Settings, then Tokens, and create a token scoped to the socraticstep team.' }),
+      el('li', { text: 'In the app-socraticstep project, open Settings, then Environment Variables, and add it as VERCEL_TOKEN for Production.' }),
+      el('li', { text: 'Redeploy the latest production deployment so the server picks it up.' }),
+      el('li', { text: 'In the project, open Analytics and Speed Insights and switch both on if they are off.' })),
+    el('p', null, el('a', { href: VDASH, target: '_blank', rel: 'noopener', text: 'Open the project in Vercel' }))));
+}
+const pickKey = r => { for (const k of ['key', 'value', 'day', 'date', 'requestPath', 'path', 'referrerHostname', 'referrer', 'country', 'deviceType', 'browserName', 'osName']) if (r[k] != null && typeof r[k] !== 'object') return String(r[k]); const f = Object.values(r).find(v => typeof v === 'string'); return f || '–'; };
+const pickNum = r => { for (const k of ['visitors', 'devices', 'total', 'pageviews', 'pageViews', 'count', 'sessions']) if (typeof r[k] === 'number') return r[k]; const f = Object.values(r).find(v => typeof v === 'number'); return f || 0; };
+async function vercelPanel(box, days) {
+  const v = await api('/api/vercel?days=' + days);
+  if (!v.configured) return vercelSetup(box);
+  const A = v.analytics || {}, list = rows => (rows || []).map(r => ({ k: pickKey(r) || 'direct', n: pickNum(r) }));
+  const tot = A.total || {}, nums = Object.entries(tot).filter(([, n]) => typeof n === 'number');
+  const dayRows = (A.day || []).map(r => { const k = pickKey(r); return { k: /^\d{4}-\d\d-\d\d/.test(k) ? shortDay(k.slice(0, 10)) : k, n: pickNum(r) }; });
+  const names = { visitors: 'Visitors', devices: 'Visitors', pageviews: 'Page views', pageViews: 'Page views', total: 'Page views', bounceRate: 'Bounce rate' };
+  const errs = Object.entries(v.errors || {}).filter(([k]) => k !== 'deployments');
+  box.replaceChildren(
+    nums.length ? el('div', { className: 'stats' }, ...nums.slice(0, 4).map(([k, n]) => tile(n.toLocaleString(), names[k] || k))) : null,
+    dayRows.length ? colChart(dayRows, { title: 'Visitors per day (Vercel)' }) : null,
+    el('div', { className: 'grid2' }, barList('Pages', list(A.paths)), barList('Referrers', list(A.refs)), barList('Countries', list(A.countries)), barList('Devices', list(A.devices)), barList('Browsers', list(A.browsers)), barList('Systems', list(A.os))),
+    errs.length ? el('p', { className: 'mute small', text: `Some Vercel figures could not be read: ${errs.map(([k, e]) => `${k} (${e})`).join('; ')}. If it says analytics is not enabled, switch Web Analytics on for the project.` }) : null,
+    el('p', null, el('a', { href: VDASH + '/analytics', target: '_blank', rel: 'noopener', text: 'Open full analytics in Vercel' }), ' · ', el('a', { href: VDASH + '/speed-insights', target: '_blank', rel: 'noopener', text: 'Speed Insights' })));
+}
+
+/* ---------- errors ---------- */
+async function errors(arg) {
+  const want = ['open', 'resolved', 'ignored', 'all'].includes(arg) ? arg : 'open';
+  let p = S.sb.from('client_errors').select('*').order('last_at', { ascending: false }).limit(200);
+  if (want !== 'all') p = p.eq('status', want);
+  const { data } = await q(p);
+  const pick = el('select', { ariaLabel: 'Which errors' }, ...[['open', 'Open'], ['resolved', 'Resolved'], ['ignored', 'Ignored'], ['all', 'All']].map(([v, t]) => el('option', { value: v, text: t })));
+  pick.value = want; pick.addEventListener('change', () => location.hash = 'errors/' + pick.value);
+  const m = msgEl(), tb = el('tbody');
+  const set = async (r, status) => { try { await q(S.sb.from('client_errors').update({ status }).eq('id', r.id)); rerun(); } catch (e) { say(m, errText(e), true); } };
+  const note = async r => { const v = prompt('Note for the team (up to 300 letters)', r.note || ''); if (v == null) return; try { await q(S.sb.from('client_errors').update({ note: clean(v).slice(0, 300) }).eq('id', r.id)); rerun(); } catch (e) { say(m, errText(e), true); } };
+  const del = async r => { if (!confirm('Delete this error report?')) return; try { await q(S.sb.from('client_errors').delete().eq('id', r.id)); rerun(); } catch (e) { say(m, errText(e), true); } };
+  for (const r of data) {
+    const st = { open: tag('Open', 'bad'), resolved: tag('Resolved', 'on'), ignored: tag('Ignored') }[r.status];
+    tb.append(el('tr', null,
+      el('td', null, el('b', { text: r.message }), el('div', { className: 'mute small', text: `${(r.source || 'inline').replace(/^https?:\/\/[^/]+/, '')}${r.line ? ':' + r.line : ''}${r.col ? ':' + r.col : ''} · ${r.build || '?'}` }),
+        r.note ? el('div', { className: 'small', text: 'Note: ' + r.note }) : null,
+        r.stack ? el('details', null, el('summary', { className: 'small mute', text: 'Stack' }), el('pre', { text: r.stack })) : null,
+        r.ua ? el('div', { className: 'mute small', text: r.ua.slice(0, 140) }) : null),
+      el('td', { text: r.count.toLocaleString() }), el('td', null, st), el('td', { className: 'mute small', text: `${when(r.first_at)}\nlast ${when(r.last_at)}`, style: 'white-space:pre-line' }),
+      el('td', null, el('div', { className: 'row' }, r.status !== 'resolved' ? btn('Resolve', () => set(r, 'resolved')) : null, r.status === 'open' ? btn('Ignore', () => set(r, 'ignored')) : btn('Reopen', () => set(r, 'open')),
+        btn('Note', () => note(r)), isOwner() ? btn('Delete', () => del(r), 'bad') : null))));
+  }
+  const exp = () => csv('errors', ['message', 'source', 'line', 'col', 'build', 'count', 'status', 'first_at', 'last_at', 'note', 'stack'], data.map(r => [r.message, r.source, r.line, r.col, r.build, r.count, r.status, r.first_at, r.last_at, r.note, r.stack]));
+  page('Errors', 'Script errors from players\' browsers, grouped by message and place. A resolved error opens again by itself if it comes back in a newer version.',
+    el('div', { className: 'row', style: 'margin-bottom:12px' }, pick, data.length ? csvBtn('Download CSV', exp) : null), m,
+    data.length ? el('div', { className: 'wrap' }, el('table', null, el('thead', null, el('tr', null, ...['Error', 'Times', 'State', 'Seen', ''].map(h => el('th', { text: h })))), tb)) : el('p', { className: 'mute', text: want === 'open' ? 'No open errors. Good.' : 'Nothing here.' }));
+}
+
+/* ---------- feedback ---------- */
+const KIND = { bug: ['Bug', 'bad'], idea: ['Idea', 'on'], player: ['About a player', 'warn'], other: ['Other', ''] };
+async function feedback(arg) {
+  const want = ['new', 'seen', 'done', 'all'].includes(arg) ? arg : 'new';
+  let p = S.sb.from('feedback').select('*').order('at', { ascending: false }).limit(200);
+  if (want !== 'all') p = p.eq('status', want);
+  const { data } = await q(p);
+  await names(data.map(r => r.user_id));
+  const pick = el('select', { ariaLabel: 'Which feedback' }, ...[['new', 'New'], ['seen', 'Seen'], ['done', 'Done'], ['all', 'All']].map(([v, t]) => el('option', { value: v, text: t })));
+  pick.value = want; pick.addEventListener('change', () => location.hash = 'feedback/' + pick.value);
+  const m = msgEl(), tb = el('tbody');
+  const set = async (r, status) => { try { await q(S.sb.from('feedback').update({ status }).eq('id', r.id)); rerun(); } catch (e) { say(m, errText(e), true); } };
+  const note = async r => { const v = prompt('Note for the team (up to 300 letters)', r.note || ''); if (v == null) return; try { await q(S.sb.from('feedback').update({ note: clean(v).slice(0, 300) }).eq('id', r.id)); rerun(); } catch (e) { say(m, errText(e), true); } };
+  const del = async r => { if (!confirm('Delete this message?')) return; try { await q(S.sb.from('feedback').delete().eq('id', r.id)); rerun(); } catch (e) { say(m, errText(e), true); } };
+  for (const r of data) {
+    const [kt, kc] = KIND[r.kind] || KIND.other;
+    tb.append(el('tr', null, el('td', null, tag(kt, kc)),
+      el('td', null, el('div', { text: r.message, style: 'white-space:pre-wrap' }), r.note ? el('div', { className: 'small', text: 'Note: ' + r.note }) : null,
+        r.context && Object.keys(r.context).length ? el('details', null, el('summary', { className: 'small mute', text: 'Where in the game' }), el('pre', { text: JSON.stringify(r.context, null, 1) })) : null),
+      el('td', null, r.user_id ? playerLink(r.user_id) : el('span', { className: 'mute', text: 'Guest' }), el('div', { className: 'mute small', text: `${when(r.at)} · ${r.build || ''}` })),
+      el('td', null, el('div', { className: 'row' }, r.status === 'new' ? btn('Seen', () => set(r, 'seen')) : null, r.status !== 'done' ? btn('Done', () => set(r, 'done')) : btn('Reopen', () => set(r, 'new')),
+        btn('Note', () => note(r)), isOwner() ? btn('Delete', () => del(r), 'bad') : null))));
+  }
+  const exp = () => csv('feedback', ['at', 'kind', 'status', 'player', 'user_id', 'build', 'message', 'note', 'context'], data.map(r => [r.at, r.kind, r.status, r.user_id ? nameOf(r.user_id) : 'guest', r.user_id, r.build, r.message, r.note, r.context]));
+  page('Feedback', 'Messages players send from the Feedback button on the phone menu. Switch the button off in Settings.',
+    el('div', { className: 'row', style: 'margin-bottom:12px' }, pick, data.length ? csvBtn('Download CSV', exp) : null), m,
+    data.length ? el('div', { className: 'wrap' }, el('table', null, el('thead', null, el('tr', null, ...['Kind', 'Message', 'From', ''].map(h => el('th', { text: h })))), tb)) : el('p', { className: 'mute', text: want === 'new' ? 'No new feedback.' : 'Nothing here.' }));
+}
+
+/* ---------- gifts ---------- */
+async function gifts() {
+  const [{ data: list }, own] = [await q(S.sb.from('gifts').select('*').order('created_at', { ascending: false }).limit(100)), isOwner()];
+  const ids = list.map(g => g.id), claims = {};
+  if (ids.length) { const { data: c } = await q(S.sb.from('gift_claims').select('gift_id').in('gift_id', ids)); for (const r of c) claims[r.gift_id] = (claims[r.gift_id] || 0) + 1; }
+  await names(list.flatMap(g => [g.user_id, g.created_by]));
+  const m = msgEl(), now = Date.now(), tb = el('tbody');
+  const local = t => { const d = new Date(t); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
+  const who = el('input', { type: 'text', placeholder: 'Leave empty for every player, or type a name or email', style: 'min-width:300px;flex:1' });
+  const amt = el('input', { type: 'number', min: 1, max: 1000000, step: 1, value: 500, style: 'width:140px' });
+  const nt = el('input', { type: 'text', maxLength: 80, placeholder: 'Thanks for playing during the launch week', style: 'flex:1;min-width:240px' });
+  const st = el('input', { type: 'datetime-local', value: local(now) }), en = el('input', { type: 'datetime-local', value: local(now + 7 * 864e5) });
+  const make = async () => {
+    const n = Math.round(Number(amt.value)); if (!(n >= 1 && n <= 1e6)) return say(m, 'Credits must be between 1 and 1,000,000.', true);
+    let uid = null; const t = who.value.replace(/[,()*%\\"']/g, ' ').trim().slice(0, 80);
+    if (t) {
+      const { data } = await S.sb.from('profiles').select('id,display_name,email').or(`email.ilike.${t},display_name.ilike.${t}`).limit(3);
+      if (!data || !data.length) return say(m, 'No player has that exact name or email.', true);
+      if (data.length > 1) return say(m, 'More than one player matches. Use their email.', true);
+      uid = data[0].id;
+    }
+    const row = { user_id: uid, credits: n, note: clean(nt.value).slice(0, 80), starts_at: new Date(st.value || now).toISOString(), ends_at: en.value ? new Date(en.value).toISOString() : null };
+    if (row.ends_at && row.ends_at <= row.starts_at) return say(m, 'The end has to come after the start.', true);
+    if (!confirm(`Give ${n.toLocaleString()} credits to ${uid ? nameOf(uid) || t : 'every player'}? Each player can claim it once, the next time they start a game while signed in.`)) return;
+    try { await q(S.sb.from('gifts').insert(row)); say(m, 'Gift made.'); setTimeout(rerun, 700); } catch (e) { say(m, errText(e), true); }
+  };
+  for (const g of list) {
+    const live = new Date(g.starts_at) <= now && (!g.ends_at || new Date(g.ends_at) > now);
+    const end = async () => { try { await q(S.sb.from('gifts').update({ ends_at: new Date().toISOString() }).eq('id', g.id)); rerun(); } catch (e) { say(m, errText(e), true); } };
+    const del = async () => { if (!confirm('Delete this gift? Credits already claimed stay with the players.')) return; try { await q(S.sb.from('gifts').delete().eq('id', g.id)); rerun(); } catch (e) { say(m, errText(e), true); } };
+    tb.append(el('tr', null, el('td', null, g.user_id ? playerLink(g.user_id) : el('b', { text: 'Every player' })), el('td', { text: cr(g.credits) }), el('td', { text: g.note || '' }),
+      el('td', null, live ? tag('Live', 'on') : new Date(g.starts_at) > now ? tag('Scheduled', 'warn') : tag('Ended'), el('div', { className: 'mute small', text: when(g.starts_at) + (g.ends_at ? ' to ' + when(g.ends_at) : '') })),
+      el('td', { text: String(claims[g.id] || 0) }), el('td', { className: 'mute small', text: nameOf(g.created_by) }),
+      el('td', null, own ? el('div', { className: 'row' }, live ? btn('End now', end) : null, btn('Delete', del, 'bad')) : null)));
+  }
+  page('Gifts', 'Credit gifts land in a signed-in player\'s current game the next time they start it, once per player. Use them to say sorry after an outage or to reward an event.',
+    own ? el('div', { className: 'card' }, el('h3', { style: 'margin-top:0', text: 'New gift' }),
+      el('div', { className: 'row' }, el('label', { style: 'flex:1' }, 'Who', who), el('label', null, 'Credits', amt)),
+      el('div', { className: 'row', style: 'margin-top:10px' }, el('label', { style: 'flex:1' }, 'Message the player sees', nt), el('label', null, 'From', st), el('label', null, 'Until', en)),
+      el('div', { className: 'row', style: 'margin-top:12px' }, btn('Make gift', make, 'pri')), m) : el('p', { className: 'mute', text: 'Only an owner can make gifts.' }),
+    list.length ? el('div', { className: 'wrap' }, el('table', null, el('thead', null, el('tr', null, ...['For', 'Credits', 'Message', 'When', 'Claimed', 'By', ''].map(h => el('th', { text: h })))), tb)) : el('p', { className: 'mute', text: 'No gifts yet.' }));
+}
+
+/* ---------- system ---------- */
+async function system() {
+  const own = isOwner(), m = msgEl();
+  const health = el('div', { className: 'stats' }, tile('…', 'Checking'));
+  const deps = el('div', null, el('p', { className: 'mute', text: 'Loading deployments…' }));
+  const count = t => S.sb.from(t).select('*', { count: 'exact', head: true }).then(r => r.error ? '?' : (r.count ?? 0));
+  const sizes = el('div', { className: 'stats' });
+  const keep = el('select', { ariaLabel: 'Keep statistics for' }, ...[[30, '30 days'], [90, '90 days'], [180, '180 days'], [365, '1 year']].map(([v, t]) => el('option', { value: v, text: t })));
+  keep.value = '90';
+  const prune = async () => {
+    if (!confirm(`Delete play sessions, game events and resolved or ignored errors older than ${keep.selectedOptions[0].text}? Accounts, saves and race times are not touched.`)) return;
+    try { const { data } = await q(S.sb.rpc('ops_prune', { p_days: Number(keep.value) })); say(m, `Cleared: ${Object.entries(data || {}).map(([k, n]) => `${n} ${k.replace(/_/g, ' ')}`).join(', ') || 'nothing old enough'}.`); setTimeout(rerun, 1500); }
+    catch (e) { say(m, errText(e), true); }
+  };
+  const ex = {
+    players: async () => { const r = await allRows(() => S.sb.from('profiles').select('id,display_name,email,created_at').order('created_at')); csv('players', ['id', 'name', 'email', 'joined'], r.map(p => [p.id, p.display_name, p.email, p.created_at])); },
+    times: async () => { const r = await allRows(() => S.sb.from('race_times').select('race_id,user_id,player_name,best_ms,medal,hidden,updated_at').order('race_id')); csv('race-times', ['race', 'user_id', 'name', 'best_ms', 'medal', 'hidden', 'updated'], r.map(t => [t.race_id, t.user_id, t.player_name, t.best_ms, MED[t.medal] || '', t.hidden, t.updated_at])); },
+    sessions: async () => { const since = new Date(Date.now() - 30 * 864e5).toISOString(); const r = await allRows(() => S.sb.from('play_sessions').select('started_at,last_seen,seconds,visitor,user_id,device,os,browser,lang,screen,ref_host,build,quality').gte('started_at', since).order('started_at'), 50000); csv('sessions-30d', ['started', 'last_seen', 'seconds', 'visitor', 'user_id', 'device', 'os', 'browser', 'lang', 'screen', 'from', 'build', 'quality'], r.map(s => [s.started_at, s.last_seen, s.seconds, s.visitor, s.user_id, s.device, s.os, s.browser, s.lang, s.screen, s.ref_host, s.build, s.quality])); },
+    log: async () => { const r = await allRows(() => S.sb.from('admin_log').select('*').order('at')); await names(r.flatMap(x => [x.admin_id, x.target_user])); csv('staff-log', ['at', 'staff', 'action', 'player', 'detail'], r.map(x => [x.at, nameOf(x.admin_id), x.action, x.target_user ? nameOf(x.target_user) : '', x.detail])); }
+  };
+  page('System', 'Is everything up, which version is live, and the tools to keep the database tidy.',
+    el('h3', { text: 'Health' }), health,
+    el('h3', { text: 'Deployments' }), deps,
+    el('h3', { text: 'Stored data' }), sizes,
+    el('div', { className: 'card' }, el('h3', { style: 'margin-top:0', text: 'Download data' }), el('p', { className: 'mute small', style: 'margin-top:0', text: 'CSV files open in Excel, Numbers or Google Sheets. They hold player emails, so keep them private.' }),
+      el('div', { className: 'row' }, csvBtn('Players', ex.players), csvBtn('Race times', ex.times), csvBtn('Sessions, last 30 days', ex.sessions), csvBtn('Staff log', ex.log))),
+    el('div', { className: 'card' }, el('h3', { style: 'margin-top:0', text: 'Clear old statistics' }), el('p', { className: 'mute small', style: 'margin-top:0', text: 'The game also clears events after 90 days and sessions after 400 days by itself.' }),
+      own ? el('div', { className: 'row' }, el('label', null, 'Keep the last', keep), btn('Clear older data', prune, 'bad')) : el('p', { className: 'mute small', text: 'Only an owner can clear data.' }), m),
+    el('p', null, el('a', { href: VDASH, target: '_blank', rel: 'noopener', text: 'Vercel project' }), ' · ', el('a', { href: 'https://supabase.com/dashboard/project/phtxoqiumgrdwxfjiwsp', target: '_blank', rel: 'noopener', text: 'Supabase project' }), ' · ', el('a', { href: '/api/health', target: '_blank', rel: 'noopener', text: 'Health check' })));
+  Promise.all([count('profiles'), count('saves'), count('race_times'), count('play_sessions'), count('game_events'), count('client_errors'), count('feedback'), count('admin_log')])
+    .then(([a, b, c, d, e, f, g, h]) => sizes.replaceChildren(tile(a, 'Players'), tile(b, 'Cloud saves'), tile(c, 'Race times'), tile(d, 'Play sessions'), tile(e, 'Game events'), tile(f, 'Error reports'), tile(g, 'Feedback'), tile(h, 'Log rows')));
+  (async () => {
+    const t0 = performance.now(); const dbOk = await S.sb.from('game_settings').select('key').limit(1).then(r => !r.error); const dbMs = Math.round(performance.now() - t0);
+    let h = null; try { const r = await fetch('/api/health', { cache: 'no-store' }); h = r.ok ? await r.json() : null; } catch (e) { h = null; }
+    health.replaceChildren(tile(h ? (h.ok ? 'Up' : 'Trouble') : 'No answer', 'Server', h ? `${h.env || ''} ${h.region || ''}`.trim() : 'The health check did not answer'),
+      tile(h ? h.build : '?', 'Live version', h && h.commit ? `${h.commit} · ${h.message || ''}` : ''),
+      tile(dbOk ? `${dbMs} ms` : 'Down', 'Database from your browser'), tile(h && h.db ? (h.db.ok ? `${h.db.ms} ms` : 'Down') : '?', 'Database from the server'));
+  })();
+  (async () => {
+    let v; try { v = await api('/api/vercel?days=1'); } catch (e) { deps.replaceChildren(el('p', { className: 'msg err', text: errText(e) })); return; }
+    if (!v.configured) return vercelSetup(deps);
+    if (v.errors && v.errors.deployments) return deps.replaceChildren(el('p', { className: 'msg err', text: 'Vercel: ' + v.errors.deployments }));
+    const tb = el('tbody'), dm = msgEl();
+    const back = async d => {
+      if (!confirm(`Roll production back to ${d.sha || d.id} (${d.msg || 'no message'})? Players get that version within a minute. The next push to main goes live as usual.`)) return;
+      try { await api(`/api/vercel?do=rollback&id=${encodeURIComponent(d.id)}`, { method: 'POST' }); say(dm, 'Rollback started. Check this list again in a minute.'); } catch (e) { say(dm, errText(e), true); }
+    };
+    for (const d of v.deployments) {
+      const live = d.id === v.live, ok = d.state === 'READY';
+      tb.append(el('tr', null, el('td', null, el('b', { text: d.msg || '(no message)' }), el('div', { className: 'mute small', text: `${d.sha} · ${d.ref || ''} · ${d.by || ''}` })),
+        el('td', null, live ? tag('Live', 'on') : ok ? tag(d.target === 'production' ? 'Ready' : 'Preview') : tag(d.state, d.state === 'ERROR' ? 'bad' : 'warn')),
+        el('td', { className: 'mute small', text: when(d.created) }),
+        el('td', null, own && ok && !live && d.target === 'production' ? btn('Roll back to this', () => back(d)) : null)));
+    }
+    deps.replaceChildren(el('div', { className: 'wrap' }, el('table', null, el('thead', null, el('tr', null, ...['Change', 'State', 'Made', ''].map(x => el('th', { text: x })))), tb)), dm);
+  })();
 }
 
 start().catch(e => gateMsg(errText(e)));
