@@ -10,7 +10,7 @@ export default async function handler(req, res) {
   } catch (e) { db = { ok: false, ms: Date.now() - t0 } }
   const env = process.env;
   send(res, 200, {
-    ok: db.ok, build: 'v33.2',
+    ok: db.ok, build: 'v34',
     commit: String(env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7),
     message: String(env.VERCEL_GIT_COMMIT_MESSAGE || '').split('\n')[0].slice(0, 120),
     branch: String(env.VERCEL_GIT_COMMIT_REF || '').slice(0, 60),
