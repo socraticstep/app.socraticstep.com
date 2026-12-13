@@ -1,0 +1,98 @@
+name: Promo capture
+
+# Films promo clips of the game. Runs only on the promo branch and never deploys anything:
+# the capture build adds a camera hook (tools/promo/patch-engine.mjs) that is not committed.
+on:
+  push:
+    branches: ['claude/promo-capture']
+    paths: ['tools/promo/*.mjs', 'tools/promo/*.js', 'tools/promo/shots.json', '.github/workflows/promo.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: promo-capture
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node tools/promo/patch-engine.mjs
+      - run: npx vite build --mode test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capture-dist
+          path: dist
+          retention-days: 3
+      - id: plan
+        run: |
+          node -e '
+            const c = require("./tools/promo/shots.json");
+            const jobs = c.mode === "probe" ? ["probe"] : c.shots.flatMap(s => (s.aspects || ["v", "h"]).map(a => s.id + ":" + a));
+            console.log("matrix=" + JSON.stringify({ job: jobs }));
+          ' >> "$GITHUB_OUTPUT"
+
+  shoot:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJson(needs.build.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: capture-dist
+          path: dist
+      - run: npx playwright install --with-deps chromium
+      - run: which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - name: Film
+        run: |
+          npx vite preview --host 127.0.0.1 --port 4173 --strictPort &
+          for i in $(seq 60); do curl -sf http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node tools/promo/capture.mjs "${{ matrix.job }}" out
+          rm -rf out/frames
+      - id: name
+        run: echo "n=$(echo '${{ matrix.job }}' | tr ':' '-')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clip-${{ steps.name.outputs.n }}
+          path: out
+          retention-days: 7
+
+  collect:
+    needs: shoot
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: clip-*
+          path: tools/promo/out/run-${{ github.run_number }}
+      - name: Save the clips to this branch
+        run: |
+          git config user.name "promo-capture"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add tools/promo/out
+          git commit -m "Promo capture run ${{ github.run_number }} [skip ci]" || exit 0
+          for i in 1 2 3; do git pull --rebase origin claude/promo-capture && git push && break; sleep 5; done

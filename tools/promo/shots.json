@@ -1,0 +1,18 @@
+{
+  "mode": "probe",
+  "scale": 1,
+  "probe": [
+    { "id": "lib-drive", "setup": { "res": 1, "travel": "The library", "clock": 10 }, "keys": ["KeyW"], "warm": 45, "frames": 30 },
+    { "id": "needle-orbit", "setup": { "res": 1, "travel": "Sky Needle", "clock": 16.5 }, "cam": { "type": "orbit", "at": "place:Sky Needle", "r": 140, "h": 50, "lookY": 45, "a0": 0.6, "sweep": 0.3, "fov": 50 }, "warm": 45, "frames": 2 },
+    { "id": "park-high", "setup": { "res": 1, "travel": "Central Park", "clock": 9 }, "cam": { "type": "orbit", "at": "hero", "r": 60, "h": 35, "a0": 2, "fov": 55 }, "warm": 45, "frames": 2 },
+    { "id": "airport", "setup": { "res": 1, "travel": "City Ai", "clock": 15 }, "cam": { "type": "orbit", "at": "hero", "r": 90, "h": 45, "a0": 1, "fov": 55 }, "warm": 45, "frames": 2 },
+    { "id": "port", "setup": { "res": 1, "travel": "Sea Port", "clock": 18 }, "cam": { "type": "orbit", "at": "hero", "r": 80, "h": 40, "a0": 3, "fov": 55 }, "warm": 45, "frames": 2 },
+    { "id": "night", "setup": { "res": 1, "travel": "Sky Needle", "clock": 21.5 }, "cam": { "type": "orbit", "at": "hero", "r": 45, "h": 16, "lookY": 6, "a0": 4, "fov": 55 }, "warm": 45, "frames": 2 },
+    { "id": "rain-drive", "setup": { "res": 1, "travel": "Riverside", "clock": 17.5, "weather": "rain" }, "keys": ["KeyW"], "warm": 60, "frames": 20 },
+    { "id": "metro", "setup": { "res": 1, "clock": 12, "weather": "clear", "run": "const m=g.metroFirst(0); if(m) g.travel(m.x,m.z)" }, "cam": { "type": "orbit", "at": "hero", "r": 35, "h": 14, "lookY": 8, "a0": 0.5, "fov": 55 }, "warm": 90, "frames": 2 },
+    { "id": "bus-follow", "setup": { "res": 1, "clock": 11, "run": "const n=g.dbg.NPC.find(n=>n.bus&&!n.off); if(n) g.travel(n.p.x+20,n.p.z+20)" }, "cam": { "type": "follow", "at": "expr:(()=>{const n=g.dbg.NPC.find(n=>n.bus&&!n.off);return {x:n.p.x,y:0,z:n.p.z,h:n.ry}})()", "off": [16, 6, 4], "look": [6, 2], "fov": 50 }, "warm": 30, "frames": 20 },
+    { "id": "front-view", "setup": { "res": 1, "travel": "Central Park", "clock": 13, "camMode": 2 }, "keys": ["KeyW"], "warm": 60, "frames": 2 },
+    { "id": "police-hq", "setup": { "res": 1, "travel": "City Police HQ", "clock": 20 }, "cam": { "type": "orbit", "at": "hero", "r": 40, "h": 18, "a0": 5, "fov": 55 }, "warm": 45, "frames": 2 }
+  ],
+  "shots": []
+}
