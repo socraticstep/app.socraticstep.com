@@ -2041,12 +2041,13 @@ async function buildExterior(THREE,{renderer,low}){
     for(let t=0;t<(force?40:6);t++){const l=lanePick(n),s=l.s0+Math.random()*(l.L-l.s0-l.s1);lpos(l,s,n.lo,_lp);const d=Math.hypot(_lp.x-ppos.x,_lp.z-ppos.z);
       if(!force||t<30){if(d<lo||d>hi)continue;if(seenBy(_lp.x,_lp.z))continue}if(!roomAt(_lp.x,_lp.z,_lp.y,n,14))continue;vPlace(n,l,s);n.spd=0;return true}return false}
   let vRR=0;const _qp=new THREE.Quaternion(),_ZA=V(0,0,1),_XA=V(1,0,0);
+  var XA=[],PXT=new Map();
   function npcStep(dt){const now=performance.now()/1000;
     if(!TG.sj&&typeof SJ!=='undefined'){TG.sj=1;for(const N of TG)N.J=SJ.find(J=>Math.abs(J.x-N.x)<.7&&Math.abs(J.z-N.z)<.7)||null}
     for(const l of VG.values())l.length=0;for(const n of NPC){if(n.off)continue;const k=vgk(n.p.x,n.p.z);let l=VG.get(k);if(!l)VG.set(k,l=[]);l.push(n)}
     /* keep the streets around you busy: a few vehicles a frame that are far away and out of sight move closer */
     if(ppos.on&&!ppos.rd){const far=low?235:330;for(let c=0;c<4;c++){const n=NPC[vRR=(vRR+1)%NPC.length];if(!n||n.off||n.bus||n.ch||n.kt>0)continue;if(Math.hypot(n.p.x-ppos.x,n.p.z-ppos.z)>far&&!seenBy(n.p.x,n.p.z))vRelocate(n)}}
-    const pedOK=pplOn>0;
+    const pedOK=pplOn>0;XA.length=0;for(const X of PX)if(X.on>0)XA.push(X);for(const X of PXT.values())if(X.on>0)XA.push(X);
     for(const n of NPC){if(n.off)continue;if(n.ch&&CHU.f){CHU.f(n,dt);continue}
       let want=n.top,legit=false,blk=null;if(n.hold>0){n.hold-=dt;want=0;legit=true}if(n.wr)want=0;
       const p=n.p,fx=n.fx,fz=n.fz,reach=n.hw+8+n.spd*.6,ny=n.y||0;
@@ -2056,7 +2057,10 @@ async function buildExterior(THREE,{renderer,low}){
       if(!(n.gh>0)){n.gh=0;vNear(p.x,p.z,m=>{if(m===n||m.off||Math.abs((m.y||0)-ny)>2)return;const dx=m.p.x-p.x,dz=m.p.z-p.z,al=dx*fx+dz*fz;if(al<=.1)return;const la=Math.abs(dx*fz-dz*fx);if(la>(n.wd+m.wd)/2+.1)return;
           const gap=al-n.hw-m.hw;if(gap>5+n.spd*1.3)return;const mv=Math.max(0,(m.spd||0)*(m.fx*fx+m.fz*fz)),cap=gap<1.6?0:(gap-1.6)*1.15+mv*.8;if(cap<want){want=cap;blk=m}})}else n.gh-=dt;
       /* people crossing in front */
-      if(pedOK&&ny<1&&ppos.on&&Math.abs(p.x-ppos.x)<170&&Math.abs(p.z-ppos.z)<170){for(let i=0;i<pplOn;i++){const a=AG[i];if(a.hid||a.st!=='walk')continue;const dx=a.x-p.x,dz=a.z-p.z;if(Math.abs(dx)>14||Math.abs(dz)>14)continue;const al=dx*fx+dz*fz;if(al>.1&&al<reach&&Math.abs(dx*fz-dz*fx)<n.wd/2+.55){want=0;legit=true;break}}}
+      if(pedOK&&ny<1&&ppos.on&&Math.abs(p.x-ppos.x)<170&&Math.abs(p.z-ppos.z)<170){for(let i=0;i<pplOn;i++){const a=AG[i];if(a.hid||a.st!=='walk'||a.wt)continue;const dx=a.x-p.x,dz=a.z-p.z;if(Math.abs(dx)>14||Math.abs(dz)>14)continue;const al=dx*fx+dz*fz;if(al>.1&&al<reach&&Math.abs(dx*fz-dz*fx)<n.wd/2+.55){want=0;legit=true;break}}}
+      /* a crossing in use ahead: stop short of it, the way drivers give way at a zebra or on a green man */
+      if(XA.length&&ny<1)for(const X of XA){const dx=X.x-p.x,dz=X.z-p.z;if(Math.abs(dx)>34||Math.abs(dz)>34)continue;if(Math.abs(fx*X.tx+fz*X.tz)<.6)continue;const al=dx*fx+dz*fz;
+        if(al-n.hw<1.2||al>32||Math.abs(dx*fz-dz*fx)>X.hw+1)continue;const c=Math.sqrt(2*4.2*Math.max(0,al-n.hw-2.2));if(c<want){want=c;if(c<.3)legit=true}}
       if(blk&&want<.3){if(blk.legit)legit=true}
       /* service vehicles get called out now and then: lights on, faster, through the reds */
       if(n.kind&&n.kind!=='van'&&n.kind!=='garbage'){n.rt-=dt;if(n.rt<=0){if(n.resp>0){n.resp=0;n.rt=40+Math.random()*70}else{n.resp=1;n.rt=30+Math.random()*40}}}
@@ -2398,22 +2402,90 @@ async function buildExterior(THREE,{renderer,low}){
 
   /* walkers' graph: every junction, every street end and the lane past the library */
   const PN=[],PE=[];
+  /* the library lane, sampled every 10 m, with a node wherever it crosses a street so walkers meet a crossing there */
+  const RX=[],RWK=(()=>{const L=road.getLength(),n=Math.max(2,Math.round(L/10)),o=[];for(let i=0;i<=n;i++){const p=road.getPointAt(i/n);o.push([p.x,p.z])}o[0]=[RP[0].x,RP[0].z];o[n]=[RP[RP.length-1].x,RP[RP.length-1].z];
+    const hs=o.map(()=>[]),add=(i,t,p)=>{if(RX.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<1))return;p.x=1;hs[i].push([t,p]);RX.push(p)};
+    for(let i=1;i<o.length;i++){const a=o[i-1],b=o[i],ex=b[0]-a[0],ez=b[1]-a[1],L2=ex*ex+ez*ez;for(const s of TR){const fx=s[2]-s[0],fz=s[3]-s[1],dn=ex*fz-ez*fx;
+        for(const e of[[s[0],s[1]],[s[2],s[3]]]){const t=((e[0]-a[0])*ex+(e[1]-a[1])*ez)/L2;if(t<=0||t>=1)continue;if(Math.hypot(a[0]+ex*t-e[0],a[1]+ez*t-e[1])<3&&Math.hypot(e[0]-o[0][0],e[1]-o[0][1])>1&&Math.hypot(e[0]-o[n][0],e[1]-o[n][1])>1)add(i,t,[e[0],e[1]])}
+        if(Math.abs(dn)<1e-9)continue;const t=((s[0]-a[0])*fz-(s[1]-a[1])*fx)/dn,u=((s[0]-a[0])*ez-(s[1]-a[1])*ex)/dn;if(t>.02&&t<.98&&u>.02&&u<.98)add(i,t,[a[0]+ex*t,a[1]+ez*t])}}
+    const out=[];for(let i=0;i<o.length;i++){hs[i].sort((p,q)=>p[0]-q[0]);for(const[,p]of hs[i])out.push(p);out.push(o[i])}
+    return out.filter((p,i)=>p.x||i===0||i===out.length-1||!out.some(q=>q.x&&Math.hypot(q[0]-p[0],q[1]-p[1])<4))})();
   const pnAt=(x,z)=>{for(let i=0;i<PN.length;i++)if(Math.abs(PN[i].x-x)<.7&&Math.abs(PN[i].z-z)<.7)return i;PN.push({x,z,e:[]});return PN.length-1};
   const pedge=(a,b,w)=>{if(a===b)return;const A=PN[a],B=PN[b],L=Math.hypot(B.x-A.x,B.z-A.z);if(L<1)return;const k=PE.length;PE.push({a,b,L,w,tx:(B.x-A.x)/L,tz:(B.z-A.z)/L});A.e.push([b,k]);B.e.push([a,k])};
-  {const P0=[...JN.map(j=>[j.x,j.z]),...TR.flatMap(([a,b,c,d])=>[[a,b],[c,d]]),[RP[RP.length-1].x,RP[RP.length-1].z]];
+  {const P0=[...JN.map(j=>[j.x,j.z]),...TR.flatMap(([a,b,c,d])=>[[a,b],[c,d]]),[RP[RP.length-1].x,RP[RP.length-1].z],...RX];
    for(const s of TR){const[a,b,c,d]=s,L=Math.hypot(c-a,d-b),tx=(c-a)/L,tz=(d-b)/L;const on=P0.filter(([x,z])=>segD(x,z,s)<.7).map(([x,z])=>[(x-a)*tx+(z-b)*tz,pnAt(x,z)]).sort((p,q)=>p[0]-q[0]);
      for(let i=1;i<on.length;i++)pedge(on[i-1][1],on[i][1],6.9)}
-   for(let i=1;i<RP.length;i++)pedge(pnAt(RP[i-1].x,RP[i-1].z),pnAt(RP[i].x,RP[i].z),6.2)}
-  function pNear(x,z){let b=0,bd=1e18;for(let i=0;i<PN.length;i++){const d=(PN[i].x-x)**2+(PN[i].z-z)**2;if(d<bd){bd=d;b=i}}return b}
-  function pPath(s,g){if(s===g)return[s];const n=PN.length,gs=new Float64Array(n).fill(1e18),from=new Int32Array(n).fill(-1),done=new Uint8Array(n),open=[s];gs[s]=0;const H=i=>Math.hypot(PN[i].x-PN[g].x,PN[i].z-PN[g].z);
-    while(open.length){let bi=0,bf=1e18;for(let k=0;k<open.length;k++){const f=gs[open[k]]+H(open[k]);if(f<bf){bf=f;bi=k}}const c=open[bi];open.splice(bi,1);if(c===g)break;if(done[c])continue;done[c]=1;
-      for(const[nb,e]of PN[c].e){const v=gs[c]+PE[e].L;if(v<gs[nb]){gs[nb]=v;from[nb]=c;open.push(nb)}}}
-    if(from[g]<0)return[s];const p=[g];for(let c=g;c!==s;){c=from[c];p.push(c)}return p.reverse()}
-  const ewOf=(a,b)=>{for(const[nb,e]of PN[a].e)if(nb===b)return PE[e].w;return 6.9};
-  /* turn a node path into kerbside waypoints: walk on the left, cross at the corners */
-  function pWay(nodes,out){for(let i=0;i+1<nodes.length;i++){const A=PN[nodes[i]],B=PN[nodes[i+1]],w=ewOf(nodes[i],nodes[i+1]),L=Math.hypot(B.x-A.x,B.z-A.z),dx=(B.x-A.x)/L,dz=(B.z-A.z)/L,lx=dz,lz=-dx,m=Math.min(7,L*.45);
-      out.push(A.x+dx*m+lx*w,A.z+dz*m+lz*w,B.x-dx*m+lx*w,B.z-dz*m+lz*w);
-      if(i+2<nodes.length){const C=PN[nodes[i+2]],L2=Math.hypot(C.x-B.x,C.z-B.z),ex=(C.x-B.x)/L2,ez=(C.z-B.z)/L2;if(dx*ex+dz*ez<.7){const w2=ewOf(nodes[i+1],nodes[i+2]);out.push(B.x+lx*w+ez*w2,B.z+lz*w-ex*w2)}}}return out}
+   for(let i=1;i<RWK.length;i++)pedge(pnAt(RWK[i-1][0],RWK[i-1][1]),pnAt(RWK[i][0],RWK[i][1]),4.8)}
+  /* walkers keep to the pavements and cross only at crossings. Every node gets a slot at the end of each pavement, two per street end;
+     slots join along a pavement, round a corner, or across the road at a crossing. Junction crossings are zebras with green-man signals. */
+  const PS=[],PX=[],PG=[];XA=[];
+  const RDS=[...TR.map(([a,b,c,d])=>[a,b,c,d,5.1]),...RWK.slice(1).map((p,i)=>[RWK[i][0],RWK[i][1],p[0],p[1],3.6])];
+  const ssd=(ax,az,bx,bz,r)=>{const o=(px,pz,qx,qz,sx,sz)=>(qx-px)*(sz-pz)-(qz-pz)*(sx-px);const d1=o(ax,az,bx,bz,r[0],r[1]),d2=o(ax,az,bx,bz,r[2],r[3]),d3=o(r[0],r[1],r[2],r[3],ax,az),d4=o(r[0],r[1],r[2],r[3],bx,bz);
+    if(d1*d2<0&&d3*d4<0)return 0;return Math.min(segD(r[0],r[1],[ax,az,bx,bz]),segD(r[2],r[3],[ax,az,bx,bz]),segD(ax,az,r),segD(bx,bz,r))};
+  function crossRoad(ax,az,bx,bz,sh=0){for(const r of RDS){const h=r[4]-sh;if(Math.max(ax,bx)<Math.min(r[0],r[2])-h||Math.min(ax,bx)>Math.max(r[0],r[2])+h||Math.max(az,bz)<Math.min(r[1],r[3])-h||Math.min(az,bz)>Math.max(r[1],r[3])+h)continue;if(ssd(ax,az,bx,bz,r)<h)return true}return false}
+  {for(let i=0;i<PN.length;i++){const N=PN[i];const ar=N.e.map(([nb,k])=>{const E=PE[k],f=E.a===i?1:-1;return{k,nb,tx:E.tx*f,tz:E.tz*f,w:E.w,L:E.L}}).sort((p,q)=>Math.atan2(p.tz,p.tx)-Math.atan2(q.tz,q.tx));
+     const d=ar.length;N.ty=d>=3?'J':d===2?(ar[0].tx*ar[1].tx+ar[0].tz*ar[1].tz<-.97?'line':'bend'):'end';N.ar=ar;
+     const mw=Math.max(...ar.map(r=>r.w));for(const r of ar)r.m=N.ty==='J'?(mw>6.5?7.75:6.2):N.ty==='bend'?mw:N.ty==='end'?1.5:0}
+   for(let k=0;k<PE.length;k++){const E=PE[k],ra=PN[E.a].ar.find(r=>r.k===k),rb=PN[E.b].ar.find(r=>r.k===k),t=ra.m+rb.m;if(t>E.L*.9){ra.m*=E.L*.9/t;rb.m*=E.L*.9/t}}
+   for(let i=0;i<PN.length;i++){const N=PN[i];for(const r of N.ar){const m=r.m;r.sl={};
+       for(const s of[1,-1]){const id=PS.length;PS.push({id,n:i,r,s,x:N.x+r.tx*m+r.tz*s*r.w,z:N.z+r.tz*m-r.tx*s*r.w,g:[]});r.sl[s]=id}}}
+   const link=(a,b,c,k,ref)=>{PS[a].g.push([b,c,k,ref]);PS[b].g.push([a,c,k,ref])},dst=(a,b)=>Math.hypot(PS[a].x-PS[b].x,PS[a].z-PS[b].z);
+   for(let k=0;k<PE.length;k++){const E=PE[k],ra=PN[E.a].ar.find(r=>r.k===k),rb=PN[E.b].ar.find(r=>r.k===k);
+     for(const s of[1,-1]){const a=ra.sl[s],b=rb.sl[-s];link(a,b,dst(a,b),0,null);PG.push({a,b,ax:PS[a].x,az:PS[a].z,bx:PS[b].x,bz:PS[b].z})}}
+   for(let i=0;i<PN.length;i++){const N=PN[i],ar=N.ar,d=ar.length;
+     if(d>=2)for(let q=0;q<d;q++){const A=ar[q],B=ar[(q+1)%d],C={n:i,A,B},p=cornerPt(C,0),a=A.sl[-1],b=B.sl[1];link(a,b,Math.hypot(PS[a].x-p[0],PS[a].z-p[1])+Math.hypot(PS[b].x-p[0],PS[b].z-p[1]),1,C)}
+     if(N.ty!=='line')for(const r of ar){const hw=r.w>6.5?5:3.5,X={n:i,x:N.x+r.tx*r.m,z:N.z+r.tz*r.m,tx:r.tx,tz:r.tz,hw,L:2*hw+1.1,ax:Math.abs(r.tx)>.98?0:Math.abs(r.tz)>.98?1:-1,zeb:N.ty==='J',J:undefined,on:0};
+       PX.push(X);link(r.sl[1],r.sl[-1],2*r.w+(N.ty==='J'?9:24),2,X)}}}
+  /* the inside corner where two pavements meet, for a walker dw metres further from the kerb than the middle of the pavement */
+  function cornerPt(C,dw){const N=PN[C.n],A=C.A,B=C.B,ax=-A.tz,az=A.tx,bx=B.tz,bz=-B.tx,wa=A.w+dw*A.w/6.9,wb=B.w+dw*B.w/6.9,det=ax*bz-az*bx;
+    let px,pz;if(Math.abs(det)<.08){px=ax*wa;pz=az*wa}else{px=(wa*bz-az*wb)/det;pz=(ax*wb-bx*wa)/det}const l=Math.hypot(px,pz),cap=3*Math.max(wa,wb);if(l>cap){px*=cap/l;pz*=cap/l}return[N.x+px,N.z+pz]}
+  const PGG=new Map(),pgk=(x,z)=>Math.floor(x/30)*4096+Math.floor(z/30);
+  PG.forEach((g,ix)=>{for(let cx=Math.floor((Math.min(g.ax,g.bx)-14)/30);cx<=Math.floor((Math.max(g.ax,g.bx)+14)/30);cx++)for(let cz=Math.floor((Math.min(g.az,g.bz)-14)/30);cz<=Math.floor((Math.max(g.az,g.bz)+14)/30);cz++){const k=cx*4096+cz;let l=PGG.get(k);if(!l)PGG.set(k,l=[]);l.push(ix)}});
+  function pSeg(x,z){const l=PGG.get(pgk(x,z));let best=null,bd=1e18;for(const ix of(l&&l.length?l:PG.keys())){const g=PG[ix],dx=g.bx-g.ax,dz=g.bz-g.az,L2=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((x-g.ax)*dx+(z-g.az)*dz)/L2)),px=g.ax+dx*t,pz=g.az+dz*t,d=(px-x)**2+(pz-z)**2;
+      if(d<bd){bd=d;best={g,px,pz}}}return best}
+  const sPos=(id,dw,jt)=>{const S=PS[id],N=PN[S.n],r=S.r,w=r.w+dw*r.w/6.9,m=r.m+(PN[S.n].ty==='J'?jt:0);return[N.x+r.tx*m+r.tz*S.s*w,N.z+r.tz*m-r.tx*S.s*w]};
+  const outN=id=>{const S=PS[id];return[S.r.tz*S.s,-S.r.tx*S.s]};
+  let PGs=null,PFr,PFe,PDn;const PH=[];
+  /* the best way on foot from (sx,sz) to (tx,tz): pavements, corners and crossings; crossing marks land in xo by waypoint index */
+  function pRoute(sx,sz,tx,tz,out,xo,dw,jt){const S=pSeg(sx,sz),T=pSeg(tx,tz);if(!S||!T)return false;const n=PS.length,NS=n,NT=n+1;
+    if(!PGs){PGs=new Float64Array(n+2);PFr=new Int32Array(n+2);PFe=new Array(n+2);PDn=new Uint8Array(n+2)}PGs.fill(1e18);PFr.fill(-1);PDn.fill(0);PH.length=0;
+    const H=i=>i===NT?0:Math.hypot(PS[i].x-T.px,PS[i].z-T.pz)*.98;
+    const push=(i,f)=>{PH.push([f,i]);let c=PH.length-1;while(c>0){const p=(c-1)>>1;if(PH[p][0]<=PH[c][0])break;[PH[p],PH[c]]=[PH[c],PH[p]];c=p}};
+    const pop=()=>{const top=PH[0],last=PH.pop();if(PH.length){PH[0]=last;let c=0;for(;;){const l=c*2+1,r=l+1;let m=c;if(l<PH.length&&PH[l][0]<PH[m][0])m=l;if(r<PH.length&&PH[r][0]<PH[m][0])m=r;if(m===c)break;[PH[m],PH[c]]=[PH[c],PH[m]];c=m}}return top};
+    const relax=(u,v,c,e)=>{const g=PGs[u]+c;if(g<PGs[v]){PGs[v]=g;PFr[v]=u;PFe[v]=e;push(v,g+H(v))}};
+    PGs[NS]=0;push(NS,0);
+    while(PH.length){const[,u]=pop();if(PDn[u])continue;PDn[u]=1;if(u===NT)break;
+      if(u===NS){for(const id of[S.g.a,S.g.b])relax(NS,id,Math.hypot(PS[id].x-S.px,PS[id].z-S.pz),null);if(S.g===T.g)relax(NS,NT,Math.hypot(S.px-T.px,S.pz-T.pz),null);continue}
+      for(const[v,c,k,ref]of PS[u].g)relax(u,v,c,k?[k,ref]:null);
+      if(u===T.g.a||u===T.g.b)relax(u,NT,Math.hypot(PS[u].x-T.px,PS[u].z-T.pz),null)}
+    if(PFr[NT]<0)return false;const path=[];for(let v=NT;v!==NS;v=PFr[v])path.push(v);path.reverse();
+    const put0=(x,z)=>{const L=out.length;if(L>=2&&Math.abs(out[L-2]-x)<.15&&Math.abs(out[L-1]-z)<.15)return;out.push(x,z)};
+    const put=(x,z)=>{const L=out.length,ax=L?out[L-2]:sx,az=L?out[L-1]:sz;legX(ax,az,x,z,out,xo);put0(x,z)};
+    {const[ox,oz]=outN(S.g.a);put(S.px+ox*dw,S.pz+oz*dw)}
+    let u=NS;for(const v of path){const e=PFe[v];
+      if(v===NT){const[ox,oz]=outN(T.g.a);put(T.px+ox*dw,T.pz+oz*dw)}
+      else if(e&&e[0]===1){const p=cornerPt(e[1],dw);put(p[0],p[1]);const q=sPos(v,dw,jt);put(q[0],q[1])}
+      else if(e&&e[0]===2){const X=e[1],su=PS[u].s,sv=PS[v].s,k=X.hw+.55,nx=X.tz,nz=-X.tx,cx=X.x+X.tx*(PN[X.n].ty==='J'?jt:0),cz=X.z+X.tz*(PN[X.n].ty==='J'?jt:0);
+        put(cx+nx*su*k,cz+nz*su*k);out.push(cx+nx*sv*k,cz+nz*sv*k);xo[(out.length>>1)-1]=X;const q=sPos(v,dw,jt);put(q[0],q[1])}
+      else{const q=sPos(v,dw,jt);put(q[0],q[1])}u=v}
+    out.push(tx,tz);return true}
+  /* a pavement leg that runs over a lane (where the library lane cuts across a street corner, or out to a spot in the road) becomes a crossing too */
+  function legX(ax,az,bx,bz,out,xo){const L=Math.hypot(bx-ax,bz-az);if(L<.3||!crossRoad(ax,az,bx,bz,.15))return;
+    for(const r of RDS){if(ssd(ax,az,bx,bz,r)>=r[4]-.15)continue;const n=Math.ceil(L/.25),k=r[4]+.5;let t0=-1,t1=-1;for(let i=0;i<=n;i++){const t=i/n,x=ax+(bx-ax)*t,z=az+(bz-az)*t;if(segD(x,z,r)<k){if(t0<0)t0=t;t1=t}}if(t0<0)continue;
+      const ex=ax+(bx-ax)*t0,ez=az+(bz-az)*t0,fx=ax+(bx-ax)*t1,fz=az+(bz-az)*t1,key=RDS.indexOf(r)+':'+Math.round((ex+fx)/4)+','+Math.round((ez+fz)/4);let X=PXT.get(key);
+      if(!X){const dx=r[2]-r[0],dz=r[3]-r[1],l=Math.hypot(dx,dz)||1;X={n:-1,x:(ex+fx)/2,z:(ez+fz)/2,tx:dx/l,tz:dz/l,hw:r[4],L:Math.hypot(fx-ex,fz-ez)+.6,ax:-1,zeb:false,J:null,on:0};PXT.set(key,X)}
+      const Lo=out.length;if(!(Lo>=2&&Math.abs(out[Lo-2]-ex)<.15&&Math.abs(out[Lo-1]-ez)<.15))out.push(ex,ez);out.push(fx,fz);xo[(out.length>>1)-1]=X;return}}
+  /* may this walker step off the kerb now? signals where there are any, otherwise a gap in the traffic */
+  const redLeft=(J,ax)=>{const c=(sgT+J.off)%26,o=ax?c-13<0?c+13:c-13:c;return o>=13?26-o:0};
+  function pCan(a,X,dt){a.wq=(a.wq||0)+dt;const N=PN[X.n];
+    if(X.J===undefined)X.J=X.ax<0?null:(SJ.find(J=>Math.abs(J.x-N.x)<.7&&Math.abs(J.z-N.z)<.7)||null);
+    const need=X.L/Math.max(a.spd,1.45)+.6;
+    if(sigOn&&X.J){const ok=sigPh(X.J,X.ax)===0&&redLeft(X.J,X.ax)>need;if(ok)a.wq=0;return ok}
+    if((a.wc=(a.wc||0)-dt)>0)return false;a.wc=.3;
+    if(a.wq<40){for(const n of NPC){if(n.off||(n.y||0)>1.5)continue;const dx=X.x-n.p.x,dz=X.z-n.p.z;if(Math.abs(dx)>42||Math.abs(dz)>42)continue;const d=Math.hypot(dx,dz);if(d<X.hw+3.5)return false;
+        const al=dx*n.fx+dz*n.fz;if(al>0&&al/Math.max(n.spd,.4)<need+2&&Math.abs(dx*n.fz-dz*n.fx)<X.hw+5)return false}
+      if(ppos.on&&!ppos.w&&!ppos.rd&&Math.hypot(ppos.x-X.x,ppos.z-X.z)<(ppos.v>3?32:9))return false}
+    a.wq=0;return true}
 
   /* places: front doors, stalls, seats */
   const SPOT={home:[],work:[],shop:[],any:[]};
@@ -2456,9 +2528,23 @@ async function buildExterior(THREE,{renderer,low}){
    for(const m of[pI,aI,hI]){m.castShadow=!low}}
   const sgGrid=new Map(),sgk=(x,z)=>Math.floor(x/40)*1000+Math.floor(z/40);for(const J of SJ)for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const k=Math.floor(J.x/40+a)*1000+Math.floor(J.z/40+b);let l=sgGrid.get(k);if(!l)sgGrid.set(k,l=[]);l.push(J)}
   let sgT=0;const sigPh=(J,ax)=>{const c=(sgT+J.off)%26,o=ax?c-13<0?c+13:c-13:c;return o<10.5?2:o<13?1:0};/* 2 go, 1 amber, 0 stop */
+  /* zebra crossings on every junction arm, and a walk signal at each end of the ones the lights control */
+  const PSIG=[];let psR=null,psG=null;
+  {const ZS=[];for(const X of PX){if(!X.zeb)continue;const nx=X.tz,nz=-X.tx,n=Math.floor((2*X.hw-1.2)/1.1)+1,ry=Math.atan2(X.tx,X.tz);for(let k=0;k<n;k++){const o=-(n-1)*.55+k*1.1;ZS.push([X.x+nx*o,X.z+nz*o,ry])}
+     const N=PN[X.n];X.J=X.ax<0?null:(SJ.find(J=>Math.abs(J.x-N.x)<.7&&Math.abs(J.z-N.z)<.7)||null);if(!X.J)continue;
+     for(const s of[1,-1]){const px=X.x-X.tx*2.1+nx*s*(X.hw+.55),pz=X.z-X.tz*2.1+nz*s*(X.hw+.55);if(colAt(px,pz,.12))continue;PSIG.push({X,x:px,z:pz,ry:Math.atan2(-s*nx,-s*nz)})}}
+   const zm=new THREE.MeshStandardMaterial({color:'#ecebe4',roughness:.8,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8});
+   const zi=new THREE.InstancedMesh(new THREE.PlaneGeometry(.55,3).rotateX(-Math.PI/2),zm,Math.max(1,ZS.length));zi.count=ZS.length;ZS.forEach((p,i)=>{q4.setFromAxisAngle(Y,p[2]);m4.compose(_v.set(p[0],.053,p[1]),q4,one);zi.setMatrixAt(i,m4)});zi.receiveShadow=!low;zi.userData.dyn=1;scene.add(zi);
+   const n=PSIG.length;if(n){const mk=(g,m)=>{const x=new THREE.InstancedMesh(g,m,n);x.userData.dyn=1;scene.add(x);return x};
+     const post=new THREE.CylinderGeometry(.045,.05,2.55,8).translate(0,1.275,0),head=new THREE.BoxGeometry(.3,.62,.2).translate(0,2.2,0),lamp=new THREE.PlaneGeometry(.2,.22);
+     const pI=mk(post,dark),hI=mk(head,dark);psR=mk(lamp.clone().translate(0,2.36,.102),new THREE.MeshBasicMaterial({color:'#fff',fog:true}));psG=mk(lamp.clone().translate(0,2.06,.102),new THREE.MeshBasicMaterial({color:'#fff',fog:true}));
+     PSIG.forEach((s,i)=>{q4.setFromAxisAngle(Y,s.ry);m4.compose(_v.set(s.x,0,s.z),q4,one);for(const m of[pI,hI,psR,psG])m.setMatrixAt(i,m4)});pI.castShadow=hI.castShadow=!low}}
+  const PW_R=new THREE.Color('#ff4b2e'),PW_G=new THREE.Color('#e9fff4'),PW_OFF=new THREE.Color('#1b1d1f');
   const C_ON={r:new THREE.Color('#ff3a2a'),a:new THREE.Color('#ffb21a'),g:new THREE.Color('#2bff8a')},C_OFF=new THREE.Color('#202325');
   function sigStep(dt){sgT+=dt;SIG.forEach((s,i)=>{const p=sigOn?sigPh(s.J,s.ax):-1;sgR.setColorAt(i,p===0?C_ON.r:C_OFF);sgA.setColorAt(i,p===1?C_ON.a:C_OFF);sgG.setColorAt(i,p===2?C_ON.g:C_OFF)});
-    for(const m of[sgR,sgA,sgG])if(m.instanceColor)m.instanceColor.needsUpdate=true}
+    for(const m of[sgR,sgA,sgG])if(m.instanceColor)m.instanceColor.needsUpdate=true;
+    if(psR){const bl=(sgT*2.2)%1<.55;PSIG.forEach((s,i)=>{const X=s.X;let r=0,g=0;if(sigOn){if(sigPh(X.J,X.ax)===0){const rl=redLeft(X.J,X.ax);g=rl>5||bl?1:0}else r=1}
+      psR.setColorAt(i,r?PW_R:PW_OFF);psG.setColorAt(i,g?PW_G:PW_OFF)});psR.instanceColor.needsUpdate=psG.instanceColor.needsUpdate=true}}
   /* how fast may this car go, given the light ahead */
   function sigCap(n,fx,fz){if(!sigOn)return 99;const l=sgGrid.get(sgk(n.p.x,n.p.z));if(!l)return 99;for(const J of l){const dx=J.x-n.p.x,dz=J.z-n.p.z,al=dx*fx+dz*fz,la=Math.abs(dx*fz-dz*fx);
       if(al<10.5||al>26||la>5.5)continue;const ph=sigPh(J,Math.abs(fx)>Math.abs(fz)?0:1);if(ph===2)return 99;if(ph===1&&al<15)return 99;return Math.max(0,(al-12.5)*.9)}return 99}
@@ -2696,7 +2782,10 @@ async function buildExterior(THREE,{renderer,low}){
       case'Child':return{k:'follow',p:{x:a.x,z:a.z},t:5,s:'Out with '+(a.kid?a.kid.name:'family')};
       default:{if(!between(h,8.5,23))return home();if(h>=19)return treat()||(r3()<.5?sitAt(r3()<.5?'plaza':'park','Out for the evening',q3(20,45)):wander('Out for the evening'));
         return treat()||(r3()<.35?sitAt(r3()<.5?'park':'plaza',r3()<.5?'Sitting in Central Park':'People-watching at the plaza',q3(20,45)):wander())}}}
-  function go(a,tx,tz){a.wp.length=0;a.wi=0;const s=pNear(a.x,a.z),g=pNear(tx,tz);if(s!==g&&Math.hypot(tx-a.x,tz-a.z)>30)pWay(pPath(s,g),a.wp);a.wp.push(tx,tz)}
+  function go(a,tx,tz){a.wp.length=0;a.wi=0;a.cg=-1;a.wq=0;if(a.wt){a.wt=0}if(a.xg){a.xg.on=Math.max(0,a.xg.on-1);a.xg=null;a.spd=a.sp0||a.spd}if(!a.wx)a.wx=[];a.wx.length=0;
+    if(a.dw==null){a.dw=(Math.random()-.45)*1.5;a.jt=(Math.random()-.5)*2}
+    if(Math.hypot(tx-a.x,tz-a.z)<35&&!crossRoad(a.x,a.z,tx,tz)){a.wp.push(tx,tz);return}
+    if(!pRoute(a.x,a.z,tx,tz,a.wp,a.wx,a.dw,a.jt))a.wp.push(tx,tz)}
   const POSEK={carry:3,sweep:2,ride:6};
   function startPlan(a){if(a.kid){a.st='follow';a.act='Out with '+a.kid.name;return}const P=plan(a);a.P=P;a.act=P.s;a.hid=0;a.mv=P.k==='roll'?0:1;a.pose=POSEK[P.k]||0;if(P.k==='jog')a.mv=2;
     const tgt=P.seat?{x:P.seat.x+Math.sin(P.seat.ry)*.15,z:P.seat.z+Math.cos(P.seat.ry)*.15}:P.p;if(P.seat)P.seat.busy=1,a.seat=P.seat;a.st='walk';
@@ -2719,7 +2808,7 @@ async function buildExterior(THREE,{renderer,low}){
   const canMove=(a,i)=>!a.off&&!a.ctl&&!a.kid&&i!==watchI&&!ROLE[a.ro].bound&&!/Teacher|Medic|Shopkeeper/.test(ROLE[a.ro].n);
   function focusAt(){FRU.setFromProjectionMatrix(_fm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));FOC.x=cam.position.x;FOC.z=cam.position.z;cam.getWorldDirection(_v);const l=Math.hypot(_v.x,_v.z)||1;FOC.fx=_v.x/l;FOC.fz=_v.z/l;if(INSIDE.on){FOC.x=INSIDE.x;FOC.z=INSIDE.z}}
   function relocate(a,lo,hi,hide){for(let k=0;k<30;k++){const s=pk3(SPOT.any),dx=s.x-FOC.x,dz=s.z-FOC.z,d=Math.hypot(dx,dz);if(d<lo||d>hi)continue;let door=0;if(hide&&d<118){_fs.center.set(s.x,1,s.z);if(FRU.intersectsSphere(_fs)){if(!s.bld||d<20||doorN<1)continue;door=1;doorN--}else if(r3()>32/d)continue}else if(!hide&&r3()>26/d)continue;
-      if(a.seat){a.seat.busy=0;a.seat=null}a.x=s.x;a.z=s.z;a.wp.length=0;a.wi=0;a.loc=1;a.home=nearPick(SPOT.home.length?SPOT.home:BLDS,s.x,s.z,260)||a.home;a.work=nearPick(SPOT.work.length?SPOT.work:BLDS,s.x,s.z,260)||a.work;
+      if(a.seat){a.seat.busy=0;a.seat=null}a.x=s.x;a.z=s.z;a.wp.length=0;a.wi=0;a.wt=0;if(a.xg){a.xg.on=Math.max(0,a.xg.on-1);a.xg=null;a.spd=a.sp0||a.spd}a.loc=1;a.home=nearPick(SPOT.home.length?SPOT.home:BLDS,s.x,s.z,260)||a.home;a.work=nearPick(SPOT.work.length?SPOT.work:BLDS,s.x,s.z,260)||a.work;
       if(door){a.x=s.dx;a.z=s.dz}a.hid=0;a.st='idle';if(a.child){a.child.x=a.x+.6;a.child.z=a.z}return true}return false}
   function recycle(dt){recT+=dt;if(recT<.15)return;recT=0;focusAt();const RF=low?140:170;let n=0,lim=low?6:14;doorN=low?1:2;
     for(let c=0;c<AG.length&&n<lim;c++){recI=(recI+1)%AG.length;const a=AG[recI];if(recI>=pplOn||!canMove(a,recI))continue;const d=Math.hypot(a.x-FOC.x,a.z-FOC.z);if(d<RF)continue;if(relocate(a,12,RF-15,true))n++}}
@@ -2732,8 +2821,12 @@ async function buildExterior(THREE,{renderer,low}){
       if(a.ctl){continue}
       if(a.kid){const p=a.kid;if(p.off){a.hid=1}else{const sx=Math.cos(p.ry),sz=-Math.sin(p.ry);a.x=p.x+sx*.62-Math.sin(p.ry)*.05;a.z=p.z+sz*.62-Math.cos(p.ry)*.05;a.ry=p.ry;a.hid=p.hid;a.mv=p.mv;a.pose=p.pose===1||p.pose===4||p.pose>4?0:p.pose===3?0:p.pose;a.st=p.st==='walk'?'walk':'do';a.act=p.ctl?'Waiting for '+p.name:'Out with '+p.name}}
       else if(a.st==='idle'){startPlan(a)}
-      else if(a.st==='walk'){let step=a.spd*dt;while(step>0&&a.wi<a.wp.length){const tx=a.wp[a.wi],tz=a.wp[a.wi+1],dx=tx-a.x,dz=tz-a.z,d=Math.hypot(dx,dz);if(d<.05){a.wi+=2;continue}
+      else if(a.st==='walk'){let step=a.spd*dt;while(step>0&&a.wi<a.wp.length){const tx=a.wp[a.wi],tz=a.wp[a.wi+1],dx=tx-a.x,dz=tz-a.z,d=Math.hypot(dx,dz);
+          const X=a.wx&&a.wx[a.wi>>1];if(X&&a.cg!==a.wi){if(!pCan(a,X,dt)){if(!a.wt){a.wt=1;a.mv0=a.mv;a.mv=0}if(d>.05)a.ry=Math.atan2(dx,dz);break}
+            a.cg=a.wi;a.xg=X;X.on++;a.sp0=a.spd;a.spd=Math.max(a.spd,1.45);step=Math.max(step,a.spd*dt);if(a.wt){a.wt=0;a.mv=a.mv0||1}}
+          if(d<.05){a.wi+=2;continue}
           const s=Math.min(step,d);a.x+=dx/d*s;a.z+=dz/d*s;step-=s;a.ry=Math.atan2(dx,dz);if(s>=d-1e-6)a.wi+=2}
+        if(a.xg&&a.wi>a.cg){a.xg.on=Math.max(0,a.xg.on-1);a.xg=null;a.spd=a.sp0||a.spd}
         if(a.wi>=a.wp.length)arrive(a)}
       else if(CLK.tm>=a.until){if(a.st==='do'&&a.P&&(a.P.k==='jog'||a.P.k==='sweep')&&CLK.tm<(a.P.end||(a.P.end=a.until+(a.P.k==='jog'?q3(25,50):q3(60,140))))){const sp=nearPick(SPOT.any.filter(s=>a.P.k!=='jog'||!a.loc?true:true),a.x,a.z,160)||pk3(SPOT.any);a.st='walk';a.mv=a.P.k==='jog'?2:1;go(a,sp.x,sp.z)}
         else{a.hid=0;startPlan(a)}}
@@ -2868,7 +2961,7 @@ async function buildExterior(THREE,{renderer,low}){
     a.reset();a.time=c==='walk'||c==='run'||c==='slow'?0:Math.random()*C[c].clip.duration;a.play();if(s.old&&s.old!==a)s.old.stop();s.old=null;
     if(s.cur&&s.cur!==a){if(s.k){s.cur.crossFadeTo(a,.3,false);s.old=s.cur}else s.cur.stop()}s.cur=a;s.k=c}
   /* what a citizen's body is doing, from the same state the instanced crowd shows */
-  function rbState(a,i){const run=a.mv===2,walk=a.st==='walk'||(a.kid&&a.st==='walk');
+  function rbState(a,i){const run=a.mv===2,walk=(a.st==='walk'&&!a.wt)||(a.kid&&a.st==='walk'&&!a.kid.wt);
     if(walk){const sp=a.kid?(a.kid.spd||1.2):(a.spd||1.2);return run||sp>2.6?['run',sp]:[sp<.9?'slow':'walk',sp]}
     switch(a.pose){case 1:return['sit'];case 2:return[a.P&&a.P.k==='garden'?'crouch':'work'];case 4:return['phone'];case 5:return['wave'];case 8:return['dance'];case 9:return['work'];case 3:return['idle']}
     if(a.st==='do'&&a.P&&a.P.k==='watch')return['clap'];return[RBIDLE[(i*31+(a.P?a.P.s.length:0))%RBIDLE.length]]}
@@ -3734,7 +3827,7 @@ async function buildExterior(THREE,{renderer,low}){
   return{scene,cam,update,refl:()=>{try{RFL.draw()}catch(e){RFL.off=true;console.warn('Wet road reflections turned off:',e&&e.message)}},game:{begin,end,tick,reset,cam:()=>{if(G.walk)G.fp=!G.fp;else{G.cm=((G.cm|0)+1)%4;CAMX.sc=null;CAMX.oy=CAMX.op=0}return G.walk?(G.fp?'first person':'over the shoulder'):['close chase','far chase','front view','street cameras'][G.cm]},lookBack:v=>{CAMX.back=v?1:0},camx:CAMX,lampMode:()=>lampMode,map,G,walk:toggleWalk,look,travel,visit,visited:VIS,hubs:HUBS,
     clock:CLK,setClock,setSpeed:s=>{CLK.sp=s},setWeather,setTraffic:f=>{trafF=f;return setTraffic(f)},setCrowd,signals:o=>{sigOn=o},transit:(m,b,mt=true)=>{mgOn=m;busOn=b;mtOn=mt;setTraffic(trafF)},lamps:m=>{lampMode=m;lightAt(CLK.h)},
     life:{cloud:{H:CLOUDH,out:cloudOut,in:cloudIn,raceBests},CHARS,LOOKS,PICKS:RBPICK,VEH,HOMES,DEAL,HQ,LIMIT,CAMS,newGame,applyAll,buyCar,sellCar,setCar,buyHome,rentHome,moveIn,endRent,sleep,hqPay,owned,homeOf,vehOf,chOf,route:(x,z,n)=>{LIFE.route=x==null?null:{x,z,n}},susp:()=>susp()?until(STATS.susp):null,wanted:()=>v4CH.on?v4CH.heat:0,enter:intEnter,leave:intLeave,nap:napHour,studyHome,preview,sndInit,beep,units:()=>v4CH.u.filter(n=>!n.back&&!n.off).map(n=>n.p),slotInfo,useSlot,pickSlot,saveTo,delSlot,exportSave,saveCode,importSave,slot:()=>SLOT,chase:v4CH,int:INT,home:()=>LIFE.home,save:saveStats,applyCar,cond:condOf,repairCost,repair:repairCar,tow:towCar,eat,FOOD,races:raceInfo,raceStart,raceStop,horn,lights:setLights,radio:setRadio,stations:STNS.map(s=>s.n),goals:goalList,gMark},
-    event:cityEvent,watch,takeover,callCar,ride:rideStart,rideToggle,metroFirst:i=>{const S=MNET[i]&&MNET[i].ST[0],T=S&&S.T[0];return T?{n:S.n,x:T.x,z:T.z}:null},mtEta,busFirst:i=>{const s=BUSL[i]&&BUSL[i].S[0];return s?{n:s.n,x:s.B.T.x,z:s.B.T.z}:null},busEta,jobStart,jobStop,study,stats:STATS,hhmm,roles:ROLE,census,find:ro=>{const i=findRole(ro);if(i>=0)watch(i);return i},dbg:{v26:{MNET,MSTA,MTR,MXS,MZ,MCR,MBD,MI,mtEta,mtP,metroD,mtOn:()=>mtOn},v25:{BUSL,BSTOP,BSV,busEta},v24:{RFL,GLW,WX,ENVB},v22:{det:DET,str:STR,trees:()=>TREES&&{n:TREES.n,cnt:TREES.cnt,st:TREES.st,kinds:TREES.kinds}},v21:{DMG:()=>DMG,npcHurt,heroKB:()=>heroKB(),DEB,PUF,wreck},v20:{TG,TL,TY,VT,VF:()=>!!VF,vRelocate,SPRK,LIFE,hero:()=>({body:curBody,heroM,hw:heroCol.hw,CO:[...CO],spin:G.spin,slip:G.slip,vis:hero.body.children.filter(c=>c.visible).length})},v19:{TXS,PLN,SHIPS,FER,XC,FLY,TUN,BUSL,FARE,yAt,BOARD,stationAt},v17:{renderer,chaseStart,chaseEnd,IX,IZ,CAMX,carCam,colAt,COL,RIV,INT,INSIDE,sun,hemi,lightAt,intStep,BRI,camBlock,bonnet,STATS},RG,gather,nearL:()=>near,hit,hN,W,ppos,AG,SIG,PN,PE,SPOT,SEAT,STALL,NPC,TRAINS,BOARD,WX,EVT,SITES,CARTS,BUSK,POSTS,FIRE,PARKW,FOC}}}}
+    event:cityEvent,watch,takeover,callCar,ride:rideStart,rideToggle,metroFirst:i=>{const S=MNET[i]&&MNET[i].ST[0],T=S&&S.T[0];return T?{n:S.n,x:T.x,z:T.z}:null},mtEta,busFirst:i=>{const s=BUSL[i]&&BUSL[i].S[0];return s?{n:s.n,x:s.B.T.x,z:s.B.T.z}:null},busEta,jobStart,jobStop,study,stats:STATS,hhmm,roles:ROLE,census,find:ro=>{const i=findRole(ro);if(i>=0)watch(i);return i},dbg:{v28:{PN,PE,PS,PX,PG,PSIG,RDS,AG,crossRoad,pRoute,pSeg,go:(i,x,z)=>go(AG[i],x,z),sigPh,redLeft,SJ,sgT:()=>sgT,NPC,ROLE},v26:{MNET,MSTA,MTR,MXS,MZ,MCR,MBD,MI,mtEta,mtP,metroD,mtOn:()=>mtOn},v25:{BUSL,BSTOP,BSV,busEta},v24:{RFL,GLW,WX,ENVB},v22:{det:DET,str:STR,trees:()=>TREES&&{n:TREES.n,cnt:TREES.cnt,st:TREES.st,kinds:TREES.kinds}},v21:{DMG:()=>DMG,npcHurt,heroKB:()=>heroKB(),DEB,PUF,wreck},v20:{TG,TL,TY,VT,VF:()=>!!VF,vRelocate,SPRK,LIFE,hero:()=>({body:curBody,heroM,hw:heroCol.hw,CO:[...CO],spin:G.spin,slip:G.slip,vis:hero.body.children.filter(c=>c.visible).length})},v19:{TXS,PLN,SHIPS,FER,XC,FLY,TUN,BUSL,FARE,yAt,BOARD,stationAt},v17:{renderer,chaseStart,chaseEnd,IX,IZ,CAMX,carCam,colAt,COL,RIV,INT,INSIDE,sun,hemi,lightAt,intStep,BRI,camBlock,bonnet,STATS},RG,gather,nearL:()=>near,hit,hN,W,ppos,AG,SIG,PN,PE,SPOT,SEAT,STALL,NPC,TRAINS,BOARD,WX,EVT,SITES,CARTS,BUSK,POSTS,FIRE,PARKW,FOC}}}}
 
 
 async function start(){

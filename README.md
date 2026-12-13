@@ -104,6 +104,7 @@ About 120 vehicles drive the city on desktop and about 50 on phones: cars, taxis
 - **Crashes:** a hit depends on the mass of both vehicles. A truck shoves you aside and an e-bike barely slows you. Off-centre hits spin both vehicles, your car slides for a moment, sparks fly, and a vehicle you knock into others pushes them on.
 - **Damage:** bodies crumple where they are hit, deeper the faster the hit, and the paint scrapes. Your headlights and tail lights can be smashed (a smashed pair leaves you with no beam), bumpers fall off in hard hits, a bent front wheel pulls the steering, and a hard hit cracks the glass. Paint chips, trim and glass scatter and settle on the road, with a crash sound made in code. Your car leans on impact, smokes when badly damaged and catches fire when wrecked. Repairs at Northline Motors put the body back.
 - **Traffic damage:** a hit vehicle dents too, slows down and smokes; a hard hit wrecks it. A wreck rolls to the kerb so traffic can pass, and is towed away once you are out of sight. Motorbikes and e-bikes go down when hit. Damaged traffic is repaired once you are far away.
+- **Pedestrians:** people walk on the pavements and cross only at crossings. Every junction arm has a zebra; where the lights control the junction, a walk signal at each end shows a red or green figure, and people wait at the kerb until it turns green with enough time to cross. Elsewhere they wait for a gap in the traffic. Drivers stop short of any crossing that someone is using.
 
 ## The town
 
