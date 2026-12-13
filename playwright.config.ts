@@ -4,8 +4,12 @@ import { defineConfig, devices } from '@playwright/test';
 // Runs in CI; locally: npm run build && npx playwright install chromium && npm run test:e2e
 export default defineConfig({
   testDir: 'tests/e2e',
-  timeout: 90_000,
+  // Software WebGL is slow, so the city takes a while to build and each frame is costly.
+  timeout: 240_000,
+  expect: { timeout: 20_000 },
   retries: process.env.CI ? 1 : 0,
+  // One browser at a time in CI, so two software renderers don't fight over two cores.
+  workers: process.env.CI ? 1 : undefined,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: process.env.E2E_URL ?? 'http://127.0.0.1:4173',

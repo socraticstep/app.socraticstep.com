@@ -14,7 +14,7 @@ test('the game loads, starts and draws', async ({ page }, info) => {
   await page.goto('/');
   await expect(page).toHaveTitle(/Stacks City/);
   // The loader (#boot) leaves once the city is built.
-  await expect(page.locator('#boot')).toHaveCount(0, { timeout: 60_000 });
+  await expect(page.locator('#boot')).toHaveCount(0, { timeout: 120_000 });
   await expect(page.locator('body')).not.toHaveClass(/nogl/);
   await page.screenshot({ path: info.outputPath('home.png') });
 
