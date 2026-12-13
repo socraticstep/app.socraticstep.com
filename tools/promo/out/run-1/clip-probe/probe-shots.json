@@ -1,0 +1,190 @@
+{
+ "out": [
+  {
+   "id": "lib-drive",
+   "place": {
+    "x": 0,
+    "z": 40,
+    "n": "The library"
+   },
+   "G": {
+    "x": -1.1018859982980296,
+    "z": 30.72093166864017,
+    "h": 0.013346279495424463
+   },
+   "msPerFrame": 9989
+  },
+  {
+   "id": "needle-orbit",
+   "place": {
+    "x": 400,
+    "z": -45,
+    "n": "Sky Needle"
+   },
+   "G": {
+    "x": 400,
+    "z": -47.2,
+    "h": 0
+   },
+   "msPerFrame": 61777
+  },
+  {
+   "id": "park-high",
+   "place": {
+    "x": 300,
+    "z": 48,
+    "n": "Central Park"
+   },
+   "G": {
+    "x": 300,
+    "z": 45.8,
+    "h": 0
+   },
+   "msPerFrame": 67141
+  },
+  {
+   "id": "airport",
+   "place": {
+    "x": 290,
+    "z": 500,
+    "n": "City Airport"
+   },
+   "G": {
+    "x": 290,
+    "z": 489.8,
+    "h": 0
+   },
+   "msPerFrame": 38829
+  },
+  {
+   "id": "port",
+   "place": {
+    "x": 1100,
+    "z": -150,
+    "n": "Sea Port"
+   },
+   "G": {
+    "x": 1122.2,
+    "z": -150,
+    "h": -1.5707963267948966
+   },
+   "msPerFrame": 34819
+  },
+  {
+   "id": "night",
+   "place": {
+    "x": 400,
+    "z": -45,
+    "n": "Sky Needle"
+   },
+   "G": {
+    "x": 400,
+    "z": -47.2,
+    "h": 0
+   },
+   "msPerFrame": 62081
+  },
+  {
+   "id": "rain-drive",
+   "place": {
+    "x": 590,
+    "z": 100,
+    "n": "Riverside"
+   },
+   "G": {
+    "x": 582.2,
+    "z": 100,
+    "h": -1.5707963267948966
+   },
+   "msPerFrame": 7926
+  },
+  {
+   "id": "metro",
+   "G": {
+    "x": 186,
+    "z": 489.8,
+    "h": 0
+   },
+   "msPerFrame": 1811
+  },
+  {
+   "id": "bus-follow",
+   "G": {
+    "x": 420,
+    "z": -47.2,
+    "h": 0
+   },
+   "msPerFrame": 5625
+  },
+  {
+   "id": "front-view",
+   "place": {
+    "x": 300,
+    "z": 48,
+    "n": "Central Park"
+   },
+   "G": {
+    "x": 300,
+    "z": 45.8,
+    "h": 0
+   },
+   "msPerFrame": 62259
+  },
+  {
+   "id": "police-hq",
+   "place": {
+    "x": 138,
+    "z": -38.1,
+    "n": "City Police HQ"
+   },
+   "G": {
+    "x": 138,
+    "z": -47.2,
+    "h": 0
+   },
+   "msPerFrame": 1747
+  }
+ ],
+ "errs": [
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED"
+ ]
+}

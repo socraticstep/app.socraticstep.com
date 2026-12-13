@@ -1,0 +1,679 @@
+{
+ "places": [
+  [
+   "The library",
+   0,
+   40
+  ],
+  [
+   "Computer science hub",
+   400,
+   -174
+  ],
+  [
+   "Mathematics hub",
+   50,
+   -59
+  ],
+  [
+   "Physics hub",
+   800,
+   -31
+  ],
+  [
+   "Chemistry hub",
+   160,
+   -174
+  ],
+  [
+   "Biology hub",
+   300,
+   62
+  ],
+  [
+   "Languages hub",
+   206,
+   0
+  ],
+  [
+   "Business hub",
+   400,
+   -31
+  ],
+  [
+   "Design hub",
+   -240,
+   -59
+  ],
+  [
+   "Sky Needle",
+   400,
+   -45
+  ],
+  [
+   "Central Park",
+   300,
+   48
+  ],
+  [
+   "Arena",
+   -250,
+   -45
+  ],
+  [
+   "Hospital",
+   160,
+   -160
+  ],
+  [
+   "Fire Station 3",
+   356,
+   -51.9
+  ],
+  [
+   "Helix Tower site",
+   -360,
+   -269
+  ],
+  [
+   "Energy Coast",
+   800,
+   -45
+  ],
+  [
+   "Riverside",
+   590,
+   100
+  ],
+  [
+   "Northline Motors",
+   378,
+   -273.1
+  ],
+  [
+   "City Police HQ",
+   138,
+   -38.1
+  ],
+  [
+   "City Airport",
+   290,
+   500
+  ],
+  [
+   "Sea Port",
+   1100,
+   -150
+  ],
+  [
+   "Harbour ferry pier",
+   1225,
+   300
+  ],
+  [
+   "City Bus Depot",
+   -310,
+   500
+  ],
+  [
+   "Cargo Centre",
+   150,
+   968
+  ],
+  [
+   "Water Works",
+   1054,
+   -250
+  ],
+  [
+   "Garden Flyover",
+   340,
+   280
+  ]
+ ],
+ "metro": [
+  {
+   "n": "Red Line",
+   "c": "#e0362c",
+   "st": [
+    [
+     220,
+     492
+    ],
+    [
+     460,
+     340.1282653808594
+    ],
+    [
+     460,
+     104.12825775146484
+    ],
+    [
+     787.7434692382812,
+     -45
+    ],
+    [
+     989.7434692382812,
+     -45
+    ],
+    [
+     1120,
+     -189.615234375
+    ]
+   ],
+   "pts": 5
+  },
+  {
+   "n": "Blue Line",
+   "c": "#2f6fe0",
+   "st": [
+    [
+     -420,
+     -330
+    ],
+    [
+     -240.1282501220703,
+     -160
+    ],
+    [
+     14.871744155883789,
+     -160
+    ],
+    [
+     149.8717498779297,
+     -160
+    ],
+    [
+     399.8717346191406,
+     -160
+    ],
+    [
+     580,
+     103.74349212646484
+    ]
+   ],
+   "pts": 4
+  },
+  {
+   "n": "Green Line",
+   "c": "#16a35a",
+   "st": [
+    [
+     220,
+     -340
+    ],
+    [
+     220,
+     -105
+    ],
+    [
+     220,
+     5
+    ],
+    [
+     220,
+     104
+    ],
+    [
+     220,
+     340
+    ]
+   ],
+   "pts": 2
+  },
+  {
+   "n": "Orange Line",
+   "c": "#f08a12",
+   "st": [
+    [
+     -240,
+     -45
+    ],
+    [
+     15,
+     -45
+    ],
+    [
+     100,
+     103.87174224853516
+    ],
+    [
+     -79.74349212646484,
+     280
+    ],
+    [
+     -339.7434997558594,
+     280
+    ]
+   ],
+   "pts": 4
+  },
+  {
+   "n": "Coast Line",
+   "c": "#8b4fd8",
+   "st": [
+    [
+     860,
+     -330
+    ],
+    [
+     860,
+     60
+    ],
+    [
+     860,
+     320
+    ]
+   ],
+   "pts": 2
+  }
+ ],
+ "mapKeys": [
+  "roads",
+  "blds",
+  "lib",
+  "home",
+  "zone",
+  "bounds",
+  "npc",
+  "ppl",
+  "pplN",
+  "river",
+  "sea",
+  "apt",
+  "metro",
+  "bus",
+  "bstops",
+  "paths",
+  "lake",
+  "dists",
+  "maglev",
+  "stations",
+  "hubs",
+  "places"
+ ],
+ "G": {
+  "on": true,
+  "x": 158,
+  "z": 45.8,
+  "h": 0,
+  "vx": 0,
+  "vz": 0,
+  "vf": 0,
+  "steer": 0,
+  "acc": 0,
+  "lat": 0,
+  "cm": 0,
+  "shake": 0,
+  "zone": false,
+  "cy": 0,
+  "hub": -1,
+  "walk": false,
+  "fp": false,
+  "watch": -1,
+  "ride": null,
+  "job": null,
+  "y": 0,
+  "dk": null,
+  "px": -8,
+  "pz": 31.25,
+  "spin": 0,
+  "slip": 0,
+  "tp": 0,
+  "tr": 0,
+  "tpv": 0,
+  "trv": 0,
+  "place": null
+ },
+ "camx": {
+  "lowDef": true,
+  "oy": 0,
+  "op": 0,
+  "idle": 9,
+  "back": 0,
+  "bk": 6.4,
+  "sc": null,
+  "scT": 0,
+  "bon": null,
+  "bonFor": null,
+  "occT": 0,
+  "shq": 0
+ },
+ "cams": {
+  "0": "Object",
+  "1": "Object",
+  "2": "Object",
+  "3": "Object",
+  "4": "Object",
+  "5": "Object",
+  "6": "Object",
+  "7": "Object",
+  "8": "Object",
+  "9": "Object",
+  "10": "Object",
+  "11": "Object",
+  "12": "Object",
+  "13": "Object",
+  "14": "Object",
+  "15": "Object",
+  "16": "Object",
+  "17": "Object",
+  "18": "Object",
+  "19": "Object",
+  "20": "Object"
+ },
+ "npc0": {
+  "T": "Object",
+  "tid": "garbage",
+  "j": 0,
+  "i": 0,
+  "p": "Object",
+  "y": 0,
+  "ry": -1.5707963267948966,
+  "fx": 6.123233995736766e-17,
+  "fz": 1,
+  "spd": 3.373634714754444,
+  "top": 6.863906881843651,
+  "hold": 0,
+  "wait": 0,
+  "hw": 4.1355,
+  "wd": 2.45,
+  "lo": 2.2533594785623063,
+  "m": 4,
+  "ln": 180,
+  "ls": 55.51060313956639,
+  "nx": 182,
+  "xt": null,
+  "xu": 0,
+  "kx": 0,
+  "kz": 0,
+  "kvx": 0,
+  "kvz": 0,
+  "ka": 0,
+  "kav": 0,
+  "kt": 0,
+  "gh": 0,
+  "legit": false,
+  "kind": "garbage",
+  "resp": 0,
+  "rt": 10,
+  "col": "Object",
+  "_M": "e",
+  "_v": 1,
+  "lbOn": false
+ },
+ "npcBus": {
+  "T": "Object",
+  "j": 0,
+  "i": -1,
+  "cv": "bs",
+  "L": 1564.5938219420468,
+  "u": 0.08514060531212371,
+  "spd": 8.482235407235041,
+  "hold": 0,
+  "wait": 0,
+  "bus": 1,
+  "line": 0,
+  "op": 0,
+  "S": "array(9)",
+  "nsi": 1,
+  "dw": 0,
+  "at": -1,
+  "p": "Object",
+  "y": 0,
+  "ry": -0.0001541726949930904,
+  "fx": 0.99999998811539,
+  "fz": 0.0001541726943823296,
+  "hw": 5.803,
+  "wd": 2.55,
+  "top": 10.5,
+  "m": 6,
+  "kx": 0,
+  "kz": 0,
+  "kvx": 0,
+  "kvz": 0,
+  "ka": 0,
+  "kav": 0,
+  "kt": 0,
+  "gh": 0,
+  "legit": false,
+  "col": "Object",
+  "_M": "e",
+  "_v": 1,
+  "lbOn": false
+ },
+ "npcN": 59,
+ "busN": 10,
+ "mtr": {
+  "Ln": "Object",
+  "li": 0,
+  "i": 0,
+  "d": 1,
+  "s": 515.8,
+  "v": 0,
+  "at": 1,
+  "nx": 2,
+  "dw": 3.9738999999999676,
+  "door": 0.7329285714285961,
+  "hid": false,
+  "lc": 1
+ },
+ "mtrN": 9,
+ "mnet0": {
+  "n": "Red Line",
+  "k": "1",
+  "c": "#e0362c",
+  "pts": "array(5)",
+  "st": "array(6)",
+  "L": 1711.384766821372,
+  "X": "Float32Array",
+  "Z": "Float32Array",
+  "TX": "Float32Array",
+  "TZ": "Float32Array",
+  "arcs": "array(3)",
+  "at": "fn",
+  "proj": "fn",
+  "S": "array(6):100,485,721,1191,1393,1661",
+  "N": 6,
+  "lat": "fn",
+  "ST": "array(6)"
+ },
+ "busl0": {
+  "n": "Airport Line",
+  "c": "#e2432a",
+  "loop": "array(6)",
+  "stops": "array(9)",
+  "S": "array(9)",
+  "op": 0
+ },
+ "plane": {
+  "0": "Object",
+  "1": "Object",
+  "2": "Object",
+  "3": "Object",
+  "I": "array(3)",
+  "air": "bs"
+ },
+ "ships": {
+  "0": "Object",
+  "1": "Object",
+  "2": "Object"
+ },
+ "fly": {
+  "n": "Garden Flyover",
+  "x": 340,
+  "z0": 288,
+  "z1": 486,
+  "hw": 6,
+  "prof": "array(6)"
+ },
+ "txs0": {
+  "k": "metro",
+  "L": 0,
+  "si": 0,
+  "sd": -1,
+  "n": "Airport Terminal",
+  "x": 186.8,
+  "z": 499.3,
+  "st": "Object"
+ },
+ "txsK": [
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "metro",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "bus",
+  "fly",
+  "ferry"
+ ],
+ "sites": [
+  "Helix Tower"
+ ],
+ "bounds": [
+  -470,
+  1240,
+  -450,
+  1000
+ ],
+ "stats": {
+  "started": 1,
+  "cr": 1200,
+  "hrs": 0,
+  "jobs": 0,
+  "name": "Rafi",
+  "perk": "student",
+  "look": null,
+  "cars": "array(1):arc",
+  "car": "arc",
+  "homes": "array(0)",
+  "home": "hostel",
+  "rentH": null,
+  "pts": 0,
+  "log": "array(0)",
+  "day": 0,
+  "susp": 0,
+  "wanted": 0,
+  "fines": 0,
+  "lastOff": 0,
+  "dent": "Object",
+  "at": 1797180678666
+ }
+}
