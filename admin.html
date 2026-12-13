@@ -107,10 +107,42 @@ label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--mute)}
 .tag.on{background:var(--goodbg);color:var(--good)}.tag.bad{background:var(--badbg);color:var(--bad)}.tag.warn{background:var(--warnbg);color:var(--warn)}
 .msg{min-height:22px;margin:8px 0 0;font-weight:700;color:var(--good)}.msg.err{color:var(--bad)}
 .mute{color:var(--mute)}.small{font-size:13px}
+/* sign-in: a map panel that shows what the portal is, beside one plain form */
 .gate{max-width:440px;margin:10vh auto;padding:0 16px}
-.gate .card{padding:24px}
-.gate h1{margin:10px 0 6px;font-size:26px;letter-spacing:-.02em}
-.gate .row button{flex:1}
+.door{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(360px,1fr);min-height:100vh}
+.door .art{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:36px clamp(24px,4vw,56px);background:var(--side);border-right:1px solid var(--line);overflow:hidden}
+.door .art .brand{margin:0}
+.door .map{width:100%;max-width:560px;height:auto;align-self:center}
+.door .map .ln{fill:none;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.door .map .st{fill:var(--side);stroke-width:4}
+.door .map .ix{fill:var(--panel);stroke:var(--ink);stroke-width:3.5}
+.door .map text{font:600 13px "Schibsted Grotesk",system-ui,sans-serif;fill:var(--mute)}
+.door .map .ixt{font-size:14px;font-weight:800;fill:var(--ink)}
+.door .pitch h2{margin:0 0 8px;font-size:clamp(26px,3vw,34px);line-height:1.12;letter-spacing:-.025em;max-width:18ch}
+.door .pitch p{margin:0;color:var(--mute);max-width:46ch}
+.door .form{display:flex;flex-direction:column;justify-content:center;padding:40px clamp(20px,5vw,72px)}
+.door .box{width:100%;max-width:400px;margin:0 auto}
+.door h1{margin:0 0 6px;font-size:30px;letter-spacing:-.025em}
+.door .box>p.mute{margin:0 0 22px}
+.door .stack{display:grid;gap:10px}
+.door .stack button{width:100%;min-height:44px}
+.door button.pri{min-height:44px}
+.door input{width:100%;min-height:44px}
+.door .or{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--mute);font-size:13px}
+.door .or::before,.door .or::after{content:"";flex:1;height:1px;background:var(--line2)}
+.door .otp{font-size:26px;letter-spacing:.35em;text-align:center;font-variant-numeric:tabular-nums}
+.door .sent{padding:12px 14px;border-radius:8px;background:var(--raise);border:1px solid var(--line);font-size:14px;margin:0 0 16px}
+.door .sent b{word-break:break-all}
+.door .links{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;margin-top:28px;font-size:13px;color:var(--mute)}
+.door .links select{min-height:32px;font-size:13px}
+.door .safe{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+@media (max-width:860px){
+ .door{grid-template-columns:1fr}
+ .door .art{border-right:0;border-bottom:1px solid var(--line);padding:20px;gap:14px}
+ .door .map{max-width:300px;max-height:150px}
+ .door .pitch h2{font-size:22px}
+ .door .form{justify-content:flex-start;padding:28px 20px 40px}
+}
 code{background:var(--raise);padding:1px 5px;border-radius:4px;font-size:13px;word-break:break-all}
 pre{white-space:pre-wrap;word-break:break-word;margin:0;font-size:12px;color:var(--mute)}
 /* charts */
@@ -231,17 +263,44 @@ async function start() {
   S.sb.auth.onAuthStateChange((ev, session) => setTimeout(() => show(session && session.user), 0));
 }
 
-function gateMsg(t) { app.replaceChildren(el('div', { className: 'gate' }, el('div', { className: 'card' }, el('h1', { text: 'Stacks City staff' }), el('p', { className: 'mute', text: t })))); }
+/* The way in: the same line map as the portal's menu, then one plain form. */
+function doorMap() {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 440 300'); s.setAttribute('class', 'map'); s.setAttribute('aria-hidden', 'true');
+  s.innerHTML =
+    '<path class="ln" style="stroke:var(--l-watch)" d="M24 96H150L220 156H416"/>' +
+    '<path class="ln" style="stroke:var(--l-players)" d="M220 22V278"/>' +
+    '<path class="ln" style="stroke:var(--l-inbox)" d="M28 262H100L220 156L320 60H414"/>' +
+    '<path class="ln" style="stroke:var(--l-run)" d="M412 262H316L220 156L132 28H40"/>' +
+    [[70, 96, 'watch', 'Overview', 0, -16], [340, 156, 'watch', 'Analytics', 0, -16], [220, 62, 'players', 'Players', 14, 4], [220, 236, 'players', 'Bans', 14, 4],
+     [56, 262, 'inbox', 'Errors', 0, 24], [372, 60, 'inbox', 'Alerts', 0, -16], [372, 262, 'run', 'Settings', 0, 24], [80, 28, 'run', 'System', 0, 24]]
+      .map(([x, y, l, t, dx, dy]) => `<circle class="st" cx="${x}" cy="${y}" r="7" style="stroke:var(--l-${l})"/><text x="${x + dx}" y="${y + dy}" text-anchor="${dx ? 'start' : 'middle'}">${t}</text>`).join('') +
+    '<rect class="ix" x="186" y="140" width="68" height="32" rx="16"/><text class="ixt" x="220" y="161" text-anchor="middle">Staff</text>';
+  return s;
+}
+function door(...kids) {
+  const theme = el('select', { ariaLabel: 'Colour theme' });
+  for (const [k, t] of THEMES) theme.append(el('option', { value: k, text: t, selected: k === savedTheme() }));
+  theme.addEventListener('change', () => { try { localStorage.setItem('adm-theme', theme.value); } catch (e) { } applyTheme(theme.value); });
+  app.replaceChildren(el('div', { className: 'door' },
+    el('section', { className: 'art' },
+      el('a', { className: 'brand', href: '/' }, logo(), el('div', null, el('b', { text: 'Stacks City' }), el('span', { text: 'Staff portal' }))),
+      doorMap(),
+      el('div', { className: 'pitch' }, el('h2', { text: 'Everything behind the city, in one place.' }),
+        el('p', { text: 'Players, health, errors, alerts and settings for play.socraticstep.com.' }))),
+    el('main', { className: 'form' }, el('div', { className: 'box' }, ...kids,
+      el('div', { className: 'links' }, el('a', { href: '/', text: 'Back to the game' }), theme)))));
+}
+function gateMsg(t) { door(el('h1', { text: 'Stacks City staff' }), el('p', { className: 'mute', text: t })); }
 
 async function boot(urlErr) {
   if (!S.user) return signInView(urlErr ? 'Sign-in did not finish: ' + urlErr.slice(0, 140) : '');
   const { data, error } = await S.sb.from('admins').select('role').eq('user_id', S.user.id).maybeSingle();
   if (error) return gateMsg(errText(error));
   if (!data) {
-    app.replaceChildren(el('div', { className: 'gate' }, el('div', { className: 'card' },
-      el('h1', { text: 'Not on the staff' }),
+    door(el('h1', { text: 'Not on the staff' }),
       el('p', { className: 'mute', text: `You are signed in as ${S.user.email || 'a player'}, but this account is not on the game's staff. An owner can add you from the Staff page.` }),
-      el('div', { className: 'row' }, btn('Sign out', signOut), el('a', { href: '/', text: 'Back to the game' })))));
+      el('div', { className: 'stack' }, btn('Sign out', signOut, 'pri')));
     return;
   }
   S.role = data.role;
@@ -252,30 +311,45 @@ async function boot(urlErr) {
 function signInView(err) {
   mainEl = null;
   const m = msgEl(); if (err) say(m, err, true);
-  const card = el('div', { className: 'card' }, el('h1', { text: 'Stacks City staff' }), el('p', { className: 'mute', text: 'Sign in with the account you use in the game.' }));
+  const send = async (v, after) => {
+    const { error } = await S.sb.auth.signInWithOtp({ email: v, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: false } });
+    if (error) return say(m, /signups not allowed|not found|Signups/i.test(error.message || '') ? 'No player has signed in with that email yet. Sign in once in the game first.' : errText(error), true);
+    after();
+  };
   if (S.mailTo) {
-    const code = el('input', { type: 'text', inputMode: 'numeric', autocomplete: 'one-time-code', maxLength: 10, placeholder: 'Code from the email', ariaLabel: 'Sign-in code' });
+    const code = el('input', { type: 'text', className: 'otp', inputMode: 'numeric', autocomplete: 'one-time-code', maxLength: 10, placeholder: '000000', ariaLabel: 'Sign-in code' });
     const go = async () => {
       const t = code.value.replace(/\D/g, ''); if (t.length < 6) return say(m, 'Type the code from the email.', true);
       const { error } = await S.sb.auth.verifyOtp({ email: S.mailTo, token: t, type: 'email' });
       if (error) say(m, errText(error), true); else S.mailTo = '';
     };
-    card.append(el('p', { text: `We sent a sign-in email to ${S.mailTo}. Type the code from it here, or open its link on this device.` }),
-      el('div', { className: 'row' }, code, btn('Sign in', go, 'pri')), m, el('div', { className: 'row' }, btn('Use another email', () => { S.mailTo = ''; signInView(); })));
+    code.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+    code.addEventListener('input', () => { if (code.value.replace(/\D/g, '').length === 6) go(); });
+    door(el('h1', { text: 'Check your email' }),
+      el('p', { className: 'mute', text: 'Type the code from the email, or open its link on this device.' }),
+      el('p', { className: 'sent' }, 'Sent to ', el('b', { text: S.mailTo })),
+      el('label', null, 'Sign-in code', code),
+      el('div', { className: 'stack', style: 'margin-top:12px' }, btn('Sign in', go, 'pri')), m,
+      el('div', { className: 'row', style: 'justify-content:space-between' },
+        btn('Use another email', () => { S.mailTo = ''; signInView(); }),
+        btn('Send a new code', e => { const b = e.currentTarget; b.disabled = true; send(S.mailTo, () => say(m, 'A new code is on its way.')).finally(() => setTimeout(() => { b.disabled = false; }, 30000)); })));
+    setTimeout(() => code.focus(), 0);
   } else {
     const em = el('input', { type: 'email', autocomplete: 'email', placeholder: 'you@example.com', ariaLabel: 'Email address' });
-    const send = async () => {
+    const go = async () => {
       const v = em.value.trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return say(m, 'That email address does not look right.', true);
-      const { error } = await S.sb.auth.signInWithOtp({ email: v, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: false } });
-      if (error) return say(m, /signups not allowed|not found|Signups/i.test(error.message || '') ? 'No player has signed in with that email yet. Sign in once in the game first.' : errText(error), true);
-      S.mailTo = v; signInView();
+      await send(v, () => { S.mailTo = v; signInView(); });
     };
-    em.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); send(); } });
+    em.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
     const oauth = p => async () => { const { error } = await S.sb.auth.signInWithOAuth({ provider: p, options: { redirectTo: location.origin + location.pathname } }); if (error) say(m, errText(error), true); };
-    card.append(el('div', { className: 'row' }, btn('Continue with Google', oauth('google')), btn('Continue with GitHub', oauth('github'))),
-      el('label', null, 'Or use your email', el('div', { className: 'row' }, em, btn('Email me a code', send, 'pri'))), m);
+    door(el('h1', { text: 'Sign in' }),
+      el('p', { className: 'mute', text: 'Sign in with the account you use in the game.' }),
+      el('div', { className: 'stack' }, btn('Continue with Google', oauth('google')), btn('Continue with GitHub', oauth('github'))),
+      el('div', { className: 'or', text: 'or use your email' }),
+      el('label', null, 'Email address', em),
+      el('div', { className: 'stack', style: 'margin-top:12px' }, btn('Email me a code', go, 'pri')), m,
+      el('p', { className: 'safe', text: 'Only staff accounts can open the portal. The database checks every request, so other accounts see nothing here.' }));
   }
-  app.replaceChildren(el('div', { className: 'gate' }, card));
 }
 
 async function signOut() { await S.sb.auth.signOut({ scope: 'local' }); }
