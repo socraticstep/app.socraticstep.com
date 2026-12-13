@@ -24,6 +24,10 @@
   try {
     Object.defineProperty(navigator, 'globalPrivacyControl', { get: () => true });
   } catch (e) {}
+  // Film the desktop city (full traffic and crowds), not the small-device one.
+  try {
+    Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 8 });
+  } catch (e) {}
   window.__cap = { cam: null, f: 0 };
   window.__vt = {
     go() {

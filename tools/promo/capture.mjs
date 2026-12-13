@@ -89,7 +89,17 @@ await page.evaluate(() => {
     return out;
   };
   E.camFor = c => {
-    if (!c || c.type === 'game') return null;
+    if (!c) return null;
+    if (c.type === 'game') {
+      // The game's own camera, with only the lens changed (tall frames need a wider one).
+      if (!c.fov) return null;
+      return cam => {
+        if (cam.fov !== c.fov) {
+          cam.fov = c.fov;
+          cam.updateProjectionMatrix();
+        }
+      };
+    }
     let hs = null;
     return (cam, _t) => {
       const f = window.__cap.f,
@@ -127,11 +137,12 @@ await page.evaluate(() => {
         hs += d * (c.lag ?? 0.12);
         const [back, up, side] = c.off || [10, 4, 0],
           [ahead, lookUp] = c.look || [10, 1];
-        const fx = Math.sin(hs),
-          fz = Math.cos(hs);
+        // The game's heading: forward is (cos h, -sin h), as for the player and traffic.
+        const fx = Math.cos(hs),
+          fz = -Math.sin(hs);
         const sw = c.swing ? c.swing * (u - 0.5) : 0;
-        const sx = Math.cos(hs),
-          sz = -Math.sin(hs);
+        const sx = -fz,
+          sz = fx;
         px = T.x - fx * back + sx * (side + sw);
         pz = T.z - fz * back + sz * (side + sw);
         py = (T.y || 0) + up;

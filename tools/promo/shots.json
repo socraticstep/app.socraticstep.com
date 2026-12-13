@@ -1,18 +1,83 @@
 {
-  "mode": "probe",
+  "mode": "shots",
   "scale": 1,
-  "probe": [
-    { "id": "lib-drive", "setup": { "res": 1, "travel": "The library", "clock": 10 }, "keys": ["KeyW"], "warm": 45, "frames": 30 },
-    { "id": "needle-orbit", "setup": { "res": 1, "travel": "Sky Needle", "clock": 16.5 }, "cam": { "type": "orbit", "at": "place:Sky Needle", "r": 140, "h": 50, "lookY": 45, "a0": 0.6, "sweep": 0.3, "fov": 50 }, "warm": 45, "frames": 2 },
-    { "id": "park-high", "setup": { "res": 1, "travel": "Central Park", "clock": 9 }, "cam": { "type": "orbit", "at": "hero", "r": 60, "h": 35, "a0": 2, "fov": 55 }, "warm": 45, "frames": 2 },
-    { "id": "airport", "setup": { "res": 1, "travel": "City Ai", "clock": 15 }, "cam": { "type": "orbit", "at": "hero", "r": 90, "h": 45, "a0": 1, "fov": 55 }, "warm": 45, "frames": 2 },
-    { "id": "port", "setup": { "res": 1, "travel": "Sea Port", "clock": 18 }, "cam": { "type": "orbit", "at": "hero", "r": 80, "h": 40, "a0": 3, "fov": 55 }, "warm": 45, "frames": 2 },
-    { "id": "night", "setup": { "res": 1, "travel": "Sky Needle", "clock": 21.5 }, "cam": { "type": "orbit", "at": "hero", "r": 45, "h": 16, "lookY": 6, "a0": 4, "fov": 55 }, "warm": 45, "frames": 2 },
-    { "id": "rain-drive", "setup": { "res": 1, "travel": "Riverside", "clock": 17.5, "weather": "rain" }, "keys": ["KeyW"], "warm": 60, "frames": 20 },
-    { "id": "metro", "setup": { "res": 1, "clock": 12, "weather": "clear", "run": "const m=g.metroFirst(0); if(m) g.travel(m.x,m.z)" }, "cam": { "type": "orbit", "at": "hero", "r": 35, "h": 14, "lookY": 8, "a0": 0.5, "fov": 55 }, "warm": 90, "frames": 2 },
-    { "id": "bus-follow", "setup": { "res": 1, "clock": 11, "run": "const n=g.dbg.NPC.find(n=>n.bus&&!n.off); if(n) g.travel(n.p.x+20,n.p.z+20)" }, "cam": { "type": "follow", "at": "expr:(()=>{const n=g.dbg.NPC.find(n=>n.bus&&!n.off);return {x:n.p.x,y:0,z:n.p.z,h:n.ry}})()", "off": [16, 6, 4], "look": [6, 2], "fov": 50 }, "warm": 30, "frames": 20 },
-    { "id": "front-view", "setup": { "res": 1, "travel": "Central Park", "clock": 13, "camMode": 2 }, "keys": ["KeyW"], "warm": 60, "frames": 2 },
-    { "id": "police-hq", "setup": { "res": 1, "travel": "City Police HQ", "clock": 20 }, "cam": { "type": "orbit", "at": "hero", "r": 40, "h": 18, "a0": 5, "fov": 55 }, "warm": 45, "frames": 2 }
-  ],
-  "shots": []
+  "aspects": ["v", "h"],
+  "shots": [
+    {
+      "id": "hook-aerial", "seconds": 4.5, "warm": 45,
+      "setup": { "res": 1, "travel": "Sky Needle", "clock": 17.2 },
+      "cam": { "type": "orbit", "at": "place:Sky Needle", "r": 330, "r1": 250, "h": 190, "h1": 140, "lookY": 30, "a0": 2.3, "sweep": 0.45, "fov": 66 },
+      "h": { "cam": { "fov": 42 } }
+    },
+    {
+      "id": "drive", "seconds": 4, "warm": 75,
+      "setup": { "res": 1, "travel": "The library", "clock": 10, "camMode": 0 },
+      "keys": ["KeyW"],
+      "cam": { "type": "game", "fov": 72 },
+      "h": { "cam": { "type": "game", "fov": 0 } }
+    },
+    {
+      "id": "street", "seconds": 4, "warm": 75,
+      "setup": { "res": 1, "travel": "Central Park", "clock": 13, "camMode": 2 },
+      "keys": ["KeyW"],
+      "cam": { "type": "game", "fov": 72 },
+      "h": { "cam": { "type": "game", "fov": 0 } }
+    },
+    {
+      "id": "metro", "seconds": 4, "warm": 30,
+      "setup": { "res": 1, "clock": 12, "run": "const L=g.dbg.v26.MTR;let k=L.findIndex(t=>Math.abs(t.v||0)>8&&!t.dw);if(k<0)k=0;E.k=k;const t=L[k];const a=t.Ln.at(t.s);g.travel(a[0]+30,a[1]+30)" },
+      "cam": { "type": "follow", "at": "expr:(()=>{const t=g.dbg.v26.MTR[E.k];const a=t.Ln.at(t.s-t.d*30.8);return {x:a[0],y:6.6,z:a[1],h:Math.atan2(-a[3]*t.d,a[2]*t.d)}})()", "off": [34, 9, 16], "look": [4, 1], "lag": 0.08, "swing": 10, "fov": 64 },
+      "h": { "cam": { "off": [30, 7, 18], "fov": 42 } }
+    },
+    {
+      "id": "bus", "seconds": 4, "warm": 30,
+      "setup": { "res": 1, "clock": 11, "run": "const N=g.dbg.NPC;E.b=N.find(n=>n.bus&&!n.off&&(n.v||0)>4)||N.find(n=>n.bus&&!n.off);g.travel(E.b.p.x+25,E.b.p.z+25)" },
+      "cam": { "type": "follow", "at": "expr:({x:E.b.p.x,y:0,z:E.b.p.z,h:E.b.ry})", "off": [13, 3.2, -4], "look": [8, 2.2], "lag": 0.1, "swing": 6, "fov": 66 },
+      "h": { "cam": { "fov": 44 } }
+    },
+    {
+      "id": "flyover", "seconds": 4, "warm": 60,
+      "setup": { "res": 1, "travel": [340, 380], "clock": 15.5, "run": "g.setTraffic&&g.setTraffic(1)" },
+      "cam": { "type": "path", "at": [340, 0, 380], "from": [-90, 80, -60], "to": [-60, 55, 40], "lookFrom": [0, 6, -20], "lookTo": [0, 6, 30], "fov": 62 },
+      "h": { "cam": { "fov": 44 } }
+    },
+    {
+      "id": "port", "seconds": 4, "warm": 45,
+      "setup": { "res": 1, "travel": "Sea Port", "clock": 17.8 },
+      "cam": { "type": "orbit", "at": "place:Sea Port", "r": 110, "r1": 95, "h": 45, "h1": 40, "lookY": 8, "a0": 3, "sweep": 0.35, "fov": 64 },
+      "h": { "cam": { "fov": 44 } }
+    },
+    {
+      "id": "people", "seconds": 4, "warm": 60,
+      "setup": { "res": 1, "travel": "Central Park", "clock": 9.5, "walk": true },
+      "cam": { "type": "orbit", "at": "hero", "r": 9, "r1": 7, "h": 3, "h1": 2.2, "lookY": 1.4, "a0": 0.4, "sweep": 0.7, "fov": 60 },
+      "h": { "cam": { "fov": 42 } }
+    },
+    {
+      "id": "night", "seconds": 4, "warm": 45,
+      "setup": { "res": 1, "travel": "Sky Needle", "clock": 20.6 },
+      "cam": { "type": "orbit", "at": "place:Sky Needle", "r": 170, "r1": 140, "h": 55, "h1": 45, "lookY": 35, "a0": 4.2, "sweep": 0.4, "fov": 64 },
+      "h": { "cam": { "fov": 42 } }
+    },
+    {
+      "id": "rain", "seconds": 4, "warm": 75,
+      "setup": { "res": 1, "travel": "The library", "clock": 17.6, "weather": "rain", "camMode": 2 },
+      "keys": ["KeyW"],
+      "cam": { "type": "game", "fov": 72 },
+      "h": { "cam": { "type": "game", "fov": 0 } }
+    },
+    {
+      "id": "police", "seconds": 4, "warm": 150,
+      "setup": { "res": 1, "travel": "The library", "clock": 19.2, "camMode": 1, "run": "g.dbg.v17.chaseStart(3,'promo')" },
+      "keys": ["KeyW"],
+      "cam": { "type": "game", "fov": 72 },
+      "h": { "cam": { "type": "game", "fov": 0 } }
+    },
+    {
+      "id": "hero", "seconds": 5, "warm": 45,
+      "setup": { "res": 1, "travel": "Sky Needle", "dx": -60, "dz": 60, "clock": 17.4 },
+      "cam": { "type": "orbit", "at": "hero", "r": 11, "r1": 8.5, "h": 2.6, "h1": 1.6, "lookY": 1.1, "a0": 2.6, "sweep": 0.9, "fov": 56 },
+      "h": { "cam": { "fov": 36 } }
+    }
+  ]
 }
