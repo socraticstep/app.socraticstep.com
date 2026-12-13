@@ -53,12 +53,15 @@ async function overview(days) {
 export default async function handler(req, res) {
   const who = await staffOf(req);
   if (!who) return send(res, 403, { error: 'Sign in with a staff account.' });
-  if (!process.env.VERCEL_TOKEN) return send(res, 200, { configured: false });
+  if (!process.env.VERCEL_TOKEN) { console.log(JSON.stringify({ at: 'vercel-panel', configured: false })); return send(res, 200, { configured: false }); }
   const u = new URL(req.url, 'http://x');
   try {
     if (req.method === 'GET') {
       const days = Math.min(90, Math.max(1, parseInt(u.searchParams.get('days') || '30', 10) || 30));
-      return send(res, 200, await overview(days));
+      const out = await overview(days);
+      // one line per visit for the runtime logs: which parts worked, never the token or any figure
+      console.log(JSON.stringify({ at: 'vercel-panel', days, owner: who.owner, deployments: out.deployments.length, live: !!out.live, failed: out.errors }));
+      return send(res, 200, out);
     }
     if (req.method === 'POST' && u.searchParams.get('do') === 'rollback') {
       if (!who.owner) return send(res, 403, { error: 'Only owners can roll back.' });
@@ -70,6 +73,7 @@ export default async function handler(req, res) {
     }
     return send(res, 405, { error: 'Not supported.' });
   } catch (e) {
+    console.error(JSON.stringify({ at: 'vercel-panel', error: String(e.message || e).slice(0, 200), status: e.status || 0 }));
     return send(res, e.status === 403 || e.status === 401 ? 502 : 500, { error: String(e.message || e).slice(0, 200) });
   }
 }
