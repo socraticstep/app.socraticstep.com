@@ -3,12 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Course library landing</title>
-<meta name="claude:search" content="A full-screen landing page for a learning app built as a live 3D university library in Three.js. A three-level concrete and oak atrium lit by a skylight fills the screen; each shelf bay is a subject and the lit volumes are courses. Detailed rigged 3D people (Microsoft Rocketbox avatars, MIT licence) study at tables on laptops, write and read, while a librarian shelves books from a trolley, staff help a student at the desk, someone pulls a book to read and others walk between the stacks. The whole page is scroll-driven. It opens at the visitor's home on a low morning sun, follows their green estate car down the street and along a tree-lined road to campus, rises to reveal the library from outside (a three-level drum with glass at street level, slowly turning oak fins, a glass skylight and a deep concrete entrance canopy with the name in signal yellow), then walks from the car through sliding doors. Inside, scrolling walks the camera into the atrium and past each subject shelf, where a featured course slides out with its details, then rises to the gallery for How it works and up into the atrium for sign-up. A side rail and shelf chips jump to any point; tap a cover to take it down. The full subject list opens as a side panel. Sample courses, placeholder name Stacks.">
+<title>Stacks City, a 3D open world city game</title>
+<meta name="description" content="Stacks City is an original open world city you play in the browser. Pick a character, a car and a home, then drive, walk, ride the metro and earn credits around town.">
+<meta property="og:title" content="Stacks City">
+<meta property="og:description" content="An original 3D open world city you play in the browser. Drive, walk, ride the metro and earn credits around town.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#e9ece7">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..900&display=swap" rel="stylesheet">
 <style>
+/* v33: the loader, a map of the metro that draws itself as the city loads */
+#boot{position:fixed;inset:0;z-index:100;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(12px,3vh,28px);padding:clamp(20px,5vh,48px) clamp(20px,6vw,88px);background:#e9ece7;color:#172027;font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;transition:opacity .6s ease,visibility 0s linear .6s}
+#boot.out{opacity:0;visibility:hidden;pointer-events:none}
+#boot .bw{margin:0;font-size:20px;font-weight:800;letter-spacing:-.02em}
+#boot .bm{width:100%;height:100%;min-height:0;overflow:visible}
+#boot .bgr line{stroke:#172027;stroke-opacity:.07;stroke-width:1.5}
+#boot .bln0{fill:none;stroke:#cfd5d0;stroke-width:16;stroke-linecap:round;stroke-linejoin:round}
+#boot .bln{fill:none;stroke-width:16;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 1;stroke-dashoffset:1}
+#boot .bst{fill:#fff;stroke:#172027;stroke-width:5;opacity:0;transition:opacity .3s}
+#boot .bst.on{opacity:1}
+#boot .blib{opacity:0;transition:opacity .4s}#boot .blib.on{opacity:1}
+#boot .blib circle{fill:none;stroke:#b37c00;stroke-width:12}
+#boot .blib text{font:700 30px "Schibsted Grotesk",system-ui,sans-serif;fill:#172027}
+#boot .bs{width:min(560px,100%)}
+#boot .bt{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:0 0 10px;font-size:clamp(18px,2.2vw,22px);font-weight:700;letter-spacing:-.01em}
+#boot .bt b{font-weight:600;font-size:16px;color:#56626b;font-variant-numeric:tabular-nums}
+#boot .bb{height:4px;border-radius:2px;background:#cfd5d0;overflow:hidden}
+#boot .bb i{display:block;height:100%;background:#172027;transform:scaleX(.02);transform-origin:0 50%}
+#boot .bh{margin:12px 0 0;font-size:15px;color:#56626b;min-height:3em}
+#boot .bslow{margin:8px 0 0;font-size:15px;color:#172027}
+@media (max-width:640px){#boot .bm{align-self:center;height:auto;max-height:100%}}
+@media (prefers-reduced-motion:reduce){#boot,#boot .bst,#boot .blib{transition:none}}
 :root{color-scheme:light;--con:#e6eaed;--paper:#f6f8f9;--ink:#12171c;--mute:#5d6a74;--graph:#12171c;--graph2:#26303a;--sig:#3fd8c8;--line:rgba(18,23,28,.14);--wline:rgba(240,246,250,.2)}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
@@ -87,7 +113,6 @@ body.nogl .chap,body.nogl #flash{display:none}
 .chip[aria-current=true] b{color:var(--ink)}
 .arrow{flex:none;width:46px;height:46px;border-radius:4px;border:0;background:var(--graph);color:#fff;cursor:pointer;font-size:22px;line-height:1}
 .note{position:absolute;z-index:4;top:68px;right:max(3vw,14px);margin:0;font-size:13px;font-weight:600;color:var(--ink);background:rgba(246,245,242,.86);padding:5px 10px;border-radius:3px}
-#load{position:absolute;inset:0;z-index:1;display:grid;place-items:center;color:var(--mute);font-size:15px;font-weight:500}
 
 #card{position:fixed;z-index:8;right:max(3vw,16px);top:50%;transform:translateY(-50%);width:min(390px,calc(100vw - 32px));max-height:calc(100svh - 32px);overflow:auto;background:#fff;color:var(--ink);border-radius:6px;padding:0 0 22px;box-shadow:0 1px 0 rgba(0,0,0,.06),0 24px 60px rgba(20,22,24,.28);animation:pop .35s ease-out}
 #card[hidden]{display:none}
@@ -322,7 +347,6 @@ body.inlib .wheel{opacity:1!important;visibility:visible!important}
 .ttl[hidden]{display:none}
 #drive.intitle>:not(#ttl){display:none!important}
 .ttc{width:min(760px,100%);color:#fff}
-.ttc .tk{margin:0 0 6px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--sig)}
 .ttc h1{margin:0 0 10px;font-size:clamp(44px,9vw,96px);line-height:.92;letter-spacing:-.02em}
 .ttc h2{margin:0 0 6px;font-size:28px}
 .ttc .ts{margin:0 0 22px;font-size:18px;max-width:520px;color:#e7e5e0}
@@ -332,7 +356,7 @@ body.inlib .wheel{opacity:1!important;visibility:visible!important}
 .ttc .tb button.pri{background:var(--sig)}
 .ttc .card{background:#f4ead5;color:var(--ink);border-radius:6px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.4);display:grid;gap:12px}
 .ttc .card p{margin:0;color:var(--mute);font-size:14px}
-.ttc .step{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--mute)}
+.ttc .step{font-size:14px;font-weight:700;color:var(--mute)}
 .chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .chars button,.picks button{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;text-align:left;padding:10px;border-radius:5px;background:#fff;border:2px solid var(--line);color:var(--ink)}
 .chars button.on,.picks button.on{border-color:var(--graph);box-shadow:inset 0 0 0 2px var(--sig)}
@@ -417,9 +441,7 @@ body.coarse .pvit:not(.low){display:none}
 .appb .bar{border-radius:4px!important;background:#e3e8ec!important}.appb .bar i{background:var(--cob)!important}
 .fml button i{box-shadow:0 0 0 1px var(--line)}
 .ttl{background:linear-gradient(90deg,rgba(8,11,14,.86),rgba(8,11,14,.15)) !important}
-.ttc .tk{color:var(--mari)!important;letter-spacing:.24em!important}
 .ttc h1{font-weight:800;color:#fff;letter-spacing:-.035em;text-shadow:0 6px 30px rgba(0,0,0,.45)}
-.ttc h1::after{content:"An open city";display:block;margin-top:.2em;font-size:.26em;font-weight:500;letter-spacing:.02em;color:var(--mari);text-shadow:none}
 .ttc .ts{color:#d6dde2!important}
 .ttc .tb button{border:1px solid rgba(255,255,255,.3)!important;border-radius:10px!important;background:rgba(255,255,255,.1)!important;color:#fff!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .ttc .tb button.pri{background:var(--mari)!important;color:#071513!important;border-color:transparent!important}
@@ -427,6 +449,41 @@ body.coarse .pvit:not(.low){display:none}
 .ttc .card{position:relative;background:var(--paper)!important;border:1px solid var(--line);border-radius:16px!important;box-shadow:0 24px 60px rgba(8,11,14,.45)!important;overflow:hidden}
 .ttc .card::before{margin:-20px -20px 4px}
 .ttc .card .slots .slot{background:#eef2f4!important}
+/* v33: the home screen. The live city plays behind; the menu is drawn as a metro line with one station for each choice */
+.ttl.home{place-items:stretch;padding:0;background:linear-gradient(90deg,rgba(9,13,17,.88) 0,rgba(9,13,17,.66) 30%,rgba(9,13,17,.16) 62%,rgba(9,13,17,0) 100%)!important}
+.ttl.home .ttc{width:auto;min-height:100%;display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:24px;padding:clamp(24px,7vh,72px) clamp(20px,6vw,88px)}
+.ttl.home .tm{grid-column:1;grid-row:1/3;align-self:center}
+.ttl.home h1.tlogo{margin:0 0 14px;font-size:clamp(54px,8.6vw,116px);font-weight:800;line-height:.88;letter-spacing:-.045em;color:#fff;text-shadow:0 4px 28px rgba(0,0,0,.35)}
+.ttl.home .tlede{margin:0 0 26px;font-size:17px;line-height:1.5;color:#cbd4da;max-width:30em}
+.ttl.home .tn{margin:0 0 18px}
+.tmenu{display:flex;flex-direction:column}
+.ti{position:relative;display:grid;gap:2px;width:100%;text-align:left;padding:11px 14px 11px 50px;background:none;border:0;border-radius:8px;color:#fff;cursor:pointer;font:inherit}
+.ti::before{content:"";position:absolute;left:19px;top:0;bottom:0;width:6px;background:var(--lc)}
+.ti:first-child::before{top:50%}.ti:last-child::before{bottom:50%}.ti:only-child::before{display:none}
+.ti::after{content:"";position:absolute;left:12px;top:50%;width:20px;height:20px;margin-top:-10px;border-radius:50%;box-sizing:border-box;background:#fff;border:4px solid #11171c;transition:transform .15s,background .15s}
+.ti b{font-size:21px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+.ti span{font-size:14px;line-height:1.35;color:#aab5bd}
+.ti.pri b{font-size:28px;letter-spacing:-.02em}
+.ti:hover,.ti:focus-visible{background:rgba(255,255,255,.09)}
+.ti:hover::after,.ti:focus-visible::after{background:var(--lc);border-color:#fff;transform:scale(1.2)}
+.ti:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.tw{grid-column:2;grid-row:2;justify-self:end;align-self:end;display:grid;gap:2px;width:min(340px,100%);padding:14px 16px;border-radius:10px;background:rgba(9,13,17,.66);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff}
+.tw[hidden]{display:none}
+.tw p{margin:0 0 2px;display:flex;align-items:center;gap:8px;font-size:13px;color:#aab5bd}
+.tw p i{width:8px;height:8px;border-radius:50%;background:#ff5a4e}
+.tw b{font-size:17px;line-height:1.3}
+.tw>span{font-size:14px;color:#cbd4da}
+.tw button{justify-self:start;margin-top:6px;min-height:40px;padding:0 14px;border:1px solid rgba(255,255,255,.34);border-radius:8px;background:none;color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.tw button:hover{background:rgba(255,255,255,.1)}.tw button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (max-width:760px){
+ .ttl.home{background:linear-gradient(0deg,rgba(9,13,17,.92) 0,rgba(9,13,17,.74) 52%,rgba(9,13,17,.1) 86%)!important}
+ .ttl.home .ttc{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;align-content:end;padding:20px 18px 22px}
+ .ttl.home .tm{grid-row:auto;align-self:end}
+ .ttl.home h1.tlogo{font-size:clamp(46px,14vw,64px)}
+ .ttl.home .tlede{font-size:16px;margin-bottom:16px}
+ .ti{padding-top:9px;padding-bottom:9px}.ti b{font-size:19px}.ti.pri b{font-size:24px}
+ .tw{display:none}}
+@media (prefers-reduced-motion:reduce){.ti::after{transition:none}}
 .appb h4.sub{margin:10px 0 0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
 .appb .row .bt{max-width:100%}
 @media (pointer:coarse){.appb .bt button,.appb .act{min-height:44px;padding:0 14px}}
@@ -444,6 +501,42 @@ window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};win
 <script defer src="/_vercel/speed-insights/script.js"></script>
 </head>
 <body>
+<div id="boot" role="progressbar" aria-label="Loading Stacks City" aria-valuemin="0" aria-valuemax="100" aria-valuenow="2">
+  <p class="bw">Stacks City</p>
+  <svg class="bm" id="bmap" viewBox="-470 -440 1640 980" aria-hidden="true"></svg>
+  <div class="bs">
+    <p class="bt"><span id="bstep">Opening the page</span><b id="bpct">2%</b></p>
+    <div class="bb"><i id="bbar"></i></div>
+    <p class="bh" id="btip">Keep to 60 km/h. Speed cameras and officers hand out fines.</p>
+    <p class="bslow" id="bslow" hidden>The first visit downloads the whole city, so a slow connection can take a minute. Later visits start faster.</p>
+    <noscript><p class="bslow">Stacks City needs JavaScript. Turn it on and reload the page to play.</p></noscript>
+  </div>
+</div>
+<script>/* v33: the loader. It paints before anything else and the game reports its progress to it. */
+(function(){
+var L=[{"c":"#e0362c","d":"M120 492L460 492L460 -45L1120 -45L1120 -240","st":[[220,492,0.058],[460,340,0.284],[460,104,0.42],[788,-45,0.696],[990,-45,0.812],[1120,-190,0.971]]},{"c":"#2f6fe0","d":"M-420 -380L-420 -160L580 -160L580 150","st":[[-420,-330,0.033],[-240,-160,0.261],[15,-160,0.428],[150,-160,0.516],[400,-160,0.68],[580,104,0.97]]},{"c":"#16a35a","d":"M220 -390L220 388","st":[[220,-340,0.064],[220,-105,0.366],[220,5,0.508],[220,104,0.635],[220,340,0.938]]},{"c":"#f08a12","d":"M-330 -45L100 -45L100 280L-385 280","st":[[-240,-45,0.073],[15,-45,0.278],[100,104,0.467],[-80,280,0.754],[-340,280,0.964]]},{"c":"#8b4fd8","d":"M860 -380L860 370","st":[[860,-330,0.067],[860,60,0.587],[860,320,0.933]]}],NS='http://www.w3.org/2000/svg',svg=document.getElementById('bmap'),root=document.getElementById('boot');
+function mk(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
+var g=mk('g',{'class':'bgr'});for(var x=-450;x<=1150;x+=80)mk('line',{x1:x,y1:-430,x2:x,y2:530},g);for(var z=-430;z<=530;z+=80)mk('line',{x1:-460,y1:z,x2:1160,y2:z},g);
+var lines=[],dots=[];
+L.forEach(function(l){mk('path',{d:l.d,'class':'bln0'});lines.push(mk('path',{d:l.d,'class':'bln',stroke:l.c,pathLength:1}))});
+L.forEach(function(l,i){l.st.forEach(function(s){dots.push([mk('circle',{cx:s[0],cy:s[1],r:15,'class':'bst'}),i,s[2]])})});
+var lib=mk('g',{'class':'blib'});mk('circle',{cx:-8,cy:31,r:30},lib);mk('text',{x:-8,y:-14,'text-anchor':'middle'},lib).textContent='Library';
+var tips=['Keep to 60 km/h. Speed cameras and officers hand out fines.','The yellow ring in the middle of town takes you into the library.','Jobs pay credits: courier runs, ride share and medic runs.','Buses cost 2 credits a ride and the metro costs 4.','Press Esc, or tap Menu on a phone, for the map, jobs, garage and homes.','Rent a flat or buy one. Rent is paid each morning.'];
+var target=2,shown=2,since=performance.now(),t0=since,done=false,ti=0,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var step=document.getElementById('bstep'),pct=document.getElementById('bpct'),bar=document.getElementById('bbar'),tip=document.getElementById('btip');
+function paint(v){var p=v/100;for(var i=0;i<lines.length;i++)lines[i].style.strokeDashoffset=String(1-Math.max(0,Math.min(1,p*1.12-i*.03)));
+  for(var j=0;j<dots.length;j++){var d=dots[j];d[0].classList.toggle('on',p*1.12-d[1]*.03>=d[2])}lib.classList.toggle('on',p>=.9);
+  bar.style.transform='scaleX('+p+')';var n=Math.floor(v);pct.textContent=n+'%';root.setAttribute('aria-valuenow',n)}
+function frame(now){if(done)return;var creep=Math.min(9,(now-since)/900);var goal=Math.min(99,target+creep*(target<96?1:.2));if(goal>shown+.05){shown+=(goal-shown)*(reduce?1:.08);paint(shown)}
+  if(now-t0>25000)document.getElementById('bslow').hidden=false;requestAnimationFrame(frame)}
+requestAnimationFrame(frame);paint(2);
+setInterval(function(){if(done)return;ti=(ti+1)%tips.length;tip.textContent=tips[ti]},6000);
+window.__boot=function(p,t){if(done)return;if(p>target){target=p;since=performance.now()}if(t)step.textContent=t};
+window.__bootDone=function(){if(done)return;done=true;target=shown=100;paint(100);step.textContent='Ready';
+  var go=function(){root.classList.add('out');setTimeout(function(){root.remove()},reduce?0:700)};reduce?go():setTimeout(go,260)};
+window.__bootFail=function(){done=true;root.remove()};
+})();
+</script>
 <header class="top">
   <a class="brand" href="#" aria-label="Stacks home"><span class="mark" aria-hidden="true">S</span><b>Stacks</b><small>Course library</small></a>
   <nav><button class="nl wide" type="button" data-drive disabled>Drive the town</button><button class="nl wide" type="button" data-go="how">How it works</button><button class="nl" type="button" data-open="shelves" aria-controls="sheet" aria-expanded="false">All subjects</button><button class="btn sm" type="button" data-go="join">Start free</button></nav>
@@ -452,7 +545,6 @@ window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};win
 <section id="stage" aria-label="3D course library">
   <canvas id="c" tabindex="-1" aria-label="A three-level university library atrium. Each shelf bay is a subject and each lit cover is a course. The same courses are listed under All subjects."></canvas>
   <div id="fallback" hidden></div>
-  <div id="load">Loading the city</div>
   <div class="hero" id="hero">
     <span class="tab">Your morning, 07:40</span>
     <h1>Pull a course off the shelf</h1>
@@ -586,6 +678,7 @@ window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};win
 </script>
 <script type="module">
 {
+const BOOT=(p,t)=>{try{if(window.__boot)window.__boot(p,t)}catch(e){}};
 const D=[
  {n:'Computer science',c:'#24466b',k:'#f4f1ea',l:[
   ['Data structures and algorithms','Arrays to graphs, with problems that build contest-ready instincts.',42,30,'Intermediate'],
@@ -676,7 +769,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)
 $('form').addEventListener('submit',e=>{e.preventDefault();const v=$('email').value.trim();$('msg').textContent=/^\S+@\S+\.\S+$/.test(v)?'Sign-up isn’t connected in this preview, so nothing was sent.':'Enter an email address like name@example.com.'});
 
 function noGL(){
-  body.classList.add('nogl');$('load')?.remove();$('c')?.remove();
+  body.classList.add('nogl');if(window.__bootFail)window.__bootFail();$('c')?.remove();
   document.addEventListener('keydown',e=>{if(e.key==='Escape')hideCard()});
   const f=$('fallback');f.hidden=false;
   f.innerHTML=C.map(c=>{const s=D[c.s];return `<button class="cv" type="button" data-i="${c.i}" style="background:${s.c};color:${s.k}">${esc(c.t)}</button>`}).join('');
@@ -1611,6 +1704,7 @@ async function buildExterior(THREE,{renderer,low}){
 
   /* building details (v22, restyled in v23 for an international city): slim aluminium sun fins over the windows, balconies with
      glass balustrades, rooftop plant units, a stair core and the odd dish, and backlit shop signs in English. All drawn here and instanced. */
+  BOOT(42,'Adding balconies and shop signs');
   const DET=await(async()=>{const hq=(a,b,c=0)=>{const s=Math.sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return s-Math.floor(s)};
     const Yx=V(0,1,0),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),cc=new THREE.Color(),tv=V(),sv=V();
     const mg=(parts)=>{const P=[],N=[],U=[],C=[];for(const[g,col]of parts){const n=g.index?g.toNonIndexed():g,p=n.attributes.position,nn=n.attributes.normal,uu=n.attributes.uv;
@@ -1815,6 +1909,7 @@ async function buildExterior(THREE,{renderer,low}){
      krishnachura, parks rain trees, mango and banana, the riverside coconut palms, roof gardens shrubs, banana and areca. Every frame
      the trees near the camera take the near model, the rest the far one, and trees out of view are skipped. */
   {const keep=TP.filter(t=>t[4]||!blocked(t[0],t[1],1.1)&&metroD(t[0],t[1])>8.4);TP.length=0;TP.push(...keep)}
+  BOOT(52,'Planting the trees');
   const TREES=await(async()=>{try{
     const tl=new THREE.TextureLoader(),[buf,tLf,...bk]=await Promise.all([fetch('town/veg.bin').then(r=>{if(!r.ok)throw new Error('veg '+r.status);return r.arrayBuffer()}),
       tl.loadAsync('town/leaves.webp'),...['o','o_n','w','w_n','p','p_n'].map(n=>tl.loadAsync(`town/bark_${n}.jpg`))]);
@@ -1898,6 +1993,7 @@ async function buildExterior(THREE,{renderer,low}){
      queue, yield at unsignalled junctions, and get knocked about in crashes with mass-based impulses. */
   const NPC=[],TRAF={};let busI=[];const CHU={f:null};
   const ppos={x:0,z:0,on:false};const ZERO0=new THREE.Matrix4().makeScale(0,0,0),_v=V();
+  BOOT(66,'Bringing in the cars, buses and trains');
   const VF=await(async()=>{try{
       const tl=new THREE.TextureLoader(),[buf,tA,tP,tO,tL]=await Promise.all([fetch('vehicles/fleet.bin').then(r=>{if(!r.ok)throw new Error('fleet '+r.status);return r.arrayBuffer()}),...['atlas','paint','orm','lights'].map(n=>tl.loadAsync(`vehicles/${n}.png`))]);
       const hn=new DataView(buf).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hn))),o=4+hn;
@@ -3842,12 +3938,15 @@ async function buildExterior(THREE,{renderer,low}){
 
 async function start(){
   let THREE,RoomEnvironment;
+  BOOT(8,'Fetching the 3D engine');
   try{THREE=await import('three');({RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js'))}catch(e){noGL();return}
+  BOOT(24,'Starting the graphics');
   const canvas=$('c');let renderer;
   try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})}catch(e){noGL();return}
   /* v31: the graphics card's name for the play statistics, and lost WebGL contexts */
   const GLI={raw:'',lost:0};try{const g=renderer.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');GLI.raw=String(g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER)||'').slice(0,160)}catch(e){}
   canvas.addEventListener('webglcontextlost',()=>{GLI.lost++;try{if(CL&&CL.ev)CL.ev('gl_lost',{n:GLI.lost})}catch(e){}});
+  BOOT(30,'Loading the lettering');
   try{await Promise.race([Promise.all([document.fonts.load(`700 30px ${FONT}`),document.fonts.load(`800 30px ${FONT}`),document.fonts.load(`500 30px ${FONT}`)]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
 
   const stage=$('stage');
@@ -3897,7 +3996,9 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
 
   /* the opening scenes go up first and play while the library inside is built */
   const EXT=5;document.documentElement.style.setProperty('--S',EXT+D.length+3);
+  BOOT(36,'Laying out streets and buildings');
   const xs=await buildExterior(THREE,{renderer,low});
+  BOOT(86,'Furnishing the library');
   const extSize=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setPixelRatio(Math.min(devicePixelRatio,low?1.5:1.75));renderer.setSize(w,h,false);xs.cam.aspect=w/h;xs.cam.fov=xs.cam.aspect<1?62:46;xs.cam.updateProjectionMatrix()};extSize();
   renderer.setAnimationLoop(()=>{const max=document.documentElement.scrollHeight-innerHeight,x=max>0?Math.min(1,scrollY/max)*(EXT+D.length+3):0;
     $('hero').style.opacity=1-Math.min(1,x/.4);xs.update(Math.min(x,EXT-.001),performance.now()/1000);renderer.render(xs.scene,xs.cam)});
@@ -4654,6 +4755,7 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
     if(t.zone!==lastZ){lastZ=t.zone;enterBtn.hidden=!t.zone}
     if(t.hub!==lastH){lastH=t.hub;hubBtn.hidden=t.hub<0;if(t.hub>=0){const s=D[t.hub];hubBtn.style.setProperty('--hc',s.c);hubBtn.textContent=`Open the ${s.n} hub${coarse?'':' (E)'}`}}
     lastT2=t;if(t.flash)flashTip(t.flash);
+    if(inTitle){const W=t.watch,wk=W?W.n+'|'+W.r+'|'+W.a:'';if(wk!==lastTW){lastTW=wk;const e=$('ttw');if(e){$('ttwn').textContent=W?`${W.n}, ${String(W.r).toLowerCase()}`:'';$('ttwa').textContent=W?W.a:'';e.hidden=!W}}}
     if(t.clock!==lastClk){lastClk=t.clock;$('dclock').textContent=t.clock}if(t.cr!==lastCr){lastCr=t.cr;$('dcr').textContent=t.cr+' credits'}if(t.me!==lastMe){lastMe=t.me;$('dme').textContent=t.me}
     const act=t.ride?(t.rideA!=null?t.rideA:t.ride.startsWith('Riding')?(t.ride.includes('getting off')?'':'Get off at the next stop'):'Stop waiting'):t.watch?'':t.station?(t.stL||`Ride the maglev at ${t.station}`):t.taxi?'Take this car':t.far?'Call my car':'';
     const key=act&&!coarse?(t.ride||t.station?' (E)':t.taxi?' (F)':' (V)'):'';if(act+key!==lastAct){lastAct=act+key;$('dact').hidden=!act;$('dact').textContent=act+key}
@@ -4665,7 +4767,7 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
     lifeHUD(t);if((mapI++&1)===0)drawMap(t)}
   /* ---------- the game around you: menu, garage, homes, character, licence, title screen ---------- */
   const LF=GM.life,ST=GM.stats,phone=$('phone'),appP=$('appp'),appB=$('appb'),ttl=$('ttl'),ttc=$('ttc');
-  let inTitle=false,pvOn=false,lastSv=-1,svT=0,curRoute=null,appFn=null,lastPts='',lastWant='',lastPl='',lastSlim='',lastPull='',tktTO=0,lastTk=null;
+  let inTitle=false,lastTW='',pvOn=false,lastSv=-1,svT=0,curRoute=null,appFn=null,lastPts='',lastWant='',lastPl='',lastSlim='',lastPull='',tktTO=0,lastTk=null;
   const el=(tag,props,...kids)=>{const e=document.createElement(tag);if(props)for(const k in props){if(k==='style')e.style.cssText=props[k];else if(k.startsWith('--'))e.style.setProperty(k,props[k]);else if(k==='on')e.onclick=props[k];else e[k]=props[k]}for(const c of kids)if(c!=null)e.append(c);return e};
   const btn=(t,f,cls,dis)=>el('button',{type:'button',textContent:t,on:f,className:cls||'',disabled:!!dis});
   const fmtCr=n=>(n<0?'minus ':'')+Math.abs(n).toLocaleString('en-US')+' credits';
@@ -4760,9 +4862,18 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
   const picksOf=id=>LF.PICKS[id]||LF.PICKS.visitor;
   function lookRow(cur,ids,f){const r=el('div',{className:'swr looks'},el('em',{textContent:'Look'}));ids.forEach((id,n)=>r.append(el('button',{type:'button',className:id===cur?'on':'',title:'Look '+(n+1),ariaLabel:'Look '+(n+1)+(id===cur?', chosen':''),on:()=>f(id)},face(id))));return r}
   function title(screen){closeAll();inTitle=true;ttlScr=screen||null;if(pvOn&&!(screen==='new'&&NG.step===2)){pvOn=false;LF.preview(null)}drv.classList.add('intitle');paused=true;ttl.hidden=false;ttc.textContent='';if(GM.G.watch<0)GM.watch('next');
-    if(!screen){ttc.append(el('p',{className:'tk',textContent:'An open world city'}),el('h1',{textContent:'Stacks City'}),el('p',{className:'ts',textContent:'Pick who you are, what you drive and where you live. Earn credits, keep your licence clean, and find the course library somewhere in town.'}),...noticeEls());
-      const tb=el('div',{className:'tb'});if(ST.started)tb.append(btn(`Continue as ${ST.name||'you'}`,()=>startGame(false),'pri'));tb.append(btn('New game',()=>{Object.assign(NG,{step:anySlot()?0:1,slot:freeSlot(),name:'',perk:'student',look:null,car:'arc',home:'hostel',buy:false});title('new')},ST.started?'':'pri'),btn('Load or import',()=>title('load')),btn(acctLabel(),()=>title('acct')),btn('Credits',()=>title('cred')));
-      ttc.append(tb);(tb.querySelector('button')).focus({preventScroll:true});return}
+    ttl.classList.toggle('home',!screen);
+    if(!screen){lastTW='';const cur=LF.slotInfo(LF.slot()),sv=()=>{const c=CL&&CL.cloudView();return!!(c&&c.signedIn)};
+      const items=[];if(ST.started)items.push(['Continue',cur&&!cur.empty?`${cur.name}, day ${cur.day}, ${cur.cr.toLocaleString('en-US')} credits`:'Back to where you left off',()=>startGame(false),'#e0362c',1]);
+      items.push(['New game','Pick a character, a car and a home',()=>{Object.assign(NG,{step:anySlot()?0:1,slot:freeSlot(),name:'',perk:'student',look:null,car:'arc',home:'hostel',buy:false});title('new')},'#2f6fe0',!ST.started],
+        ['Load or import','Three save slots in this browser, or a save code',()=>title('load'),'#16a35a'],
+        [acctLabel(),sv()?'Cloud saves and race leaderboards':'Optional. Keeps your saves in the cloud',()=>title('acct'),'#f08a12'],
+        ['Credits','Who made what, and the licences',()=>title('cred'),'#8b4fd8']);
+      const menu=el('nav',{className:'tmenu',ariaLabel:'Main menu'});
+      for(const[t,d,f,c,pri]of items)menu.append(el('button',{type:'button',className:'ti'+(pri?' pri':''),on:f,'--lc':c},el('b',{textContent:t}),el('span',{textContent:d})));
+      ttc.append(el('div',{className:'tm'},el('h1',{className:'tlogo',textContent:'Stacks City'}),el('p',{className:'tlede',textContent:'An original open world city. Pick who you are, what you drive and where you live, then earn your way around town. The course library is somewhere in the middle.'}),...noticeEls(),menu),
+        el('aside',{className:'tw',id:'ttw',hidden:true,ariaLabel:'The city behind this menu'},el('p',null,el('i',{ariaHidden:'true'}),'Now watching, live'),el('b',{id:'ttwn'}),el('span',{id:'ttwa'}),btn('Watch someone else',()=>GM.watch('next'))));
+      menu.querySelector('button').focus({preventScroll:true});return}
     if(screen==='acct'){const cd=el('div',{className:'card'});cd.append(el('h2',{textContent:'Account'}));accountUI(cd,()=>title('acct'));cd.append(el('div',{className:'nav'},btn('Back',()=>title(null),'pri')));ttc.append(cd);return}
     if(screen==='load'||screen==='cred'){const cd=el('div',{className:'card'});if(screen==='load'){cd.append(el('h2',{textContent:'Load or import'}),el('p',{textContent:'Three save slots live in this browser. Export a slot to keep it safe or move it to another device.'}));savesUI(cd,false,()=>title('load'))}else{cd.append(el('h2',{textContent:'Credits'}));creditsUI(cd)}cd.append(el('div',{className:'nav'},btn('Back',()=>title(null),'pri')));ttc.append(cd);cd.querySelector('button').focus({preventScroll:true});return}
     const cd=el('div',{className:'card'}),nav=el('div',{className:'nav'}),c=LF.chOf(NG.perk),lk=NG.look||{top:c.top,bot:c.bot,skin:c.skin},cash=1200+(NG.perk==='visitor'?600:0);
@@ -4963,7 +5074,7 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
     if(!paused&&!inTitle){if(edge(0))doWalk();if(edge(2))useE();if(edge(3))callCar();if(edge(8))fmap.hidden?openMap():closeMap();if(edge(5))doHorn();if(edge(4))GM.cam();if(edge(12))flashTip('Headlights: '+LF.lights()+'.');if(edge(13))doRadio()}else for(const i of[0,2,3,8,5,4,12,13])PAD.prev[i]=on(i);
     if(paused||inTitle)return z;const w=GM.G.walk;if(rx||ry)GM.look(rx*14,ry*10);
     if(w){z.thr=ay<0?-ay:0;z.brk=ay>0?ay:0;z.strafe=ax;z.run=on(10)||B(7)>.5}else{z.steer=ax;z.turn=ax;z.thr=B(7);z.brk=B(6);z.hb=on(1)}return z}
-  function boot(){$('load')?.remove();startDrive('plaza');title(null)}
+  function boot(){startDrive('plaza');title(null);if(window.__bootDone)window.__bootDone()}
   const PL={food:'Buy food',race:'Start the race',home:'Go into your home',deal:'Open the showroom',hq:'Talk to the front desk','i-door':'Go outside','i-bed':'Use the bed','i-desk':'Sit at the desk','i-ward':'Open the wardrobe','i-tv':'Watch the city news','i-keys':'Pick your vehicle'};
   function lifeHUD(t){
     const lic=t.susp?'Suspended to '+t.susp:'Licence '+t.pts+'/12';if(lic!==lastPts){lastPts=lic;const d=$('dlic');d.textContent=lic;d.classList.toggle('warn',!!t.susp||t.pts>=8)}
@@ -4981,6 +5092,7 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
   for(const b of document.querySelectorAll('[data-drive]')){b.disabled=false;b.addEventListener('click',()=>startDrive())}
   enterBtn.onclick=()=>stopDrive('inside');$('dreset').onclick=()=>GM.reset();$('dcam').onclick=()=>flashTip('View: '+GM.cam()+'.');$('dview').onclick=()=>{closePhone();renderView()};
   enterBtn.textContent=coarse?'Go inside the library':'Go inside the library (E)';
+  BOOT(96,'Opening the city');
   boot();
 
   /* loop */
