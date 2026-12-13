@@ -83,27 +83,128 @@ export const HEAVY = {
     K.box(.6, .25, 1.1, { s: 'dsteel', at: [L - .6, 3.0, 0] }); rearLights(K, .2, .78, W);
     guard(K, 1.8, r, W, 'black'); wheelsTruck(K, [1.8, L - 1.25], r, tw, W / 2 - tw / 2 - .02, 'steel', [1.8]);
     return { wx: [1.8, L - 1.25], wz: W / 2 - tw / 2 - .02, r, rb: r, W, col: [.72, .07, .06] } },
-  bus: K => { const L = 12.0, W = 2.55, H = 3.1, r = .5, tw = .3, y0 = .32, yw = 1.08, yt = 2.62;
-    // lower body and roof in paint; glass band between with black pillars; front and rear walls
-    sk(K, K.box(L - .02, yw - y0, W, { paint: true, at: [L / 2, (y0 + yw) / 2, 0] }, .12)); sk(K, K.box(L - .02, H - yt, W, { paint: true, at: [L / 2, (yt + H) / 2, 0] }, .14));
-    K.box(L - .5, yt - yw, W - .06, { s: 'interior', at: [L / 2 - .1, (yw + yt) / 2, 0], sc: [1, 1, 1], solid: false });
-    for (const s of [1, -1]) K.box(L - .6, yt - yw - .04, .02, { glass: true, at: [L / 2 - .05, (yw + yt) / 2, s * (W / 2 + .002)] });
-    for (let x = .4; x < L - .5; x += 1.25) for (const s of [1, -1]) K.box(.1, yt - yw, .03, { s: 'black', at: [x, (yw + yt) / 2, s * (W / 2 - .005)] });
-    K.box(.06, H - y0 - .05, W, { s: 'black', at: [L - .03, (y0 + H) / 2, 0] }, .02); K.box(.02, 1.85, W - .16, { glass: true, at: [L + .005, 1.85, 0] });
-    K.box(.04, .26, 1.4, { panel: 'dest', at: [L + .01, 2.88, 0] });
-    sk(K, K.box(.4, 2.3, W, { paint: true, at: [.2, y0 + 1.15, 0] }, .1)); K.box(.02, .7, W - .4, { glass: true, at: [-.003, 2.2, 0] });
-    // doors on the kerb side (-z): front and middle, glass leaves with black frames
-    for (const dx of [L - 1.05, L * .48]) { K.box(1.2, 2.3, .03, { s: 'black', at: [dx, .32 + 1.15, -(W / 2 + .01)] }); for (const o of [-.29, .29]) K.box(.52, 2.1, .02, { glass: true, at: [dx + o, .32 + 1.12, -(W / 2 + .03)] }) }
-    // seats seen through the windows
-    for (let x = 1.0; x < L - 2.2; x += .82) for (const z of [.75, .3, -.3, -.75]) { if (z < 0 && Math.abs(x - L * .48) < .8) continue;
-      K.box(.42, .1, .4, { s: 'seatb', at: [x, .95, z], solid: false }); K.box(.08, .55, .4, { s: 'seatb', at: [x - .2, 1.25, z], solid: false }) }
-    K.box(.5, .35, W - .4, { s: 'dash', at: [L - .45, 1.05, 0], solid: false });
-    skinBVH(K); sides(K, L / 2, .7, L / 2 - .7, .2, 'livBus', { nu: 40, nv: 4 });
-    for (const s of [1, -1]) { decal(K, { frame: F.front(L + .3, .66, s * (W / 2 - .35), .22, .06), panel: 'headA', nu: 8, nv: 3, pe: 4 }); K.box(.08, .9, .14, { s: 'black', at: [L + .1, 2.1, s * (W / 2 + .1)] }) }
+  // v35 city buses: four operators, four bodies. Doors are on the kerb side (-z); the driver sits on the right (+z).
+  // Meridian Transit "Arc": 12 m low-floor electric. One sweep of glass from the windscreen along both sides, a battery fairing on
+  // the roof, a white body over a skirt in the line's colour, and a lit strip under the windows.
+  bus: K => { const L = 12.2, W = 2.55, H = 3.2, r = .5, tw = .3, y0 = .3, yw = 1.02, yt = 2.66;
+    sk(K, K.box(L - .5, yw - y0, W, { s: 'white', at: [L / 2 - .15, (y0 + yw) / 2, 0] }, .1));
+    sk(K, K.box(L - .9, .26, W + .02, { paint: true, at: [L / 2 - .25, y0 + .13, 0] }, .08));          // skirt in the line colour
+    sk(K, K.box(L - .7, H - yt, W, { s: 'white', at: [L / 2 - .3, (yt + H) / 2, 0] }, .16));
+    // the front: a raked nose that leans back from bumper to roof, almost all glass
+    const nose = new THREE.Shape(); nose.moveTo(0, y0); nose.lineTo(.42, y0); nose.quadraticCurveTo(.62, y0 + .1, .6, .7); nose.lineTo(.46, yt - .05); nose.quadraticCurveTo(.4, H - .02, .1, H); nose.lineTo(0, H); nose.lineTo(0, y0);
+    const ng = new THREE.ExtrudeGeometry(nose, { depth: W - .04, bevelEnabled: true, bevelThickness: .04, bevelSize: .04, bevelSegments: 2, curveSegments: 6 }); ng.translate(L - .62, 0, -(W - .04) / 2); sk(K, K.add(ng, { s: 'white' }));
+    K.add((() => { const g = new THREE.PlaneGeometry(2.0, W - .22); g.rotateY(Math.PI / 2); g.rotateZ(-.075); return g })(), { glass: true, at: [L - .08, 1.78, 0] });
+    K.box(.04, .3, W - .3, { panel: 'dest', at: [L - .1, 2.92, 0], rot: [0, 0, -.1] });
+    // one continuous band of glass down each side, no pillars showing
+    K.box(L - 1.2, yt - yw, W - .08, { s: 'interior', at: [L / 2 - .45, (yw + yt) / 2, 0], solid: false });
+    for (const sd of [1, -1]) { K.box(L - 1.25, yt - yw - .02, .02, { glass: true, at: [L / 2 - .48, (yw + yt) / 2, sd * (W / 2 + .004)] });
+      K.box(L - 1.3, .035, .02, { s: 'headI', at: [L / 2 - .5, yw - .05, sd * (W / 2 + .012)] }) }             // lit strip under the windows
+    // rear wall with a small window and the battery fairing on the roof
+    sk(K, K.box(.36, H - y0 - .1, W, { s: 'white', at: [.18, (y0 + H) / 2 - .05, 0] }, .12)); K.box(.02, .55, W - .6, { glass: true, at: [-.004, 2.25, 0] });
+    sk(K, K.box(L * .62, .32, W - .34, { s: 'alu', at: [L * .45, H + .16, 0] }, .15)); K.box(L * .62 - .2, .03, W - .3, { paint: true, at: [L * .45, H + .02, 0] });
+    for (const x of [L * .3, L * .6]) K.box(.5, .06, W - .5, { s: 'black', at: [x, H + .33, 0] });
+    // doors (kerb side): front double and middle double, each leaf glass in a slim black frame
+    for (const dx of [L - 1.15, L * .47]) { K.box(1.26, 2.34, .03, { s: 'black', at: [dx, y0 + 1.17, -(W / 2 + .012)] });
+      for (const o of [-.31, .31]) K.box(.56, 2.16, .02, { glass: true, at: [dx + o, y0 + 1.12, -(W / 2 + .03)] }) }
+    for (let x = 1.1; x < L - 2.3; x += .8) for (const z of [.76, .32, -.32, -.76]) { if (z < 0 && Math.abs(x - L * .47) < .8) continue;
+      K.box(.42, .1, .4, { s: 'seatb', at: [x, .9, z], solid: false }); K.box(.08, .55, .4, { s: 'seatb', at: [x - .2, 1.2, z], solid: false }) }
+    K.box(.5, .32, W - .5, { s: 'dash', at: [L - .5, 1.05, 0], solid: false }); K.box(.45, .12, .45, { s: 'seat', at: [L - 1.1, .95, .6], solid: false });
+    skinBVH(K); sides(K, L / 2 - .4, .66, L / 2 - 1.3, .16, 'livMer', { nu: 40, nv: 4 });
+    for (const sd of [1, -1]) { decal(K, { frame: F.front(L + .3, .62, sd * (W / 2 - .42), .3, .045), panel: 'headD', nu: 8, nv: 3, pe: 4 });
+      K.box(.06, .05, .9, { s: 'headI', at: [L + .02, .82, sd * .6] });
+      K.tube([L - .3, 2.4, sd * (W / 2 - .05)], [L + .05, 2.45, sd * (W / 2 + .25)], .025, { s: 'black' }); K.box(.12, .28, .08, { s: 'black', at: [L + .08, 2.3, sd * (W / 2 + .28)] }, .02) }
     decal(K, { frame: F.front(L + .3, .45, 0, .13, .028), panel: 'plate3', nu: 6, nv: 2, pe: 12, off: .014 });
-    rearLights(K, 0, .7, W); for (const x of [3.5, 7.0]) K.box(1.6, .22, 1.6, { paint: true, at: [x, H + .1, 0] }, .08);
-    const wz = W / 2 - tw / 2 - .03; wheelsTruck(K, [2.75, L - 2.7], r, tw, wz, 'steel');
-    return { wx: [2.75, L - 2.7], wz, r, rb: r, W, col: [.1, .45, .6] } },
+    rearLights(K, 0, .72, W); for (const sd of [1, -1]) K.box(.04, 1.4, .06, { panel: 'tailA', at: [-.02, 1.7, sd * (W / 2 - .06)] });
+    for (const x of [2.8, L - 2.75]) guard(K, x, r, W, 'black');
+    const wz = W / 2 - tw / 2 - .03; wheelsTruck(K, [2.8, L - 2.75], r, tw, wz, 'multi');
+    return { wx: [2.8, L - 2.75], wz, r, rb: r, W, col: [.1, .45, .6] } },
+  // Harbourlink "Tideline": a 14.5 m three-axle bus for the long harbour and airport runs. Squared off and tall, with the window line
+  // rising towards the back like a wave, three doors, a black front mask and a white roof.
+  'bus-tide': K => { const L = 14.5, W = 2.55, H = 3.35, r = .5, tw = .3, y0 = .32, yt = 2.72;
+    const belt = x => 1.0 + (1 - x / L) * .28;                                                        // the window line rises towards the rear
+    const side = new THREE.Shape(); side.moveTo(.1, y0); side.lineTo(L - .1, y0); side.lineTo(L, y0 + .15); side.lineTo(L, belt(L)); side.lineTo(0, belt(0)); side.lineTo(0, y0 + .15); side.lineTo(.1, y0);
+    const sg = new THREE.ExtrudeGeometry(side, { depth: W, bevelEnabled: true, bevelThickness: .03, bevelSize: .03, bevelSegments: 1 }); sg.translate(0, 0, -W / 2); sk(K, K.add(sg, { paint: true }));
+    sk(K, K.box(L - .1, H - yt, W, { s: 'white', at: [L / 2, (yt + H) / 2, 0] }, .1));
+    K.box(L - .5, yt - 1.0, W - .08, { s: 'interior', at: [L / 2, (1.0 + yt) / 2 + .05, 0], solid: false });
+    for (const sd of [1, -1]) { // glass from the rising belt line up to the roof, cut into bays by slim pillars
+      const gs = new THREE.Shape(); gs.moveTo(.4, belt(.4) + .02); gs.lineTo(L - .5, belt(L - .5) + .02); gs.lineTo(L - .5, yt - .02); gs.lineTo(.4, yt - .02); gs.lineTo(.4, belt(.4) + .02);
+      const g = new THREE.ShapeGeometry(gs); g.translate(0, 0, sd * (W / 2 + .006)); if (sd < 0) g.rotateY(0); K.add(g, { glass: true });
+      const g2 = g.clone(); g2.scale(1, 1, 1); g2.rotateY(Math.PI); g2.translate(L, 0, 0); if (sd > 0) K.add(g2, { glass: true });
+      for (let x = 1.6; x < L - 1; x += 1.6) K.box(.07, yt - belt(x), .03, { s: 'black', at: [x, (yt + belt(x)) / 2, sd * (W / 2)] }) }
+    // front: flat, upright, all glass inside a black mask, the destination sign above it
+    K.box(.08, H - y0 - .1, W, { s: 'black', at: [L + .02, (y0 + H) / 2 - .05, 0] }, .03); K.box(.02, 1.9, W - .2, { glass: true, at: [L + .065, 1.82, 0] });
+    K.box(.02, 1.9, .05, { s: 'black', at: [L + .07, 1.82, 0] }); K.box(.04, .3, W - .4, { panel: 'dest', at: [L + .07, 3.0, 0] });
+    sk(K, K.box(.3, H - y0, W, { paint: true, at: [.15, (y0 + H) / 2, 0] }, .08)); K.box(.02, .7, W - .5, { glass: true, at: [-.004, 2.25, 0] });
+    for (const dx of [L - 1.0, L * .55, L * .22]) { K.box(1.2, 2.3, .03, { s: 'black', at: [dx, y0 + 1.15, -(W / 2 + .012)] });
+      for (const o of [-.29, .29]) K.box(.53, 2.12, .02, { glass: true, at: [dx + o, y0 + 1.12, -(W / 2 + .03)] }) }
+    for (let x = .9; x < L - 2.2; x += .8) for (const z of [.76, .32, -.32, -.76]) { if (z < 0 && (Math.abs(x - L * .55) < .8 || Math.abs(x - L * .22) < .8)) continue;
+      K.box(.42, .1, .4, { s: 'seat', at: [x, .95, z], solid: false }); K.box(.08, .55, .4, { s: 'seat', at: [x - .2, 1.25, z], solid: false }) }
+    K.box(.5, .35, W - .4, { s: 'dash', at: [L - .45, 1.05, 0], solid: false });
+    for (const x of [3.2, 6.8, 10.2]) K.box(1.8, .25, W - .6, { s: 'white', at: [x, H + .12, 0] }, .08);       // roof units
+    skinBVH(K); sides(K, L / 2, .62, L / 2 - .9, .16, 'livHar', { nu: 48, nv: 4 });
+    for (const sd of [1, -1]) { decal(K, { frame: F.front(L + .3, .66, sd * (W / 2 - .4), .3, .07), panel: 'headB', nu: 8, nv: 3, pe: 4 });
+      K.tube([L - .2, 2.55, sd * (W / 2)], [L + .1, 2.6, sd * (W / 2 + .28)], .025, { s: 'black' }); K.box(.1, .36, .1, { s: 'black', at: [L + .12, 2.42, sd * (W / 2 + .3)] }, .02) }
+    decal(K, { frame: F.front(L + .3, .45, 0, .13, .028), panel: 'plate4', nu: 6, nv: 2, pe: 12, off: .014 });
+    rearLights(K, 0, .75, W); K.box(.04, .08, W - .3, { panel: 'tailA', at: [-.02, 2.85, 0] });
+    const xs = [2.0, 3.3, L - 2.9]; guard(K, 2.65, r + .5, W, 'black'); guard(K, L - 2.9, r, W, 'black');
+    const wz = W / 2 - tw / 2 - .03; wheelsTruck(K, xs, r, tw, wz, 'steel');
+    return { wx: [2.65, L - 2.9], wz, r, rb: r, W, col: [.12, .36, .62] } },
+  // Old Town Omnibus "Heritage Decker": an 11 m double-decker with a rounded roof, a cream band between the decks, a wide window
+  // over the cab and the stair window behind the front door.
+  'bus-deck': K => { const L = 11.0, W = 2.5, H = 4.25, r = .5, tw = .3, y0 = .32, yw1 = 1.0, yt1 = 2.0, yw2 = 2.42, yt2 = 3.6;
+    sk(K, K.box(L, yw1 - y0, W, { paint: true, at: [L / 2, (y0 + yw1) / 2, 0] }, .1));
+    sk(K, K.box(L, yw2 - yt1, W, { s: 'cream', at: [L / 2, (yt1 + yw2) / 2, 0] }, .04));
+    // the roof: a half round over the upper deck
+    const rf = new THREE.CylinderGeometry(W / 2, W / 2, L - .1, 20, 1, false, 0, Math.PI); rf.rotateZ(Math.PI / 2); rf.scale(1, (H - yt2) / (W / 2), 1); rf.translate(L / 2, yt2, 0); sk(K, K.add(rf, { paint: true }));
+    K.box(L - .3, yt1 - yw1, W - .08, { s: 'interior', at: [L / 2, (yw1 + yt1) / 2, 0], solid: false }); K.box(L - .3, yt2 - yw2, W - .08, { s: 'interior', at: [L / 2, (yw2 + yt2) / 2, 0], solid: false });
+    for (const sd of [1, -1]) { for (const [a, b] of [[yw1, yt1], [yw2, yt2]]) { K.box(L - .3, b - a - .02, .02, { glass: true, at: [L / 2, (a + b) / 2, sd * (W / 2 + .004)] });
+        for (let x = .3; x < L; x += 1.4) K.box(.12, b - a, .03, { paint: true, at: [x, (a + b) / 2, sd * (W / 2)] }) } }
+    // ends: upper front window wraps round, the cab window below, flat rear with the engine grille
+    K.box(.06, H - y0 - .3, W, { paint: true, at: [L - .03, (y0 + H - .3) / 2, 0] }); K.box(.02, 1.15, W - .14, { glass: true, at: [L + .005, (yw2 + yt2) / 2, 0] });
+    K.box(.02, .95, W - .2, { glass: true, at: [L + .005, 1.5, 0] }); K.box(.04, .28, W - .5, { panel: 'dest', at: [L + .01, 2.2, 0] });
+    K.box(.06, H - y0 - .3, W, { paint: true, at: [.03, (y0 + H - .3) / 2, 0] }); K.box(.02, .9, W - .5, { glass: true, at: [-.004, (yw2 + yt2) / 2, 0] });
+    decal(K, { frame: F.rear(-.3, .62, 0, .5, .14), panel: 'grilleT', nu: 10, nv: 4, pe: 6 });
+    K.box(1.1, 2.3, .03, { s: 'black', at: [L - 1.4, y0 + 1.15, -(W / 2 + .012)] }); for (const o of [-.26, .26]) K.box(.48, 2.12, .02, { glass: true, at: [L - 1.4 + o, y0 + 1.12, -(W / 2 + .03)] });
+    K.box(1.1, 2.1, .03, { s: 'black', at: [L * .45, y0 + 1.05, -(W / 2 + .012)] }); for (const o of [-.26, .26]) K.box(.48, 1.95, .02, { glass: true, at: [L * .45 + o, y0 + 1.02, -(W / 2 + .03)] });
+    for (let x = .8; x < L - 1.4; x += .78) for (const z of [.72, .3, -.3, -.72]) { for (const y of [.95, 2.45]) { if (y < 2 && z < 0 && Math.abs(x - L * .45) < .7) continue;
+        K.box(.42, .1, .4, { s: 'shirt3', at: [x, y, z], solid: false }); K.box(.08, .5, .4, { s: 'shirt3', at: [x - .2, y + .28, z], solid: false }) } }
+    K.box(.5, .32, W - .5, { s: 'dash', at: [L - .45, 1.05, 0], solid: false });
+    skinBVH(K); sides(K, L / 2, (yt1 + yw2) / 2, L / 2 - .5, (yw2 - yt1) / 2 - .02, 'livOld', { nu: 40, nv: 3 });
+    for (const sd of [1, -1]) { decal(K, { frame: F.front(L + .3, .62, sd * (W / 2 - .38), .2, .08), panel: 'headC', nu: 8, nv: 4, pe: 4 });
+      K.tube([L - .2, 1.9, sd * (W / 2)], [L + .1, 1.95, sd * (W / 2 + .25)], .025, { s: 'chrome' }); K.box(.08, .3, .14, { s: 'chrome', at: [L + .1, 1.8, sd * (W / 2 + .27)] }, .02) }
+    K.box(.14, .14, W + .04, { s: 'chrome', at: [L + .02, .42, 0] }, .04);
+    decal(K, { frame: F.front(L + .3, .3, 0, .13, .028), panel: 'plate0', nu: 6, nv: 2, pe: 12, off: .014 });
+    rearLights(K, 0, 1.0, W);
+    for (const x of [2.3, L - 2.25]) guard(K, x, r, W, 'black');
+    const wz = W / 2 - tw / 2 - .03; wheelsTruck(K, [2.3, L - 2.25], r, tw, wz, 'steel', [2.3]);
+    return { wx: [2.3, L - 2.25], wz, r, rb: r, W, col: [.55, .12, .14] } },
+  // Campus Glide: an 8.4 m driverless shuttle for Tech Park. The same at both ends, wheels right at the corners, glass from the waist
+  // to the roof, wide sliding doors in the middle and a sensor bar along the roof.
+  'bus-glide': K => { const L = 8.4, W = 2.3, H = 2.95, r = .44, tw = .28, y0 = .26, yw = .95, yt = 2.62;
+    sk(K, K.box(L - .9, yw - y0, W, { paint: true, at: [L / 2, (y0 + yw) / 2, 0] }, .12));
+    sk(K, K.box(L - .9, H - yt, W, { s: 'white', at: [L / 2, (yt + H) / 2, 0] }, .14));
+    for (const e of [1, -1]) { // the two ends: rounded capsules of glass over a painted chin
+      const cx = L / 2 + e * (L / 2 - .45), cap = new THREE.CylinderGeometry(W / 2, W / 2, H - y0, 18, 1, false, e > 0 ? 0 : Math.PI, Math.PI);
+      cap.scale(.45 / (W / 2), 1, 1); cap.translate(cx, (H + y0) / 2, 0); sk(K, K.add(cap, { s: 'white' }));
+      const gl = new THREE.CylinderGeometry(W / 2 + .01, W / 2 + .01, yt - yw - .1, 18, 1, true, e > 0 ? .25 : Math.PI + .25, Math.PI - .5); gl.scale(.47 / (W / 2), 1, 1); gl.translate(cx, (yw + yt) / 2 + .05, 0); K.add(gl, { glass: true });
+      for (const y of [.78, 2.7]) { const lb = new THREE.CylinderGeometry(W / 2 + .02, W / 2 + .02, .08, 18, 1, true, e > 0 ? .55 : Math.PI + .55, Math.PI - 1.1);  // a light bar round each end
+        lb.scale(.48 / (W / 2), 1, 1); lb.translate(cx, y, 0); K.add(lb, { s: e > 0 ? 'headI' : 'tailI' }) }
+      K.box(.04, .22, 1.0, { panel: 'dest', at: [cx + e * .36, 2.48, 0], rot: [0, e > 0 ? 0 : Math.PI, 0] }) }
+    K.box(L - .9, yt - yw, W - .08, { s: 'interior', at: [L / 2, (yw + yt) / 2, 0], solid: false });
+    for (const sd of [1, -1]) K.box(L - 1.0, yt - yw - .02, .02, { glass: true, at: [L / 2, (yw + yt) / 2, sd * (W / 2 + .004)] });
+    // wide sliding doors in the middle of the kerb side, with a lit edge
+    K.box(1.9, 2.3, .03, { s: 'black', at: [L / 2, y0 + 1.15, -(W / 2 + .012)] }); for (const o of [-.46, .46]) K.box(.88, 2.14, .02, { glass: true, at: [L / 2 + o, y0 + 1.12, -(W / 2 + .03)] });
+    K.box(1.9, .03, .02, { s: 'blueL', at: [L / 2, y0 + 2.32, -(W / 2 + .03)] });
+    // benches facing each other along the walls, as in a lounge
+    for (const sd of [1, -1]) { K.box(L - 2.6, .1, .45, { s: 'seatb', at: [L / 2, .9, sd * .82], solid: false }); K.box(L - 2.6, .5, .08, { s: 'seatb', at: [L / 2, 1.2, sd * 1.04], solid: false }) }
+    // the sensor bar: a low fairing with a spinning lidar dome at each end
+    K.box(L - 2.2, .14, .6, { s: 'gloss', at: [L / 2, H + .07, 0] }, .06);
+    for (const e of [1, -1]) { K.cyl(.15, .17, .2, 14, { s: 'gloss', at: [L / 2 + e * (L / 2 - 1.2), H + .2, 0] }); K.box(.06, .06, .3, { s: 'blueL', at: [L / 2 + e * (L / 2 - 1.2), H + .32, 0] }) }
+    skinBVH(K); sides(K, L / 2, .6, L / 2 - 1.0, .16, 'livGlide', { nu: 32, nv: 4 });
+    decal(K, { frame: F.front(L + .3, .45, 0, .13, .028), panel: 'plate2', nu: 6, nv: 2, pe: 12, off: .014 });
+    const xs = [.95, L - .95]; for (const x of xs) guard(K, x, r, W, 'black');
+    const wz = W / 2 - tw / 2 - .03; wheelsTruck(K, xs, r, tw, wz, 'multi');
+    return { wx: xs, wz, r, rb: r, W, col: [.2, .55, .55] } },
   'tractor-shovel': K => { const r = .72, tw = .5, W = 2.4, wz = W / 2 - tw / 2;
     sk(K, K.box(2.2, 1.2, 1.9, { paint: true, at: [1.4, 1.55, 0] }, .12)); K.box(.06, .8, 1.6, { s: 'black', at: [.28, 1.6, 0] });
     for (let i = 0; i < 6; i++) K.box(.07, .04, 1.5, { s: 'dsteel', at: [.25, 1.3 + i * .12, 0] });

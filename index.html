@@ -2210,7 +2210,7 @@ async function buildExterior(THREE,{renderer,low}){
   const ppos={x:0,z:0,on:false};const ZERO0=new THREE.Matrix4().makeScale(0,0,0),_v=V();
   BOOT(66,'Bringing in the cars, buses and trains');
   const VF=await(async()=>{try{
-      const tl=new THREE.TextureLoader(),[buf,tA,tP,tO,tL]=await Promise.all([fetch('vehicles/fleet.bin').then(r=>{if(!r.ok)throw new Error('fleet '+r.status);return r.arrayBuffer()}),...['atlas','paint','orm','lights'].map(n=>tl.loadAsync(`vehicles/${n}.png`))]);
+      const tl=new THREE.TextureLoader(),[buf,tA,tP,tO,tL]=await Promise.all([fetch('vehicles/fleet.bin?v=35').then(r=>{if(!r.ok)throw new Error('fleet '+r.status);return r.arrayBuffer()}),...['atlas','paint','orm','lights'].map(n=>tl.loadAsync(`vehicles/${n}.png?v=35`))]);
       const hn=new DataView(buf).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hn))),o=4+hn;
       const geo=s=>{if(!s)return null;const P=new Int16Array(buf.slice(o+s.p,o+s.p+s.n*6)),Q=new Int8Array(buf.slice(o+s.q,o+s.q+s.n*4)),U=new Uint16Array(buf.slice(o+s.u,o+s.u+s.n*4)),I=new Uint16Array(buf.slice(o+s.i,o+s.i+s.m*2));
         const p=new Float32Array(s.n*3),q=new Float32Array(s.n*3),u=new Float32Array(s.n*2);
@@ -2333,13 +2333,23 @@ async function buildExterior(THREE,{renderer,low}){
       const di=c.clone().sub(pv).normalize(),dO=nx.clone().sub(c).normalize(),li2=V(di.z,0,-di.x).multiplyScalar(2.3),lo=V(dO.z,0,-dO.x).multiplyScalar(2.3);
       pts.push(c.clone().add(li2).addScaledVector(di,-8),c.clone().add(li2).add(lo).addScaledVector(dO.clone().sub(di),.9),c.clone().add(lo).addScaledVector(dO,8))}
     const cv=new THREE.CatmullRomCurve3(pts,true,'centripetal');return{cv,L:cv.getLength()}};
-  {const md=VF&&VF.MD.bus?VF.MD.bus:vBox(11.6,2.55,3.1),CVS=BUSL.map(Ln=>mkCv(Ln.loop)),PER=CVS.map(c=>low?(c.L>2000?2:1):c.L>2000?4:3),nb=PER.reduce((a,b)=>a+b,0),NBP=6,BT={md,L:md.L,W:md.W,H:md.H,m:6,mo:'bus',lbo:new THREE.Matrix4()};
-   busI=[[md.w?mergeIdx([md.a,md.w]):md.a,VM.a],[md.p,VM.p],[md.g,VM.g]].filter(([g])=>g).map(([g,m])=>{const x=new THREE.InstancedMesh(g,m,nb+NBP);x.userData.dyn=1;x.frustumCulled=false;x.castShadow=!low&&m!==VM.g;if(m===VM.g)x.renderOrder=2;scene.add(x);return x});
-   BT.A=busI[0];BT.P=md.p?busI[1]:null;BT.G=md.g?busI[busI.length-1]:null;TRAF.BT=BT;
-   let bj=0;BUSL.forEach((Ln,li)=>{const c=CVS[li],per=PER[li],pts=c.cv.getSpacedPoints(1600);const S=Ln.S.map((s,si)=>{let bu=0,bd=1e9;pts.forEach((q,k)=>{const d=(q.x-s.rx)**2+(q.z-s.rz)**2;if(d<bd){bd=d;bu=k/1600}});return{u:bu%1,si,n:s.n}}).sort((a,b)=>a.u-b.u);
-     for(let j=0;j<per;j++){const u=(j/per+.08+li*.13)%1,o={T:BT,j:bj,i:-1,cv:c.cv,L:c.L,u,spd:7,hold:0,wait:0,bus:1,line:li,S,nsi:Math.max(0,S.findIndex(q=>q.u>u)),dw:0,at:-1,p:{x:0,z:0},y:0,ry:0,fx:1,fz:0,hw:5.8,wd:2.55,top:10.5,m:6,
-         kx:0,kz:0,kvx:0,kvz:0,ka:0,kav:0,kt:0,gh:0,legit:false};o.col={c:0,x:0,z:0,y:0,hw:5.9,hd:1.3,co:1,si:0,r:6.1,npc:o};NPC.push(o);if(BT.P)BT.P.setColorAt(bj,new THREE.Color(Ln.c));bj++}});
-   for(let j=0;j<NBP;j++){m4.compose(V(-380+j*28,0,548),q4.setFromAxisAngle(Y,0),one);for(const m of busI)m.setMatrixAt(nb+j,m4);if(BT.P)BT.P.setColorAt(nb+j,new THREE.Color(BUSL[j%BUSL.length].c))}}
+  /* v35: four bus companies share the network, each with its own bus. Meridian Transit runs 12 m electric buses on the Airport and
+     Crosstown lines, Harbourlink 14.5 m three-axle buses on the Harbour Line and the Airport Loop (through the underpass), the Old Town
+     Omnibus Company double-deckers on the two Old Town lines (no bridges there), and Campus Glide driverless shuttles on the Tech Park
+     and Garden lines. Every bus still wears its line's colour; the company's band runs along its side. The depot by the airport keeps a
+     spare of each. */
+  const BOPS=[{k:'bus',n:'Meridian Transit',m:'Arc',w:2.55,ms:6},{k:'bus-tide',n:'Harbourlink',m:'Tideline',w:2.55,ms:7.5},{k:'bus-deck',n:'Old Town Omnibus Co.',m:'Heritage Decker',w:2.5,ms:7},{k:'bus-glide',n:'Campus Glide',m:'Glide',w:2.3,ms:4}],BOPL=[0,1,2,3,0,3,1,2];
+  BUSL.forEach((Ln,i)=>{Ln.op=BOPL[i]});
+  {const CVS=BUSL.map(Ln=>mkCv(Ln.loop)),PER=CVS.map(c=>low?(c.L>2000?2:1):c.L>2000?4:3),NBP=BOPS.length*2,bc=BOPS.map(()=>0);
+   BUSL.forEach((Ln,li)=>{bc[Ln.op]+=PER[li]});
+   const BTS=BOPS.map((O,oi)=>{const md=VF&&VF.MD[O.k]?VF.MD[O.k]:VF&&VF.MD.bus?VF.MD.bus:vBox(11.6,2.55,3.1),BT={md,L:md.L,W:md.W,H:md.H,m:O.ms,mo:O.k,op:oi,lbo:new THREE.Matrix4()},cap=bc[oi]+2;
+     const I=[[md.w?mergeIdx([md.a,md.w]):md.a,VM.a],[md.p,VM.p],[md.g,VM.g]].filter(([g])=>g).map(([g,m])=>{const x=new THREE.InstancedMesh(g,m,cap);x.userData.dyn=1;x.frustumCulled=false;x.castShadow=!low&&m!==VM.g;if(m===VM.g)x.renderOrder=2;scene.add(x);for(let j=0;j<cap;j++)x.setMatrixAt(j,ZERO0);return x});
+     BT.A=I[0];BT.P=md.p?I[1]:null;BT.G=md.g?I[I.length-1]:null;BT.I=I;BT.nj=0;busI.push(...I);return BT});
+   TRAF.BT=BTS[0];TRAF.BTS=BTS;
+   BUSL.forEach((Ln,li)=>{const c=CVS[li],per=PER[li],pts=c.cv.getSpacedPoints(1600),BT=BTS[Ln.op],hl=BT.L/2;const S=Ln.S.map((s,si)=>{let bu=0,bd=1e9;pts.forEach((q,k)=>{const d=(q.x-s.rx)**2+(q.z-s.rz)**2;if(d<bd){bd=d;bu=k/1600}});return{u:bu%1,si,n:s.n}}).sort((a,b)=>a.u-b.u);
+     for(let j=0;j<per;j++){const u=(j/per+.08+li*.13)%1,bj=BT.nj++,o={T:BT,j:bj,i:-1,cv:c.cv,L:c.L,u,spd:BT.op===3?6:7,hold:0,wait:0,bus:1,line:li,op:Ln.op,S,nsi:Math.max(0,S.findIndex(q=>q.u>u)),dw:0,at:-1,p:{x:0,z:0},y:0,ry:0,fx:1,fz:0,hw:hl-.3,wd:BT.W,top:BT.op===3?9:10.5,m:BT.m,
+         kx:0,kz:0,kvx:0,kvz:0,ka:0,kav:0,kt:0,gh:0,legit:false};o.col={c:0,x:0,z:0,y:0,hw:hl-.2,hd:BT.W/2+.02,co:1,si:0,r:Math.hypot(hl,BT.W/2)+.1,npc:o};NPC.push(o);if(BT.P)BT.P.setColorAt(bj,new THREE.Color(Ln.c))}});
+   for(let j=0;j<NBP;j++){const oi=j%BOPS.length,BT=BTS[oi],bj=BT.nj++,ls=BOPL.map((q,i)=>q===oi?i:-1).filter(i=>i>=0),li=ls[j<BOPS.length?0:ls.length-1];m4.compose(V(-392+j*20,0,548),q4.setFromAxisAngle(Y,0),one);for(const m of BT.I)m.setMatrixAt(bj,m4);if(BT.P)BT.P.setColorAt(bj,new THREE.Color(BUSL[li].c))}}
   /* sparks when metal meets metal */
   const SPRK=[];{const n=low?24:56,g=new THREE.BoxGeometry(.07,.07,.07),m=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({color:'#ffcf73',fog:true}),n);m.userData.dyn=1;m.frustumCulled=false;for(let i=0;i<n;i++){m.setMatrixAt(i,ZERO0);SPRK.push({x:0,y:0,z:0,vx:0,vy:0,vz:0,t:0})}scene.add(m);SPRK.I=m;SPRK.k=0}
   function sparkAt(x,y,z,nx,nz,k){const c=Math.min(SPRK.length,Math.round(4+k*2.2));for(let i=0;i<c;i++){const s=SPRK[SPRK.k=(SPRK.k+1)%SPRK.length],a=Math.random()*6.28,v=2+Math.random()*k*.7;
@@ -2641,7 +2651,7 @@ async function buildExterior(THREE,{renderer,low}){
         g.textAlign='right';g.fillText(busOn?etaTxt(busEta(q.L,q.si)):'no service',W-14,y)});P.tx.needsUpdate=true})}
   const etaTxt=t=>t>=1e8?'not running':t<1?'boarding':t<35?'due':Math.ceil(t/60)+' min';
   const KN={bus:'City bus',metro:'Metro',fly:'City Airport',ferry:'Harbour ferry'},FARE={bus:2,metro:4,ferry:12,fly:80};
-  const txLabel=T=>T.k==='bus'?(T.lines.length>1?`Take the next bus at ${T.n} (${FARE.bus} credits)`:`Take the ${BUSL[T.lines[0].L].n} at ${T.n} (${FARE.bus} credits)`):T.k==='metro'?`Take the ${MNET[T.L].n} towards ${mtSide(T.st,T.sd).to} at ${T.n} (${PT<MFREE?'free change':FARE.metro+' credits'})`:T.k==='fly'?`Fly over the city (${FARE.fly} credits)`:`Take the harbour ferry (${FARE.ferry} credits)`;
+  const txLabel=T=>T.k==='bus'?(T.lines.length>1?`Take the next bus at ${T.n} (${FARE.bus} credits)`:`Take the ${BUSL[T.lines[0].L].n}, run by ${BOPS[BUSL[T.lines[0].L].op].n}, at ${T.n} (${FARE.bus} credits)`):T.k==='metro'?`Take the ${MNET[T.L].n} towards ${mtSide(T.st,T.sd).to} at ${T.n} (${PT<MFREE?'free change':FARE.metro+' credits'})`:T.k==='fly'?`Fly over the city (${FARE.fly} credits)`:`Take the harbour ferry (${FARE.ferry} credits)`;
   function txStart(T){TXC.on=false;if(T.k==='bus'&&!busOn||T.k==='metro'&&!mtOn)return'off';const f=T.k==='metro'&&PT<MFREE?0:FARE[T.k];if(STATS.cr<f)return'cash';G.ride={k:T.k,L:T.L,si:T.si,T,tr:null,off:false,f};AV.visible=true;return'wait'}
   function txOff(T,msg){W.x=T.x;W.z=T.z;W.sp=0;G.ride=null;AV.visible=true;if(msg)flash=msg;crowdHere(W.x,W.z)}
   const txPay=R=>{cev('ride',{k:R.k});STATS.cr-=ecoO('ride_'+(R.k||'x'),R.f);saveStats();AV.visible=false;TXC.on=false};
@@ -2661,7 +2671,7 @@ async function buildExterior(THREE,{renderer,low}){
       if(R.air&&p.ph==='gate'){txOff(TXS.find(t=>t.k==='fly'),'Flight '+p.code+' is back at City Airport');return}return}
     if(k==='ferry'){if(!R.tr){if(FER.dw>0&&FER.tau<21){R.tr=FER;txPay(R)}return}W.x=FER.x;W.z=FER.z;if(!FER.dw)R.sail=true;if(R.sail&&FER.dw>0)txOff(TXS.find(t=>t.k==='ferry'),'The ferry is back at its pier');return}}
   function txText(R){const T=R.T;
-    if(R.k==='bus'){if(!R.tr)return'Waiting at '+T.n+' · '+T.lines.map(q=>BUSL[q.L].n+' '+etaTxt(busEta(q.L,q.si))).join(' · ');const Ln=BUSL[R.L];const n=R.tr,nx=n.S[n.dw>0?(n.nsi+1)%n.S.length:n.nsi];return'Riding the '+Ln.n+' · next stop '+nx.n+(R.off?' · getting off':'')}
+    if(R.k==='bus'){if(!R.tr)return'Waiting at '+T.n+' · '+T.lines.map(q=>BUSL[q.L].n+' '+etaTxt(busEta(q.L,q.si))).join(' · ');const Ln=BUSL[R.L];const n=R.tr,nx=n.S[n.dw>0?(n.nsi+1)%n.S.length:n.nsi];return'Riding the '+Ln.n+' with '+BOPS[Ln.op].n+' · next stop '+nx.n+(R.off?' · getting off':'')}
     if(R.k==='metro'){const T=R.T,Ln=MNET[T.L],sx=mtSide(T.st,T.sd);if(!R.tr)return'Waiting for the '+Ln.n+' towards '+sx.to+' · '+(mtOn?etaTxt(mtEta(T.L,T.si,sx.dA)):'no service');
       const tr=R.tr,L2=tr.Ln,nx=L2.ST[Math.max(0,Math.min(L2.N-1,tr.nx))];return'Riding the '+L2.n+' towards '+(tr.d>0?L2.st[L2.N-1][0]:L2.st[0][0])+' · next stop '+nx.n+(R.off?' · getting off':'')}
     if(R.k==='fly'){if(!R.tr)return'Waiting at the gate for the next flight';const p=R.tr;return'Riding flight '+p.code+' · '+(p.ph==='air'?'over the city':p.ph==='up'?'taking off':p.ph==='land'||p.ph==='roll'?'landing':p.ph==='gate'?'at the gate':'taxiing')}
@@ -3357,7 +3367,7 @@ async function buildExterior(THREE,{renderer,low}){
 
   /* city controls */
   function setTraffic(f){const cars=NPC.filter(n=>!n.bus),on=Math.round(cars.length*f);cars.forEach((n,j)=>{const off=j>=on&&!n.ch;if(off&&!n.off){vPut(n,ZERO,false);n.col.x=1e6}n.off=off});
-    for(const n of NPC)if(n.bus){n.off=!busOn;if(n.off){for(const m of busI)m.setMatrixAt(n.j,ZERO);n.col.x=1e6}}vDirty();return on}
+    for(const n of NPC)if(n.bus){n.off=!busOn;if(n.off){for(const m of n.T.I)m.setMatrixAt(n.j,ZERO);n.col.x=1e6}}vDirty();return on}
   let trafF=1;
   function setCrowd(f){pplOn=Math.round(pplN*f);GOV.user=pplOn;return pplOn}
   function cityEvent(k){if(k==='rush'){setClock(8);trafF=1;setTraffic(1);return'Rush hour: it is 8:00 and every car is out'}

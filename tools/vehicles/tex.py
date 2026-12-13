@@ -126,6 +126,30 @@ def busband(d, w, h, im):
     d.rectangle([0, 0, w, h], fill=(240, 196, 40, 255)); d.rectangle([0, h - 8, w, h], fill=(200, 40, 30, 255))
     mixed(d, w / 2, h / 2 - 3, [('CITY', False), ('TRANSIT', False)], 32, (160, 24, 20, 255), 30)
 panel('livBus', 0, 256, 512, 64, busband, .35, .05)
+# v35 bus operators, all made up for the game: one side band each, read along the lower body
+def livMer(d, w, h, im):
+    d.rectangle([0, 0, w, h], fill=(242, 243, 240, 255)); d.rectangle([0, h - 10, w, h], fill=(36, 40, 48, 255))
+    for k in range(3): d.polygon([(18 + k * 14, 14), (28 + k * 14, 14), (40 + k * 14, h / 2), (28 + k * 14, h - 16), (18 + k * 14, h - 16), (30 + k * 14, h / 2)], fill=(36, 40, 48, 255))
+    d.text((92, h / 2 - 4), 'MERIDIAN', font=font(30, w=800), fill=(36, 40, 48, 255), anchor='lm'); d.text((262, h / 2 - 4), 'TRANSIT', font=font(30, w=400), fill=(36, 40, 48, 255), anchor='lm')
+    d.text((w - 16, h / 2 - 4), 'electric', font=font(18, w=500), fill=(90, 96, 108, 255), anchor='rm')
+panel('livMer', 0, 480, 512, 64, livMer, .35, .05)
+def livHar(d, w, h, im):
+    d.rectangle([0, 0, w, h], fill=(16, 38, 70, 255))
+    for k, c in enumerate([(70, 170, 220), (240, 240, 236)]):
+        pts = [(x, h - 14 - k * 7 + 4 * __import__('math').sin(x / 22 + k)) for x in range(0, w + 4, 4)]; d.line(pts, fill=c + (255,), width=3)
+    d.text((22, h / 2 - 8), 'HARBOURLINK', font=font(30, w=800), fill=(245, 245, 240, 255), anchor='lm'); d.text((w - 18, h / 2 - 8), 'coast and airport', font=font(18, w=500), fill=(140, 200, 235, 255), anchor='rm')
+panel('livHar', 512, 480, 512, 64, livHar, .35, .05)
+def livOld(d, w, h, im):
+    d.rectangle([0, 0, w, h], fill=(236, 226, 200, 255)); d.rectangle([0, 3, w, 6], fill=(150, 110, 40, 255)); d.rectangle([0, h - 7, w, h - 4], fill=(150, 110, 40, 255))
+    d.text((w / 2, h / 2), 'OLD TOWN OMNIBUS CO.', font=font(30, w=700), fill=(110, 26, 32, 255), anchor='mm')
+panel('livOld', 0, 544, 512, 64, livOld, .4, .05)
+def livGlide(d, w, h, im):
+    d.rectangle([0, 0, w, h], fill=(28, 32, 38, 255))
+    for x in range(10, 70, 9): d.ellipse([x, h / 2 - 3, x + 6, h / 2 + 3], fill=(60, 220, 210, 255))
+    d.text((84, h / 2), 'CAMPUS GLIDE', font=font(30, w=700), fill=(236, 240, 242, 255), anchor='lm'); d.text((w - 16, h / 2), 'driverless', font=font(18, w=500), fill=(60, 220, 210, 255), anchor='rm')
+def livGlideL(d, w, h, im):
+    for x in range(10, 70, 9): d.ellipse([x, h / 2 - 3, x + 6, h / 2 + 3], fill=(40, 200, 190))
+panel('livGlide', 512, 544, 512, 64, livGlide, .35, .05, livGlideL)
 def dest(d, w, h, im):
     d.rectangle([0, 0, w, h], fill=(8, 8, 8, 255)); mixed(d, w / 2, h / 2, [('42', False), ('CENTRAL', False)], 22, (255, 170, 40, 255), 14)
 def destL(d, w, h, im): mixed(d, w / 2, h / 2, [('42', False), ('CENTRAL', False)], 22, (255, 160, 30), 14)
