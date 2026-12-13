@@ -23,7 +23,12 @@ test('the game loads, starts and draws', async ({ page }, info) => {
     .getByRole('button', { name: /^(Play|New game)$/ })
     .first()
     .click();
+  // New game is three steps: who you are, your vehicle, your home.
+  for (const next of ['Next: your vehicle', 'Next: your home']) {
+    await page.getByRole('button', { name: next }).click();
+  }
   await page.getByRole('button', { name: 'Start the game' }).click();
+  await expect(page.locator('#ttl')).toBeHidden();
   await page.waitForTimeout(3000);
   await page.screenshot({ path: info.outputPath('playing.png') });
 
