@@ -1,6 +1,6 @@
 /* Public health check: which build is live and whether the database answers. No secrets. */
-import { SB_URL, SB_KEY, send } from './_sb';
-import type { Req, Res } from './_http';
+import { SB_URL, SB_KEY, send } from './_sb.js';
+import type { Req, Res } from './_http.js';
 import { BUILD } from '../src/shared/version.js';
 
 export default async function handler(_req: Req, res: Res): Promise<void> {

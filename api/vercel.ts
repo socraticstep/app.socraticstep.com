@@ -2,8 +2,8 @@
    and rolling production back to an earlier deployment (owners only).
    Needs a Vercel access token in the VERCEL_TOKEN environment variable of this project.
    The token stays on the server; the browser only sends the staff member's Supabase sign-in. */
-import { staffOf, send } from './_sb';
-import type { Req, Res } from './_http';
+import { staffOf, send } from './_sb.js';
+import type { Req, Res } from './_http.js';
 
 /* Vercel's REST answers are read loosely: only the fields used below are touched, each with a fallback. */
 /* eslint-disable @typescript-eslint/no-explicit-any */

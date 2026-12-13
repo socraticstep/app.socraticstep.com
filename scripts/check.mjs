@@ -46,6 +46,13 @@ for (const f of ['index.html', 'admin.html', 'src/game/main.ts', 'src/admin/main
   }
 }
 
+// Vercel runs api/*.ts as Node ES modules, which need the .js extension on relative imports.
+for (const f of (await readdir(join(ROOT, 'api'))).filter(f => f.endsWith('.ts'))) {
+  const src = await readFile(join(ROOT, 'api', f), 'utf8');
+  for (const m of src.matchAll(/from '(\.\.?\/[^']+)'/g)) {
+    if (!m[1].endsWith('.js')) fail(`api/${f} imports ${m[1]} without .js, which fails on Vercel`);
+  }
+}
 if (process.argv.includes('--dist')) {
   const dist = join(ROOT, 'dist');
   for (const page of ['index.html', 'admin.html']) {

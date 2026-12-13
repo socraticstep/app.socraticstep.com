@@ -1,6 +1,6 @@
 /* Shared by the staff functions: the Supabase project and a check that the caller is on the staff.
    Only the publishable key is here; the caller's own sign-in token decides what the database allows. */
-import type { Req, Res } from './_http';
+import type { Req, Res } from './_http.js';
 
 export const SB_URL = process.env.SUPABASE_URL || 'https://phtxoqiumgrdwxfjiwsp.supabase.co';
 export const SB_KEY = process.env.SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_Rv8StOyBFFyAIuGXFIQJwg_x6dI_-7Y';
