@@ -365,7 +365,7 @@ export async function deleteAccount() {
 }
 
 /* -------- v30: build, live settings, play statistics, error reports, gifts and feedback -------- */
-export const BUILD = 'v36', BUILD_N = 36;
+export const BUILD = 'v37', BUILD_N = 37;
 const num = (v, lo, hi, d) => { v = Number(v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d };
 function cfgOf(c) {
   const until = c.event_until ? new Date(c.event_until) : null;

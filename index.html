@@ -2223,7 +2223,7 @@ async function buildExterior(THREE,{renderer,low}){
   const ppos={x:0,z:0,on:false};const ZERO0=new THREE.Matrix4().makeScale(0,0,0),_v=V();
   BOOT(66,'Bringing in the cars, buses and trains');
   const VF=await(async()=>{try{
-      const tl=new THREE.TextureLoader(),[buf,tA,tP,tO,tL]=await Promise.all([fetch('vehicles/fleet.bin?v=35').then(r=>{if(!r.ok)throw new Error('fleet '+r.status);return r.arrayBuffer()}),...['atlas','paint','orm','lights'].map(n=>tl.loadAsync(`vehicles/${n}.png?v=35`))]);
+      const tl=new THREE.TextureLoader(),[buf,tA,tP,tO,tL]=await Promise.all([fetch('vehicles/fleet.bin?v=37').then(r=>{if(!r.ok)throw new Error('fleet '+r.status);return r.arrayBuffer()}),...['atlas','paint','orm','lights'].map(n=>tl.loadAsync(`vehicles/${n}.png?v=37`))]);
       const hn=new DataView(buf).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hn))),o=4+hn;
       const geo=s=>{if(!s)return null;const P=new Int16Array(buf.slice(o+s.p,o+s.p+s.n*6)),Q=new Int8Array(buf.slice(o+s.q,o+s.q+s.n*4)),U=new Uint16Array(buf.slice(o+s.u,o+s.u+s.n*4)),I=new Uint16Array(buf.slice(o+s.i,o+s.i+s.m*2));
         const p=new Float32Array(s.n*3),q=new Float32Array(s.n*3),u=new Float32Array(s.n*2);
