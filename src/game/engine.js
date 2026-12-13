@@ -3414,7 +3414,7 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
       const dv=new THREE.Vector2();
       if(!renderer.debug||typeof renderer.setRenderTarget!=='function'||typeof renderer.getDrawingBufferSize!=='function')throw 0;
       const prev=renderer.debug.onShaderError;let bad=false;
-      renderer.debug.onShaderError=function(gl,prog,vs,fs){if(S.building){bad=true;return}if(prev)return prev.apply(this,arguments);console.error('THREE.WebGLProgram: shader error',gl.getProgramInfoLog(prog))};
+      renderer.debug.onShaderError=function(gl,prog,vs,fs){if(S.building){bad=true;return}if(prev)return prev.apply(this,arguments);const log=sh=>{const t=sh&&gl.getShaderInfoLog(sh);return t?t.trim().slice(0,400):''};console.error('THREE.WebGLProgram: shader error',gl.getProgramInfoLog(prog),'| vertex:',log(vs),'| fragment:',log(fs))};
       S.build=()=>{S.building=true;bad=false;try{const t=mk(4,4);mat.uniforms.tCol.value=t.texture;mat.uniforms.tDep.value=t.depthTexture;renderer.setRenderTarget(t);renderer.render(qs,qc);renderer.setRenderTarget(null);t.dispose()}catch(e){bad=true}S.building=false;return!bad};
       S.render=(sc,cm)=>{renderer.getDrawingBufferSize(dv);const w=dv.x|0,h=dv.y|0;if(!S.rt||w!==S.w||h!==S.h){if(S.rt)S.rt.dispose();S.rt=mk(w,h);S.w=w;S.h=h}
         const u=mat.uniforms;u.tCol.value=S.rt.texture;u.tDep.value=S.rt.depthTexture;u.res.value.set(w,h);u.cn.value=cm.near;u.cf.value=cm.far;u.seed.value=(u.seed.value+.37)%10;
