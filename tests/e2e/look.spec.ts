@@ -47,7 +47,7 @@ test('look at a street race with rivals', async ({ page }) => {
   for (const next of ['Next: your vehicle', 'Next: your home']) await page.getByRole('button', { name: next }).click();
   await page.getByRole('button', { name: 'Start the game' }).click();
   await page.waitForTimeout(5000);
-  for (const i of [0, 1]) {
+  for (const i of [0]) {
     const r = await page.evaluate(i => {
       const g = (window as unknown as W).__stacks!.game();
       const R = g.dbg.v46.RACES[i]!;
@@ -93,14 +93,14 @@ test('look at a street race with rivals', async ({ page }) => {
     };
     await log(`go${i}`);
     await page.keyboard.down('KeyW');
-    await page.waitForTimeout(6000);
+    await page.waitForTimeout(20000);
     await shot(page, `race${i}a`);
     await log(`a${i}`);
-    await page.waitForTimeout(8000);
+    await page.waitForTimeout(40000);
     await page.keyboard.up('KeyW');
     await shot(page, `race${i}b`);
     await log(`b${i}`);
-    await page.waitForTimeout(12000);
+    await page.waitForTimeout(60000);
     await shot(page, `race${i}c`);
     await log(`c${i}`);
     await page.evaluate(

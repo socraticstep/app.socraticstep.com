@@ -3192,7 +3192,7 @@ async function buildExterior(THREE,{renderer,low}){
     const fx=n.fx,fz=n.fz;let ahead=99,who=0;const look=(x,z,w)=>{const dx=x-n.p.x,dz=z-n.p.z,al=dx*fx+dz*fz,la=Math.abs(dx*fz-dz*fx);if(al>.5&&al<11&&la<2.3&&al<ahead){ahead=al;who=w}};
     if(!G.walk)look(G.x,G.z,1);vNear(n.p.x,n.p.z,m=>{if(m!==n&&!m.off&&Math.abs(m.y||0)<1.5)look(m.p.x,m.p.z,2)});
     if(v.hit>0)v.hit-=dt;const want=v.fin?.55:v.hit>0?.3:ahead<5?0:ahead<11?.35+.06*(ahead-5):1;v.rate+=(want-v.rate)*Math.min(1,dt*(want<v.rate?5:1.6));
-    if(ahead<11){v.blk+=dt;if(v.blk>.9){v.want=v.lat>=0?-3.1:3.1;v.blk=0}}else v.blk=Math.max(0,v.blk-dt);
+    if(ahead<11){v.blk+=dt;if(v.blk>.9){v.want=v.lat>=0?-3.1:3.1;v.blk=-2.5}}else v.blk=Math.min(0,v.blk+dt);
     const lv=v.want-v.lat;v.lat+=Math.sign(lv)*Math.min(Math.abs(lv),2.2*dt);
     v.clock+=dt*v.rate;if(v.clock>=v.c.T){if(!v.fin){v.fin=r.t||1;beep(330,330,.08)}v.clock-=v.c.T-(v.gap?v.c.t[1]:0)}
     rivalPut(n,dt)}
@@ -4326,7 +4326,7 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
     const P2=t.watch||t.person,ck=P2?(t.watch?'w':'p')+P2.i+P2.a:t.ride||'';
     if(ck!==lastCard){lastCard=ck;const pc=$('pcard');if(P2){pc.hidden=false;$('pcr').textContent=P2.r;$('pcn').textContent=P2.n;$('pca').textContent=P2.a;$('pcq').textContent=coarse?'Become them':'Become them (Q)';$('pcf').hidden=!!t.watch;$('pcnx').hidden=$('pcx').hidden=!t.watch}
       else if(t.ride){pc.hidden=false;$('pcr').textContent=t.rideK||'Maglev';$('pcn').textContent=t.ride.startsWith('Riding')?'On board':'Waiting';$('pca').textContent=t.ride;$('pcq').hidden=$('pcf').hidden=$('pcnx').hidden=$('pcx').hidden=true}else pc.hidden=true;if(P2)$('pcq').hidden=false}
-    if(!t.route&&curRoute)curRoute=null;const V5=t.v5||{},ob=(V5.race?{t:'Race checkpoint '+(V5.race.cp+1)+' of '+V5.race.of+(V5.race.pl?' · Place '+V5.race.pl+' of '+V5.race.nf:''),d:V5.race.d,b:V5.race.b}:null)||t.job||(t.route?{t:'Go to '+t.route.n,d:t.route.d,b:t.route.b}:null)||(t.inside||t.watch?null:V5.goal);const oj=ob?ob.t+'|'+(ob.d==null?'':Math.round(ob.d/10)):'';if(oj!==lastObj){lastObj=oj;$('dobj').hidden=!ob;$('darr').hidden=!ob||ob.d==null;if(ob){$('dobjt').textContent=ob.t;$('dobjd').textContent=ob.d==null?'':ob.d<1000?ob.d+' m away':(ob.d/1000).toFixed(1)+' km away'}}
+    if(!t.route&&curRoute)curRoute=null;const V5=t.v5||{},ob=(V5.race?{t:'Race checkpoint '+(V5.race.cp+1)+' of '+V5.race.of,d:V5.race.d,b:V5.race.b}:null)||t.job||(t.route?{t:'Go to '+t.route.n,d:t.route.d,b:t.route.b}:null)||(t.inside||t.watch?null:V5.goal);const oj=ob?ob.t+'|'+(ob.d==null?'':Math.round(ob.d/10)):'';if(oj!==lastObj){lastObj=oj;$('dobj').hidden=!ob;$('darr').hidden=!ob||ob.d==null;if(ob){$('dobjt').textContent=ob.t;$('dobjd').textContent=ob.d==null?'':ob.d<1000?ob.d+' m away':(ob.d/1000).toFixed(1)+' km away'}}
     if(ob&&ob.d!=null)$('darr').style.transform=`rotate(${ob.b+t.h}rad)`;
     lifeHUD(t);if((mapI++&1)===0)drawMap(t)}
   /* ---------- the game around you: menu, garage, homes, character, licence, title screen ---------- */
@@ -4720,7 +4720,7 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
     b.append(note('Each goal pays credits once. Your next goal shows on the screen when you have no job or route.'));
     for(const g of L)b.append(Object.assign(row(g.done?'#2f6b58':'#a59e90',g.t,g.done?'Done':`Reward: ${fmtCr(g.r)}`,[]),{className:'row goal'+(g.done?' done':'')}))})}
   function hud15(t){const V=t.v5;if(!V)return;const low=V.en<25||(!t.walk&&V.cond<40);const vs=`Energy ${V.en}`+(t.walk?'':` · Car ${V.cond}%`);if(vs+low!==lastVit){lastVit=vs+low;const e=$('dvit'),mk=(l,v)=>{const a=document.createElement('small'),b=document.createElement('b');a.textContent=l;b.textContent=v;return[a,b]};e.replaceChildren(...mk('Energy',String(V.en)),...(t.walk?[]:mk('Car',V.cond+'%')));e.classList.toggle('low',low)}
-    const r=V.race,rs=r?(r.cd?'c'+r.cd:'r'+Math.floor(r.t*10)+'|'+r.cp):'';if(rs!==lastRace){lastRace=rs;const e=$('drace');e.hidden=!r;if(r){e.classList.toggle('cd',!!r.cd);$('drc').textContent=r.cd?String(r.cd):fT(r.t);$('drt').textContent=r.cd?r.n:`${r.n} · checkpoint ${r.cp+1} of ${r.of} · gold under ${fT(r.par[2])}`}}}
+    const r=V.race,rs=r?(r.cd?'c'+r.cd:'r'+Math.floor(r.t*10)+'|'+r.cp+'|'+(r.pl||0)):'';if(rs!==lastRace){lastRace=rs;const e=$('drace');e.hidden=!r;if(r){e.classList.toggle('cd',!!r.cd);$('drc').textContent=r.cd?String(r.cd):fT(r.t);$('drt').textContent=r.cd?r.n:`${r.pl?ordinal(r.pl)+' of '+r.nf:r.n} · checkpoint ${r.cp+1} of ${r.of} · gold under ${fT(r.par[2])}`}}}
   {const hb=$('horn');hb.addEventListener('pointerdown',e=>{e.preventDefault();LF.sndInit();doHorn()})}
   const PAD={on:false,prev:[]};
   function padRead(){const z={thr:0,brk:0,steer:0,turn:0,strafe:0,hb:false,run:false};const gs=navigator.getGamepads?navigator.getGamepads():[];let p=null;for(const g of gs||[])if(g&&g.connected){p=g;break}
