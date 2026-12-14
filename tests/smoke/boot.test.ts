@@ -5,6 +5,10 @@ type Game = {
   G: Record<string, unknown>;
   stats: Record<string, unknown>;
   life: Record<string, (...a: unknown[]) => unknown>;
+  clock: { h: number };
+  begin: (from: string) => void;
+  setClock: (h: number) => void;
+  ride: (si: number) => unknown;
 };
 const w = window as unknown as { __stacks?: { started: Promise<void>; game: () => Game | null } };
 
@@ -48,6 +52,49 @@ describe('game boot', () => {
       expect(life.importSave!(code, 1)).not.toBe('bad');
       expect(life.importSave!('not a save', 1)).toBe('bad');
       for (let i = 0; i < 10; i++) frames.loop?.();
+
+      // v44 rules: play time, wanted and unpaid fines.
+      const st = game!.stats as Record<string, number>;
+      game!.begin('plaza');
+      for (let i = 0; i < 10; i++) frames.loop?.();
+      const pm0 = st.pm as number;
+      const day0 = st.day as number;
+      expect(typeof pm0).toBe('number');
+      // Jumping the time of day changes neither the day (rent) nor play time.
+      game!.setClock((game!.clock.h + 20) % 24);
+      for (let i = 0; i < 5; i++) frames.loop?.();
+      game!.setClock((game!.clock.h + 20) % 24);
+      for (let i = 0; i < 5; i++) frames.loop?.();
+      expect(st.day).toBe(day0);
+      expect((st.pm as number) - pm0).toBeLessThan(30);
+      // No sleeping, napping or riding while the police want you.
+      st.wanted = (st.pm as number) + 300;
+      expect(life.sleep!()).toBe('wanted');
+      expect(life.nap!()).toBe('wanted');
+      expect(game!.ride(0)).toBe('wanted');
+      expect(life.hqPay!('wanted')).toMatch(/ok|cash/);
+      st.wanted = 0;
+      if (life.wanted!()) expect(life.hqPay!('wanted')).toBe('ok');
+      // Credits below zero become unpaid fines; buying waits until they are paid at HQ.
+      st.cr = -250;
+      for (let i = 0; i < 3; i++) frames.loop?.();
+      expect(st.cr).toBe(0);
+      expect(st.debt).toBe(250);
+      const homes = (life as unknown as { HOMES: { id: string }[] }).HOMES;
+      const home = homes.find(x => x.id !== 'hostel')!;
+      expect(life.buyHome!(home.id)).toBe('debt');
+      st.cr = 100;
+      expect(life.hqPay!('debt')).toBe('part');
+      expect(st).toMatchObject({ cr: 0, debt: 150 });
+      st.cr = 1000;
+      expect(life.hqPay!('debt')).toBe('ok');
+      expect(st).toMatchObject({ cr: 850, debt: 0 });
+      // Sleeping moves play time on to the next 07:00.
+      const before = st.pm as number;
+      const h = game!.clock.h;
+      expect(life.sleep!()).toBe('07:00');
+      expect((st.pm as number) - before).toBeCloseTo(Math.round(((((7 - h) % 24) + 24) % 24) * 60), 0);
+      for (let i = 0; i < 5; i++) frames.loop?.();
     } finally {
       console.error = orig;
       console.warn = origWarn;

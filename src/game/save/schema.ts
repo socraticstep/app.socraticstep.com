@@ -72,6 +72,10 @@ export interface SaveData extends Partial<Record<SettingKey, number>> {
   rentH: string | null;
   home: string;
   pts: number;
+  /** Credits owed in unpaid fines (v44). */
+  debt: number;
+  /** Play time in game minutes; rules run on it, not on the clock (v44). Missing on older saves. */
+  pm?: number;
   day: number;
   susp: number;
   wanted: number;
@@ -139,7 +143,7 @@ export function sanitizeSave(raw: unknown, cat: SaveCatalog, now: number = Date.
 
   const o: SaveData = {
     started: 1,
-    cr: int(s.cr, -1e6, 1e7, 0),
+    cr: Math.max(0, int(s.cr, -1e6, 1e7, 0)),
     hrs: int(s.hrs, 0, 1e5, 0),
     jobs: int(s.jobs, 0, 1e5, 0),
     name:
@@ -155,6 +159,8 @@ export function sanitizeSave(raw: unknown, cat: SaveCatalog, now: number = Date.
     rentH,
     home,
     pts: int(s.pts, 0, 12, 0),
+    /* credits below zero (saves from v43 and before) become unpaid fines */
+    debt: int(s.debt, 0, 1e7, 0) + Math.max(0, -int(s.cr, -1e6, 1e7, 0)),
     day: int(s.day, 0, 1e5, 0),
     susp: clampNum(s.susp, 0, 1e9, 0),
     wanted: clampNum(s.wanted, 0, 1e9, 0),
@@ -225,6 +231,7 @@ export function sanitizeSave(raw: unknown, cat: SaveCatalog, now: number = Date.
     const v = s[k];
     if (Number.isInteger(v) && (v as number) >= 0 && (v as number) < n) o[k] = v as number;
   }
+  if (typeof s.pm === 'number' && Number.isFinite(s.pm) && s.pm >= 0) o.pm = Math.min(s.pm, 1.44e8);
   if (typeof s.vol === 'number' && Number.isFinite(s.vol)) o.vol = Math.round(clampNum(s.vol, 0, 1, 1) * 20) / 20;
   return o;
 }

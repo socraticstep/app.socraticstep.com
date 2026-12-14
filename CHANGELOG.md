@@ -2,6 +2,17 @@
 
 Player-visible changes and anything that affects running the game. Versions match `src/shared/version.js`.
 
+## v44
+
+Game rules, first step of the audit.
+
+- Time rules no longer follow the clock you see. Rent, licence suspensions, the police search and penalty points run on play time, which only moves forward while you play, sleep, nap or study, always at the normal speed of the game clock. Jumping the time of day (T, Time of day in the dock, the rush hour event) or setting the clock to Pause or Very fast now only changes the light: it no longer charges rent or shortens a suspension or a chase.
+- No sleeping, napping or riding the bus, metro, maglev, ferry or plane while the police want you. Lose them first, or settle at City Police HQ. Sleeping used to end a chase at once.
+- Unpaid fines. A fine takes the credits you have, and the rest is owed instead of pushing your credits below zero. What you owe shows next to your credits, you pay it at City Police HQ, and you cannot buy vehicles or homes until you have. Saves with credits below zero carry that amount over as owed.
+- A suspension shows how long it has left (for example 4 h 20 min) instead of a clock time.
+- The painted look no longer causes a graphics warning when it starts: its test draw read and wrote the same picture.
+- Automated browsers (test runners, crawlers, page checkers) no longer send play statistics or error reports, so the portal counts players only. Visits already counted stay as they are.
+
 ## v43
 
 - No more courier robots. The little delivery robots that rolled along the pavements are gone from the whole city. Their places in the street go to people: residents, couriers, students and workers.

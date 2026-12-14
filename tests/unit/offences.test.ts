@@ -45,6 +45,12 @@ describe('recordFine', () => {
     expect(s.susp).toBe(2360);
     expect(t.susp).toBe(2360);
   });
+  it('owes what it cannot take, and never goes below zero', () => {
+    const s: FineStats = { cr: 100 };
+    const t = recordFine(s, { n: 'Caught while wanted', f: 500, p: 0, by: 'police' }, 10, '10:00');
+    expect(s).toMatchObject({ cr: 0, debt: 400, fines: 500 });
+    expect(t.owed).toBe(400);
+  });
   it('keeps only the last 12 log entries', () => {
     const s: FineStats = { cr: 0 };
     for (let i = 0; i < 20; i++) recordFine(s, { n: 'x' + i, f: 1, p: 0 }, i, '');

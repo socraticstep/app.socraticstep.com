@@ -56,6 +56,16 @@ describe('sanitizeSave', () => {
     expect(s.look).toEqual({ top: '#12abef' });
   });
 
+  it('turns credits below zero into unpaid fines and keeps play time', () => {
+    const s = sanitizeSave({ ...base, cr: -300, debt: 50, pm: 5000 }, cat)!;
+    expect(s.cr).toBe(0);
+    expect(s.debt).toBe(350);
+    expect(s.pm).toBe(5000);
+    const old = sanitizeSave({ ...base, pm: -1 }, cat)!;
+    expect(old.pm).toBeUndefined();
+    expect(old.debt).toBe(0);
+  });
+
   it('gives a starter car when none is known', () => {
     expect(sanitizeSave({ ...base, cars: [], car: '' }, cat)!.cars).toEqual(['arc']);
   });

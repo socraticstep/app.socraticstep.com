@@ -1,3 +1,5 @@
+import { chargeFine } from './life';
+
 /**
  * Traffic offences: the fine table and the pure rules for fines, penalty points and suspension.
  * The engine calls these and handles the side effects (sound, events, leaving the car).
@@ -57,6 +59,8 @@ export function mayFine(kind: OffenceKind, last: Record<string, number>, nowSec:
 
 export interface FineStats {
   cr: number;
+  /** Credits owed in unpaid fines (v44). */
+  debt?: number;
   pts?: number;
   lastOff?: number;
   fines?: number;
@@ -71,20 +75,24 @@ export interface Ticket {
   by?: string;
   /** Clock time the suspension ends, when this fine caused one. */
   susp?: number;
+  /** Part of the fine that could not be paid and is now owed. */
+  owed?: number;
 }
 
 /**
- * Records a fine on the save: takes the credits, adds points, logs it and suspends the licence at 12 points.
- * Returns the ticket; `susp` is set (in game minutes) when the licence was suspended.
+ * Records a fine on the save: takes the credits you have (the rest is owed), adds points, logs it and
+ * suspends the licence at 12 points. Returns the ticket; `susp` is set (in play minutes) when the licence
+ * was suspended, and `owed` when part of the fine could not be paid.
  */
 export function recordFine(stats: FineStats, t: Ticket, gameMinute: number, clock: string): Ticket {
-  stats.cr -= t.f;
+  const { owed } = chargeFine(stats, t.f);
   stats.pts = (stats.pts || 0) + t.p;
   stats.lastOff = gameMinute;
   stats.fines = (stats.fines || 0) + t.f;
   (stats.log = stats.log || []).unshift({ n: t.n, f: t.f, p: t.p, by: t.by, at: clock });
   if (stats.log.length > LOG_SIZE) stats.log.length = LOG_SIZE;
   const out: Ticket = { n: t.n, f: t.f, p: t.p, by: t.by };
+  if (owed) out.owed = owed;
   if (stats.pts >= SUSPEND_AT) {
     stats.pts = 0;
     stats.susp = gameMinute + SUSPEND_MINUTES;

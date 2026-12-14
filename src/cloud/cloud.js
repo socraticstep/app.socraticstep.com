@@ -394,7 +394,15 @@ function visitor() {
   }
   return v;
 }
+/* v44: automated browsers (test runners, crawlers, page checkers) are not players, so they send no statistics or error reports */
+export function isBot() {
+  const n = typeof navigator === 'undefined' ? null : navigator;
+  if (!n) return false;
+  if (n.webdriver === true) return true;
+  return /HeadlessChrome|Lighthouse|PageSpeed|Googlebot|bingbot|crawler|spider|\bbot\b/i.test(String(n.userAgent || ''));
+}
 export function statsOff() {
+  if (isBot()) return true;
   try { if (localStorage.getItem(OPTK) === '1') return true } catch (e) {}
   return navigator.globalPrivacyControl === true;
 }

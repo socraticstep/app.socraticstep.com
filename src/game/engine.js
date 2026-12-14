@@ -5,6 +5,7 @@
 // @ts-nocheck
 import { Sharpness } from './core/sharpness';
 import { FINES, fineAmount, mayFine, recordFine, decayPoints } from './rules/offences';
+import { playMinute, advancePlay, daysDue, minutesUntil, timeLeft, payDebt, settleNegative, owes } from './rules/life';
 import { sanitizeSave, parseSave, envelope as saveEnvelope, saveCode as toSaveCode } from './save/schema';
 {
 const BOOT=(p,t)=>{try{if(window.__boot)window.__boot(p,t)}catch(e){}};
@@ -1766,7 +1767,7 @@ async function buildExterior(THREE,{renderer,low}){
   const etaTxt=t=>t>=1e8?'not running':t<1?'boarding':t<35?'due':Math.ceil(t/60)+' min';
   const KN={bus:'City bus',metro:'Metro',fly:'City Airport',ferry:'Harbour ferry'},FARE={bus:2,metro:4,ferry:12,fly:80};
   const txLabel=T=>T.k==='bus'?(T.lines.length>1?`Take the next bus at ${T.n} (${FARE.bus} credits)`:`Take the ${BUSL[T.lines[0].L].n}, run by ${BOPS[BUSL[T.lines[0].L].op].n}, at ${T.n} (${FARE.bus} credits)`):T.k==='metro'?`Take the ${MNET[T.L].n} towards ${mtSide(T.st,T.sd).to} at ${T.n} (${PT<MFREE?'free change':FARE.metro+' credits'})`:T.k==='fly'?`Fly over the city (${FARE.fly} credits)`:`Take the harbour ferry (${FARE.ferry} credits)`;
-  function txStart(T){TXC.on=false;if(T.k==='bus'&&!busOn||T.k==='metro'&&!mtOn)return'off';const f=T.k==='metro'&&PT<MFREE?0:FARE[T.k];if(STATS.cr<f)return'cash';G.ride={k:T.k,L:T.L,si:T.si,T,tr:null,off:false,f};AV.visible=true;return'wait'}
+  function txStart(T){TXC.on=false;if(v4CH.on||wanted())return'wanted';if(T.k==='bus'&&!busOn||T.k==='metro'&&!mtOn)return'off';const f=T.k==='metro'&&PT<MFREE?0:FARE[T.k];if(STATS.cr<f)return'cash';G.ride={k:T.k,L:T.L,si:T.si,T,tr:null,off:false,f};AV.visible=true;return'wait'}
   function txOff(T,msg){W.x=T.x;W.z=T.z;W.sp=0;G.ride=null;AV.visible=true;if(msg)flash=msg;crowdHere(W.x,W.z)}
   const txPay=R=>{cev('ride',{k:R.k});STATS.cr-=ecoO('ride_'+(R.k||'x'),R.f);saveStats();AV.visible=false;TXC.on=false};
   function txStep(R){const k=R.k;
@@ -2574,7 +2575,7 @@ async function buildExterior(THREE,{renderer,low}){
   /* the maglev: wait at a station, board, ride, step off at the next stop */
   const BOARD=MST.map(st=>{const p=st.p,nx=-p.tz,nz=p.tx,x=p.x+p.tx*19+nx*6,z=p.z+p.tz*19+nz*6;if(!TR.some(t=>segD(x,z,t)<12))return{x:x+nx*3.6,z:z+nz*3.6,n:st.n};let bx=p.x+nx*10,bz=p.z+nz*10;return{x:bx,z:bz,n:st.n}});
   function stationAt(x,z){for(let i=0;i<BOARD.length;i++)if(Math.hypot(BOARD[i].x-x,BOARD[i].z-z)<8)return i;for(let j=0;j<TXS.length;j++)if(Math.hypot(TXS[j].x-x,TXS[j].z-z)<(TXS[j].k==='fly'?12:7))return 100+j;return-1}
-  function rideStart(si){if(si>=100)return txStart(TXS[si-100]);if(!mgOn)return'off';G.ride={si,tr:null,off:false};AV.visible=true;return'wait'}
+  function rideStart(si){if(si>=100)return txStart(TXS[si-100]);if(v4CH.on||wanted())return'wanted';if(!mgOn)return'off';G.ride={si,tr:null,off:false};AV.visible=true;return'wait'}
   function rideToggle(){if(!G.ride)return;if(!G.ride.tr){G.ride=null;return'cancel'}if(G.ride.k==='fly'){txOff(TXS.find(t=>t.k==='fly'));return'skip'}if(G.ride.k==='ferry')return'stay';G.ride.off=true;return'off'}
   function rideStep(){const R=G.ride;if(R.k){txStep(R);return}if(!R.tr){for(const tr of TRAINS)if(tr.dw>0&&tr.nx===R.si){R.tr=tr;R.boarded=tr.nx;AV.visible=false;break}return}
     const tr=R.tr;if(tr.dw>0&&tr.nx!==R.boarded&&(R.off||!mgOn)){const b=BOARD[tr.nx];W.x=b.x;W.z=b.z;W.sp=0;G.ride=null;AV.visible=true;flash='Off at '+b.n+' station';return}
@@ -2600,7 +2601,7 @@ async function buildExterior(THREE,{renderer,low}){
       else{a.x=px+3;a.z=pz;a.ctl=0;a.hid=0;a.st='idle';J.pass=null;pay(Math.round(30+J.dist/12+Math.max(0,120-(performance.now()-J.t1)/1000)/3))}}
     else if(J.k==='kit'){if(J.stage===0){const h=pk3(HUBS);Object.assign(J,{stage:1,x:h.x,z:h.z,hub:h.i,t:'Deliver the '+SUBN(h.i)+' kit to its hub'})}else{visit(J.hub);pay(Math.round(45+el/8))}}
     else{if(J.stage===0)Object.assign(J,{stage:1,x:160,z:-160,t:'Drive them to the hospital',t1:performance.now()});else pay(Math.round(60+Math.max(0,150-(performance.now()-J.t1)/1000)/2))}}
-  function study(i){STATS.hrs++;if(STATS.perk==='student')STATS.cr+=ecoI('study',15);saveStats();if(CLK.run){CLK.h=(CLK.h+1)%24;lightAt(CLK.h,true)}return STATS.hrs}
+  function study(i){STATS.hrs++;passTime(60);if(STATS.perk==='student')STATS.cr+=ecoI('study',15);saveStats();if(CLK.run){CLK.h=(CLK.h+1)%24;lightAt(CLK.h,true)}return STATS.hrs}
   /* ---------- your life in the city: who you are, what you drive, where you live, and the rules of the road ---------- */
   const LIMIT=60;
   const CHARS=[{id:'student',n:'Rafi',t:'Student',ro:0,top:'#3b6ea5',bot:'#2b2e31',skin:'#c68b62',pr:PACK,perk:'Each hour of study at a hub pays 15 credits'},
@@ -2644,40 +2645,42 @@ async function buildExterior(THREE,{renderer,low}){
   const ECO={};const ecoI=(k,n)=>{n=+n||0;ECO[k]=(ECO[k]||0)+n;return n};const ecoO=(k,n)=>{n=+n||0;ECO[k]=(ECO[k]||0)-n;return n};
   const ecoFlush=()=>{const o={};for(const k of Object.keys(ECO)){if(ECO[k])o[k]=ECO[k];delete ECO[k]}return o};const pxz=()=>({x:Math.round(ppos.x||0),z:Math.round(ppos.z||0)});let crashT=-9;
   const LIFE={home:null,route:null,pull:null,ticket:null,offT:{},chk:0,pav:0,lastH:-1,carNpc:null,carImp:0};
-  const gmin=()=>(STATS.day||0)*1440+CLK.h*60;
+  /* v44: rules run on play time, which only moves forward; changing the time of day only changes the light */
+  const gmin=()=>playMinute(STATS,CLK.h),later=m=>timeLeft(m,gmin()),passTime=m=>advancePlay(STATS,m,CLK.h);
+  function dayTick(){let n=daysDue(STATS);if(n>1){STATS.day=(STATS.day||0)+n-1;n=1}if(n)newDay()}
   const vehOf=id=>VEH.find(v=>v.id===id)||VEH[1],homeOf=id=>HOMES.find(h=>h.id===id)||HOMES[0],chOf=id=>CHARS.find(c=>c.id===id)||CHARS[5];
   function applyCar(){const v=vehOf(STATS.car);VP.top=v.top;VP.acc=v.a;VP.grip=v.g;paintM.color.set((STATS.paints&&STATS.paints[STATS.car])||v.col);setBody(v.id)}
   function applyMe(){const L=STATS.look||{};const c=chOf(STATS.perk);ME.name=STATS.name||c.n;ME.title=c.t;ME.ro=c.ro;ME.top=L.top||c.top;ME.bot=L.bot||c.bot;ME.skin=L.skin||c.skin;ME.pr=c.pr;const pk=RBPICK[c.id]||RBCAS;ME.av=L.av&&pk.includes(L.av)?L.av:pk[0];dressAV()}
   function applyHome(){const h=homeOf(STATS.home);LIFE.home=h;hRing.position.set(h.x,.09,h.z);hBeam.position.set(h.x,20,h.z)}
   function newGame(o){cev('new_game',{perk:String(o&&o.perk||'')});const keepVis=STATS.hrs;for(const k of Object.keys(STATS))delete STATS[k];
-    Object.assign(STATS,{started:1,cr:1200+(o.perk==='visitor'?600:0),hrs:0,jobs:0,name:(o.name||'').trim().slice(0,18)||chOf(o.perk).n,perk:o.perk,look:o.look,cars:[o.car],car:o.car,homes:[],home:'hostel',rentH:null,pts:0,log:[],day:0,susp:0,wanted:0,fines:0,lastOff:0});
+    Object.assign(STATS,{started:1,cr:1200+(o.perk==='visitor'?600:0),hrs:0,jobs:0,name:(o.name||'').trim().slice(0,18)||chOf(o.perk).n,perk:o.perk,look:o.look,cars:[o.car],car:o.car,homes:[],home:'hostel',rentH:null,pts:0,debt:0,log:[],day:0,susp:0,wanted:0,fines:0,lastOff:0});
     const r=o.home&&o.home!=='hostel'?(o.buy?buyHome(o.home):rentHome(o.home)):null;applyAll();saveStats();return r}
   function applyAll(){applyMe();applyCar();applyHome()}
   function owned(){return STATS.cars||(STATS.cars=['arc'])}
-  function buyCar(id){const v=vehOf(id);if(owned().includes(id))return'have';if(STATS.cr<v.p)return'cash';if(owned().length>=homeOf(STATS.home).g)return'space';STATS.cr-=ecoO('car_buy',v.p);owned().push(id);cev('car_buy',{id});STATS.car=id;applyCar();saveStats();return'ok'}
+  function buyCar(id){const v=vehOf(id);if(owned().includes(id))return'have';if(owes(STATS)&&v.p>0)return'debt';if(STATS.cr<v.p)return'cash';if(owned().length>=homeOf(STATS.home).g)return'space';STATS.cr-=ecoO('car_buy',v.p);owned().push(id);cev('car_buy',{id});STATS.car=id;applyCar();saveStats();return'ok'}
   function sellCar(id){const v=vehOf(id);if(!owned().includes(id)||owned().length<2)return'last';STATS.cars=owned().filter(x=>x!==id);STATS.cr+=ecoI('car_sell',Math.round(v.p*.5));if(STATS.car===id){STATS.car=STATS.cars[0];applyCar()}saveStats();return'ok'}
   function setCar(id){if(!owned().includes(id))return false;STATS.car=id;applyCar();saveStats();return true}
-  function buyHome(id){const h=homeOf(id);STATS.homes=STATS.homes||[];if(STATS.homes.includes(id))return'have';if(STATS.cr<h.p)return'cash';STATS.cr-=ecoO('home_buy',h.p);STATS.homes.push(id);cev('home_buy',{id});if(STATS.rentH===id)STATS.rentH=null;if(owned().length>h.g){saveStats();return'bought'}STATS.home=id;applyHome();saveStats();return'ok'}
+  function buyHome(id){const h=homeOf(id);STATS.homes=STATS.homes||[];if(STATS.homes.includes(id))return'have';if(owes(STATS))return'debt';if(STATS.cr<h.p)return'cash';STATS.cr-=ecoO('home_buy',h.p);STATS.homes.push(id);cev('home_buy',{id});if(STATS.rentH===id)STATS.rentH=null;if(owned().length>h.g){saveStats();return'bought'}STATS.home=id;applyHome();saveStats();return'ok'}
   function rentHome(id){const h=homeOf(id);if(owned().length>h.g)return'space';if(STATS.cr<h.r)return'cash';STATS.cr-=ecoO('rent',h.r);STATS.rentH=id;cev('home_rent',{id});STATS.home=id;applyHome();saveStats();return'ok'}
   function moveIn(id){const ok=id==='hostel'||(STATS.homes||[]).includes(id)||STATS.rentH===id;if(!ok)return'no';if(owned().length>homeOf(id).g)return'space';STATS.home=id;applyHome();saveStats();return'ok'}
   function endRent(){if(!STATS.rentH)return;if(STATS.home===STATS.rentH){STATS.home=(STATS.homes&&STATS.homes[0])||'hostel';applyHome()}STATS.rentH=null;saveStats()}
   function newDay(){STATS.day=(STATS.day||0)+1;if(STATS.rentH){const h=homeOf(STATS.rentH);if(STATS.cr>=h.r){STATS.cr-=ecoO('rent',h.r);flash='Rent paid for the '+h.n+': '+h.r+' credits'}else{STATS.rentH=null;if(!(STATS.homes||[]).includes(STATS.home)){STATS.home=(STATS.homes&&STATS.homes[0])||'hostel';applyHome()}flash='You could not pay the rent, so you are back at the '+homeOf(STATS.home).n}}saveStats()}
-  function sleep(){const was=CLK.h;STATS.en=100;V5.lastM=null;gMark('sleep');if(was>=7)newDay();CLK.h=7;LIFE.lastH=7;seedPeople();crowdHere();lightAt(7,true);STATS.h=7;saveStats();return hhmm(7)}
-  const susp=()=>(STATS.susp||0)>gmin(),wanted=()=>(STATS.wanted||0)>gmin();
-  const until=m=>hhmm(((m/60)%24+24)%24);
+  function sleep(){if(v4CH.on||wanted())return'wanted';const was=CLK.h;STATS.en=100;V5.lastM=null;gMark('sleep');passTime(minutesUntil(was,7));dayTick();CLK.h=7;LIFE.lastH=7;seedPeople();crowdHere();lightAt(7,true);STATS.h=7;saveStats();return hhmm(7)}
+  function susp(){return(STATS.susp||0)>gmin()}function wanted(){return(STATS.wanted||0)>gmin()}
   function witness(x,z,cam){for(const n of NPC)if(n.kind==='police'&&!n.off&&Math.hypot(n.p.x-x,n.p.z-z)<60)return'police';
     for(let i=0;i<pplOn;i++){const a=AG[i];if(a.hid||a.off||!OFFR.has(a.ro))continue;if(Math.hypot(a.x-x,a.z-z)<34)return'police'}
     if(cam)for(const c of CAMS)if(Math.hypot(c.x-x,c.z-z)<18&&(cam===true||c.J===cam))return'camera';return null}
-  function fine(n,f,p,by){ecoO('fine_'+(by||'other'),f);cev('fine',{f,by:by||'',...pxz()});
-    const T=recordFine(STATS,{n,f,p,by},gmin(),hhmm(CLK.h));if(T.susp!=null){T.susp=until(T.susp);if(!G.walk)forceOut()}LIFE.ticket=T;saveStats()}
+  function fine(n,f,p,by){cev('fine',{f,by:by||'',...pxz()});
+    const T=recordFine(STATS,{n,f,p,by},gmin(),hhmm(CLK.h));ecoO('fine_'+(by||'other'),f-(T.owed||0));if(T.susp!=null){T.susp=later(T.susp);if(!G.walk)forceOut()}LIFE.ticket=T;saveStats();return T}
   function offence(k,ex,by){const now=performance.now()/1000;if(!mayFine(k,LIFE.offT,now,!!(V5.race&&V5.race.go)))return;LIFE.offT[k]=now;const o=FINES[k];const f=fineAmount(k,ex,{perk:STATS.perk,tough:!!vehOf(STATS.car).tough,live:LIVE.fine});
     if(by==='police'&&v4CH.on)return;if(by==='police'&&!LIFE.pull&&!G.walk){LIFE.pull={n:o.n,f,p:o.p,t:now+9};LIFE.ticket={n:o.n,f,p:o.p,by,pull:1};return}fine(o.n,f,o.p,by)}
   function forceOut(){G.vx=G.vz=G.vf=0;toggleWalk()}
   function toHQ(){if(INSIDE.on)intLeave();travel(HQ.x,HQ.z);G.vx=G.vz=G.vf=0;toggleWalk();W.x=HQ.x;W.z=HQ.z}
   function hqPay(k){if(k==='wanted'){if(!wanted())return'none';const c=300*Math.max(1,v4CH.heat);if(STATS.cr<c)return'cash';STATS.cr-=ecoO('wanted_pay',c);chaseEnd();return'ok'}
+    if(k==='debt'){if(!owes(STATS))return'none';if(!(STATS.cr>0))return'cash';const paid=payDebt(STATS);ecoO('fine_debt',paid);saveStats();return owes(STATS)?'part':'ok'}
     if(k==='class'){if(!(STATS.pts>0))return'none';if(STATS.cr<150)return'cash';STATS.cr-=ecoO('driving_class',150);STATS.pts=Math.max(0,STATS.pts-3);saveStats();return'ok'}}
   function lifeStep(dt,imp){const now=performance.now()/1000,px=ppos.x,pz=ppos.z,kmh=G.walk?0:Math.abs(G.vf)*3.6,inCar=!G.walk&&!G.ride&&G.watch<0;
-    if(LIFE.lastH>=0&&CLK.h<LIFE.lastH-12)newDay();LIFE.lastH=CLK.h;
+    if(STATS.started){if(STATS.cr<0)settleNegative(STATS);passTime(dt*.5);dayTick()}/* play time runs at the normal Fast speed (30 game seconds a second) whatever the clock is set to, so Pause or Very fast in Run the city change only the light */LIFE.lastH=CLK.h;
     if(decayPoints(STATS,gmin()))saveStats();
     if(STATS.wanted&&!wanted()){STATS.wanted=0;flash='The police have stopped looking for you';saveStats()}
     if(inCar&&STATS.started){
@@ -2970,7 +2973,7 @@ async function buildExterior(THREE,{renderer,low}){
     const ax=Math.abs(fx)>Math.abs(fz);c.p.x=j.x;c.p.z=j.z;c.ry=ax?Math.PI/2:0;c.v=0;c.mode='block';
     const sg=ax?Math.sign(fx):Math.sign(fz),sx=ax?j.x-sg*17:j.x,sz=ax?j.z:j.z-sg*17;SPK.position.set(sx,.04,sz);SPK.rotation.y=ax?0:Math.PI/2;SPK.visible=true;
     v4CH.spike={x:sx,z:sz,ax};v4CH.block={x:j.x,z:j.z,t:now+35,n:c};flash='Roadblock ahead. Watch for the spike strip'}
-  function busted(){const f=500+250*Math.max(0,v4CH.heat-1);chaseEnd();for(const n of v4CH.u)n.back=1;fine('Caught while wanted',f,0,'police');cev('busted',{f,...pxz()});if(INSIDE.on)intLeave();toHQ();flash=`The police caught you. That cost ${f} credits, and your car was towed to City Police HQ`}
+  function busted(){const f=500+250*Math.max(0,v4CH.heat-1);chaseEnd();for(const n of v4CH.u)n.back=1;const T=fine('Caught while wanted',f,0,'police');cev('busted',{f,...pxz()});if(INSIDE.on)intLeave();toHQ();flash=`The police caught you. That cost ${f} credits, and your car was towed to City Police HQ`+(T&&T.owed?`. You could not pay ${T.owed} of it, so you owe that now`:'')}
   function chaseStep(dt){const now=performance.now()/1000;
     if(!v4CH.on){if(wanted()&&STATS.started)chaseStart(STATS.heat||1);else return}
     if(!wanted()){chaseEnd();return}STATS.wanted=gmin()+600;
@@ -3069,8 +3072,8 @@ async function buildExterior(THREE,{renderer,low}){
     INT.out={x:W.x,z:W.z,h:W.h};INSIDE.on=true;INSIDE.x=hm.x;INSIDE.z=hm.z;INT.g.visible=true;W.x=IX+INT.door.x;W.z=IZ+INT.door.z;W.h=Math.PI/2;W.mx=0;W.mz=-1;W.face=Math.PI;W.sp=0;W.p=-.1;blend=1;intStep();return'in'}
   function intLeave(){if(!INSIDE.on)return false;INSIDE.on=false;if(INT.g)INT.g.visible=false;const o=INT.out||{x:LIFE.home.x,z:LIFE.home.z,h:0};W.x=o.x;W.z=o.z;W.h=o.h+Math.PI;W.sp=0;blend=1;return true}
   function intSpot(){let b=null,bd=1.7;for(const s of INT.spots){const d=Math.hypot(s.x-W.x,s.z-W.z);if(d<bd){bd=d;b=s}}return b?{k:'i-'+b.k,n:b.n}:null}
-  function napHour(){STATS.en=Math.min(100,(STATS.en??100)+21);CLK.h=(CLK.h+1)%24;lightAt(CLK.h,true);STATS.h=CLK.h;saveStats();return hhmm(CLK.h)}
-  function studyHome(){STATS.hrs++;STATS.cr+=ecoI('study',STATS.perk==='student'?15:5);CLK.h=(CLK.h+1)%24;lightAt(CLK.h,true);saveStats();return STATS.hrs}
+  function napHour(){if(v4CH.on||wanted())return'wanted';STATS.en=Math.min(100,(STATS.en??100)+21);passTime(60);V5.lastM=gmin();CLK.h=(CLK.h+1)%24;lightAt(CLK.h,true);STATS.h=CLK.h;saveStats();return hhmm(CLK.h)}
+  function studyHome(){STATS.hrs++;passTime(60);STATS.cr+=ecoI('study',STATS.perk==='student'?15:5);CLK.h=(CLK.h+1)%24;lightAt(CLK.h,true);saveStats();return STATS.hrs}
 
   /* the car you pick on the title screen is shown on a turntable */
   const PV={on:false,a:0};
@@ -3401,7 +3404,7 @@ async function buildExterior(THREE,{renderer,low}){
     let np=-1,nc=false,st=-1;if(G.walk&&!G.ride&&G.watch<0){np=nearestPerson(px,pz,3.2);for(const n of NPC)if(!n.off&&!n.bus&&!n.kind&&!n.nt&&!n.ch&&Math.abs(n.y||0)<1&&Math.hypot(n.p.x-px,n.p.z-pz)<5.5){nc=true;break}st=stationAt(px,pz)}
     const J=G.job,R=G.ride,wa=G.watch>=0?AG[G.watch]:null,pa=np>=0?AG[np]:null;
     const out={kmh:G.walk?W.sp*3.6:Math.abs(G.vf)*3.6,rev:G.vf<-.5,zone:G.zone,hub:G.hub,walk:G.walk,x:G.watch>=0?fx2:INSIDE.on?INSIDE.x:px,z:G.watch>=0?fz2:INSIDE.on?INSIDE.z:pz,h:G.walk?W.h:G.h,imp,carNear:G.walk&&Math.hypot(W.x-G.x,W.z-G.z)<4.2,
-      clock:hhmm(CLK.h),me:ME.name+' · '+(ME.title||ROLE[ME.ro].n),cr:STATS.cr,hrs:STATS.hrs,pts:STATS.pts||0,want:v4CH.on?{h:v4CH.heat,seen:v4CH.seen,left:Math.max(0,Math.ceil(ESC[v4CH.heat]-v4CH.unseen)),bust:v4CH.bust>.2,lx:v4CH.lx,lz:v4CH.lz,block:v4CH.block?[v4CH.block.x,v4CH.block.z]:null}:null,inside:INSIDE.on,flat:LIFE.flat?Math.max(0,Math.ceil(LIFE.flat-performance.now()/1000)):0,saved:SAVEI.n,slot:SLOT,susp:susp()?until(STATS.susp):null,place:G.place,ticket:LIFE.ticket,pull:LIFE.pull?Math.max(0,Math.ceil(LIFE.pull.t-performance.now()/1000)):null,route:LIFE.route?{d:Math.round(Math.hypot(LIFE.route.x-px,LIFE.route.z-pz)),n:LIFE.route.n,b:Math.atan2(LIFE.route.z-pz,LIFE.route.x-px)}:null,
+      clock:hhmm(CLK.h),me:ME.name+' · '+(ME.title||ROLE[ME.ro].n),cr:STATS.cr,hrs:STATS.hrs,pts:STATS.pts||0,want:v4CH.on?{h:v4CH.heat,seen:v4CH.seen,left:Math.max(0,Math.ceil(ESC[v4CH.heat]-v4CH.unseen)),bust:v4CH.bust>.2,lx:v4CH.lx,lz:v4CH.lz,block:v4CH.block?[v4CH.block.x,v4CH.block.z]:null}:null,inside:INSIDE.on,flat:LIFE.flat?Math.max(0,Math.ceil(LIFE.flat-performance.now()/1000)):0,saved:SAVEI.n,slot:SLOT,susp:susp()?later(STATS.susp):null,debt:STATS.debt|0,place:G.place,ticket:LIFE.ticket,pull:LIFE.pull?Math.max(0,Math.ceil(LIFE.pull.t-performance.now()/1000)):null,route:LIFE.route?{d:Math.round(Math.hypot(LIFE.route.x-px,LIFE.route.z-pz)),n:LIFE.route.n,b:Math.atan2(LIFE.route.z-pz,LIFE.route.x-px)}:null,
       person:pa?{i:np,n:pa.name,r:ROLE[pa.ro].n,a:pa.act}:null,watch:wa?{i:G.watch,n:wa.name,r:ROLE[wa.ro].n,a:wa.act}:null,taxi:nc&&!(G.walk&&Math.hypot(W.x-G.x,W.z-G.z)<4.2),station:st>=100?TXS[st-100].n:st>=0?BOARD[st].n:null,stI:st,stK:st>=100?TXS[st-100].k:null,stF:st>=100?FARE[TXS[st-100].k]:0,stL:st>=100?txLabel(TXS[st-100]):null,rideK:R&&R.k?KN[R.k]:null,rideA:R&&R.k?txAct(R):null,
       ride:R?(R.k?txText(R):R.tr?'Riding the maglev · next stop '+MST[R.tr.dw>0?(R.tr.nx+1)%MST.length:R.tr.nx].n+(R.off?' · getting off':''):'Waiting for the maglev at '+BOARD[R.si].n):null,
       v5:v5out(),job:J?{t:J.t,d:Math.round(Math.hypot(J.x-px,J.z-pz)),b:Math.atan2(J.z-pz,J.x-px)}:null,far:G.walk&&Math.hypot(W.x-G.x,W.z-G.z)>60,flash};flash='';LIFE.ticket=null;return out}
@@ -3441,7 +3444,7 @@ async function buildExterior(THREE,{renderer,low}){
     return{o,walkers:vis.filter(i=>AG[i].st==='walk'&&!AG[i].wt&&!AG[i].kid).map(i=>[i,AG[i].x,AG[i].z])}};
   return{scene,cam,update,refl:()=>{try{RFL.draw()}catch(e){RFL.off=true;console.warn('Wet road reflections turned off:',e&&e.message)}},game:{begin,end,tick,reset,cam:()=>{if(G.walk)G.fp=!G.fp;else{G.cm=((G.cm|0)+1)%4;CAMX.sc=null;CAMX.oy=CAMX.op=0}return G.walk?(G.fp?'first person':'over the shoulder'):['close chase','far chase','front view','street cameras'][G.cm]},lookBack:v=>{CAMX.back=v?1:0},camx:CAMX,lampMode:()=>lampMode,map,G,walk:toggleWalk,look,travel,visit,visited:VIS,hubs:HUBS,
     clock:CLK,setClock,setSpeed:s=>{CLK.sp=s},setWeather,setTraffic:f=>{trafF=f;return setTraffic(f)},setCrowd,signals:o=>{sigOn=o},transit:(m,b,mt=true)=>{mgOn=m;busOn=b;mtOn=mt;setTraffic(trafF)},lamps:m=>{lampMode=m;lightAt(CLK.h)},
-    life:{live:LIVE,ecoFlush,credits:()=>STATS.cr|0,where:()=>{const x=ppos.x,z=ppos.z;let pl='',bd=3600;for(const q of map.places){const d=(q[1]-x)**2+(q[2]-z)**2;if(d<bd){bd=d;pl=q[0]}}return{x,z,m:INSIDE.on?'inside':G.ride?String(G.ride.k||'maglev'):G.walk?'walk':'drive',car:STATS.car,place:pl}},gift:n=>{n=Math.round(+n||0);if(!(n>0)||!STATS.started)return false;STATS.cr+=ecoI('gift',n);saveStats();return true},cloud:{H:CLOUDH,out:cloudOut,in:cloudIn,raceBests},CHARS,LOOKS,PICKS:RBPICK,VEH,HOMES,DEAL,HQ,LIMIT,CAMS,newGame,applyAll,buyCar,sellCar,setCar,buyHome,rentHome,moveIn,endRent,sleep,hqPay,owned,homeOf,vehOf,chOf,route:(x,z,n)=>{LIFE.route=x==null?null:{x,z,n}},susp:()=>susp()?until(STATS.susp):null,wanted:()=>v4CH.on?v4CH.heat:0,enter:intEnter,leave:intLeave,nap:napHour,studyHome,preview,sndInit,beep,aui:audUi,audApply,units:()=>v4CH.u.filter(n=>!n.back&&!n.off).map(n=>n.p),slotInfo,useSlot,pickSlot,saveTo,delSlot,exportSave,saveCode,importSave,slot:()=>SLOT,chase:v4CH,int:INT,home:()=>LIFE.home,save:saveStats,applyCar,cond:condOf,repairCost,repair:repairCar,tow:towCar,eat,FOOD,races:raceInfo,raceStart,raceStop,horn,lights:setLights,radio:setRadio,stations:STNS.map(s=>s.n),goals:goalList,gMark},
+    life:{live:LIVE,ecoFlush,credits:()=>STATS.cr|0,where:()=>{const x=ppos.x,z=ppos.z;let pl='',bd=3600;for(const q of map.places){const d=(q[1]-x)**2+(q[2]-z)**2;if(d<bd){bd=d;pl=q[0]}}return{x,z,m:INSIDE.on?'inside':G.ride?String(G.ride.k||'maglev'):G.walk?'walk':'drive',car:STATS.car,place:pl}},gift:n=>{n=Math.round(+n||0);if(!(n>0)||!STATS.started)return false;STATS.cr+=ecoI('gift',n);saveStats();return true},cloud:{H:CLOUDH,out:cloudOut,in:cloudIn,raceBests},CHARS,LOOKS,PICKS:RBPICK,VEH,HOMES,DEAL,HQ,LIMIT,CAMS,newGame,applyAll,buyCar,sellCar,setCar,buyHome,rentHome,moveIn,endRent,sleep,hqPay,owned,homeOf,vehOf,chOf,route:(x,z,n)=>{LIFE.route=x==null?null:{x,z,n}},susp:()=>susp()?later(STATS.susp):null,wanted:()=>v4CH.on?v4CH.heat:0,enter:intEnter,leave:intLeave,nap:napHour,studyHome,preview,sndInit,beep,aui:audUi,audApply,units:()=>v4CH.u.filter(n=>!n.back&&!n.off).map(n=>n.p),slotInfo,useSlot,pickSlot,saveTo,delSlot,exportSave,saveCode,importSave,slot:()=>SLOT,chase:v4CH,int:INT,home:()=>LIFE.home,save:saveStats,applyCar,cond:condOf,repairCost,repair:repairCar,tow:towCar,eat,FOOD,races:raceInfo,raceStart,raceStop,horn,lights:setLights,radio:setRadio,stations:STNS.map(s=>s.n),goals:goalList,gMark},
     event:cityEvent,watch,takeover,callCar,ride:rideStart,rideToggle,metroFirst:i=>{const S=MNET[i]&&MNET[i].ST[0],T=S&&S.T[0];return T?{n:S.n,x:T.x,z:T.z}:null},mtEta,busFirst:i=>{const s=BUSL[i]&&BUSL[i].S[0];return s?{n:s.n,x:s.B.T.x,z:s.B.T.z}:null},busEta,jobStart,jobStop,study,stats:STATS,hhmm,roles:ROLE,census,find:ro=>{const i=findRole(ro);if(i>=0)watch(i);return i},dbg:{v28:{PN,PE,PS,PX,PG,PSIG,RDS,AG,crossRoad,pRoute,pSeg,go:(i,x,z)=>go(AG[i],x,z),sigPh,redLeft,SJ,sgT:()=>sgT,NPC,ROLE},v26:{MNET,MSTA,MTR,MXS,MZ,MCR,MBD,MI,mtEta,mtP,metroD,mtOn:()=>mtOn},v25:{BUSL,BSTOP,BSV,busEta},v24:{RFL,GLW,WX,ENVB},v22:{det:DET,str:STR,trees:()=>TREES&&{n:TREES.n,cnt:TREES.cnt,st:TREES.st,kinds:TREES.kinds}},v21:{DMG:()=>DMG,npcHurt,heroKB:()=>heroKB(),DEB,PUF,wreck},v20:{TG,TL,TY,VT,VF:()=>!!VF,vRelocate,SPRK,LIFE,hero:()=>({body:curBody,heroM,hw:heroCol.hw,CO:[...CO],spin:G.spin,slip:G.slip,vis:hero.body.children.filter(c=>c.visible).length})},v19:{TXS,PLN,SHIPS,FER,XC,FLY,TUN,BUSL,FARE,yAt,BOARD,stationAt},v17:{renderer,chaseStart,chaseEnd,IX,IZ,CAMX,carCam,colAt,COL,RIV,INT,INSIDE,sun,hemi,lightAt,intStep,BRI,camBlock,bonnet,STATS},RG,gather,nearL:()=>near,hit,hN,W,ppos,AG,SIG,PN,PE,SPOT,SEAT,STALL,NPC,TRAINS,BOARD,WX,EVT,SITES,CARTS,BUSK,POSTS,FIRE,PARKW,FOC}}}}
 
 
@@ -3492,7 +3495,8 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
       if(!renderer.debug||typeof renderer.setRenderTarget!=='function'||typeof renderer.getDrawingBufferSize!=='function')throw 0;
       const prev=renderer.debug.onShaderError;let bad=false;
       renderer.debug.onShaderError=function(gl,prog,vs,fs){if(S.building){bad=true;return}if(prev)return prev.apply(this,arguments);const log=sh=>{const t=sh&&gl.getShaderInfoLog(sh);return t?t.trim().slice(0,400):''};console.error('THREE.WebGLProgram: shader error',gl.getProgramInfoLog(prog),'| vertex:',log(vs),'| fragment:',log(fs))};
-      S.build=()=>{S.building=true;bad=false;try{const t=mk(4,4);mat.uniforms.tCol.value=t.texture;mat.uniforms.tDep.value=t.depthTexture;renderer.setRenderTarget(t);renderer.render(qs,qc);renderer.setRenderTarget(null);t.dispose()}catch(e){bad=true}S.building=false;return!bad};
+      /* v44: the test draw samples one target and draws into another; drawing into the target it samples was a GL feedback loop */
+      S.build=()=>{S.building=true;bad=false;try{const t=mk(4,4),o=new THREE.WebGLRenderTarget(4,4);mat.uniforms.tCol.value=t.texture;mat.uniforms.tDep.value=t.depthTexture;renderer.setRenderTarget(o);renderer.render(qs,qc);renderer.setRenderTarget(null);mat.uniforms.tCol.value=mat.uniforms.tDep.value=null;t.dispose();o.dispose()}catch(e){bad=true}S.building=false;return!bad};
       S.render=(sc,cm)=>{renderer.getDrawingBufferSize(dv);const w=dv.x|0,h=dv.y|0;if(!S.rt||w!==S.w||h!==S.h){if(S.rt)S.rt.dispose();S.rt=mk(w,h);S.w=w;S.h=h}
         const u=mat.uniforms;u.tCol.value=S.rt.texture;u.tDep.value=S.rt.depthTexture;u.res.value.set(w,h);u.cn.value=cm.near;u.cf.value=cm.far;u.seed.value=(u.seed.value+.37)%10;
         renderer.setRenderTarget(S.rt);renderer.render(sc,cm);renderer.setRenderTarget(null);renderer.render(qs,qc)};
@@ -4224,7 +4228,7 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
   function become(){const t=lastT2;const i=t&&t.watch?t.watch.i:t&&t.person?t.person.i:-1;if(i<0){flashTip('Walk up to someone, then press Q to become them.');return}const r=GM.takeover(i);if(r)flashTip(`You are now ${r.name}, ${r.role.toLowerCase()}. Your old self carries on with their day.`)}
   function callCar(){if(lastT2&&lastT2.inside){flashTip('Go outside first. Your car waits on the street.');return}const d=GM.callCar();if(d===false)flashTip('You are already in your car.');else flashTip(`Your car is parked on the nearest street, ${d} m away.`)}
   $('pcq').onclick=become;$('pcf').onclick=()=>{const t=lastT2;if(t&&t.person)GM.watch(t.person.i)};$('pcnx').onclick=()=>GM.watch('next');$('pcx').onclick=()=>GM.watch(-1);
-  function doAct(){const t=lastT2;if(!t)return;if(t.ride){const r=GM.rideToggle();flashTip(r==='cancel'?'You stopped waiting.':r==='skip'?'You skip ahead and land back at City Airport.':r==='stay'?'The ferry brings you back to its pier.':'You will get off at the next stop.')}else if(t.station){const r=GM.ride(t.stI);flashTip(r==='off'?(t.stK==='bus'?'The buses are stopped. Start them again in Run the city.':t.stK==='metro'?'The metro is stopped. Start it again in Run the city.':'The maglev is stopped. Start it again in Run the city.'):r==='cash'?'You need '+t.stF+' credits for this ride.':t.stK==='fly'?'Wait at the gate. You board the next plane parked at the terminal.':t.stK==='ferry'?'Wait on the pier. You board when the ferry is in.':t.stK==='metro'?'Go up to the platform. You board the next train that stops on this side.':t.stK?'Wait here. You board the next one that stops.':'Wait here and the next train will pick you up.')}else if(t.taxi)doWalk();else if(t.far)callCar()}
+  function doAct(){const t=lastT2;if(!t)return;if(t.ride){const r=GM.rideToggle();flashTip(r==='cancel'?'You stopped waiting.':r==='skip'?'You skip ahead and land back at City Airport.':r==='stay'?'The ferry brings you back to its pier.':'You will get off at the next stop.')}else if(t.station){const r=GM.ride(t.stI);flashTip(r==='wanted'?'The police are after you, so you cannot ride. Lose them first, or settle at City Police HQ.':r==='off'?(t.stK==='bus'?'The buses are stopped. Start them again in Run the city.':t.stK==='metro'?'The metro is stopped. Start it again in Run the city.':'The maglev is stopped. Start it again in Run the city.'):r==='cash'?'You need '+t.stF+' credits for this ride.':t.stK==='fly'?'Wait at the gate. You board the next plane parked at the terminal.':t.stK==='ferry'?'Wait on the pier. You board when the ferry is in.':t.stK==='metro'?'Go up to the platform. You board the next train that stops on this side.':t.stK?'Wait here. You board the next one that stops.':'Wait here and the next train will pick you up.')}else if(t.taxi)doWalk();else if(t.far)callCar()}
   $('dact').onclick=doAct;
   const KEYS={KeyW:'u',ArrowUp:'u',KeyS:'d',ArrowDown:'d',KeyA:'l',ArrowLeft:'tl',KeyD:'r',ArrowRight:'tr',Space:'hb',ShiftLeft:'run',ShiftRight:'run'};
   addEventListener('keydown',e=>{if(!driving)return;if(e.target&&e.target.tagName==='INPUT'&&e.code!=='Escape')return;
@@ -4272,7 +4276,7 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
     if(t.zone!==lastZ){lastZ=t.zone;enterBtn.hidden=!t.zone}
     if(t.hub!==lastH){lastH=t.hub;hubBtn.hidden=t.hub<0;if(t.hub>=0){const s=D[t.hub];hubBtn.style.setProperty('--hc',s.c);hubBtn.textContent=`Open the ${s.n} hub${coarse?'':' (E)'}`}}
     lastT2=t;if(t.flash)flashTip(t.flash);
-    if(t.clock!==lastClk){lastClk=t.clock;hset('dclock',t.clock)}if(t.cr!==lastCr){lastCr=t.cr;hset('dcr',Number(t.cr).toLocaleString('en-US'))}if(t.me!==lastMe){lastMe=t.me;$('dme').textContent=t.me}
+    if(t.clock!==lastClk){lastClk=t.clock;hset('dclock',t.clock)}{const cd=t.cr+'|'+(t.debt||0);if(cd!==lastCr){lastCr=cd;hset('dcr',Number(t.cr).toLocaleString('en-US'));const e=$('dcr'),ow=t.debt>0,sm=e.querySelector('small');if(sm)sm.textContent=ow?'Owes '+Number(t.debt).toLocaleString('en-US'):'Credits';e.classList.toggle('warn',ow);e.title=ow?`Your credits. You owe ${Number(t.debt).toLocaleString('en-US')} in unpaid fines. Pay them at City Police HQ.`:'Your credits'}}if(t.me!==lastMe){lastMe=t.me;$('dme').textContent=t.me}
     const act=t.ride?(t.rideA!=null?t.rideA:t.ride.startsWith('Riding')?(t.ride.includes('getting off')?'':'Get off at the next stop'):'Stop waiting'):t.watch?'':t.station?(t.stL||`Ride the maglev at ${t.station}`):t.taxi?'Take this car':t.far?'Call my car':'';
     const key=act&&!coarse?(t.ride||t.station?' (E)':t.taxi?' (F)':' (V)'):'';if(act+key!==lastAct){lastAct=act+key;$('dact').hidden=!act;$('dact').textContent=act+key}
     const P2=t.watch||t.person,ck=P2?(t.watch?'w':'p')+P2.i+P2.a:t.ride||'';
@@ -4298,7 +4302,7 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
   function closeApp(){if(appP.hidden)return;LF.aui('close');appP.hidden=true;appFn=null;paused=false;canvas.focus({preventScroll:true})}
   const row=(sw,name,sub,acts,cur)=>el('div',{className:'row'+(cur?' cur':'')},sw?el('i',{className:'sw','--c':sw}):el('i'),el('div',null,el('b',{textContent:name}),el('span',{textContent:sub})),el('div',{className:'bt'},...acts));
   const note=t=>el('p',{className:'note',textContent:t});
-  const credSub=()=>`You have ${fmtCr(ST.cr)}.`;
+  const credSub=()=>`You have ${fmtCr(ST.cr)}.`+(ST.debt>0?` You owe ${fmtCr(ST.debt)} in unpaid fines.`:'');
   /* garage and the showroom */
   function renderGarage(atDealer){openApp(atDealer?LF.DEAL.n:'Your garage',()=>{const h=LF.homeOf(ST.home);return`${credSub()} Your home has room for ${h.g} ${h.g===1?'vehicle':'vehicles'}, and you own ${LF.owned().length}.`},b=>{
     const own=LF.owned(),h=LF.homeOf(ST.home);
@@ -4306,22 +4310,22 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
     if(!atDealer)b.append(note('Pick the vehicle you drive. It is swapped in where your car is now. New vehicles are sold at Northline Motors in Tech Park.'));
     for(const v of LF.VEH){const have=own.includes(v.id),cur=ST.car===v.id;if(!atDealer&&!have)continue;const acts=[];
       if(have){acts.push(btn(cur?'Driving':'Drive',()=>{LF.setCar(v.id);flashTip(`You are driving the ${v.n}.`);reApp()},cur?'':'pri',cur));if(atDealer&&v.p>0)acts.push(btn(`Sell for ${Math.round(v.p/2)}`,()=>{const r=LF.sellCar(v.id);flashTip(r==='ok'?`You sold the ${v.n} for ${Math.round(v.p/2)} credits.`:'Keep at least one vehicle.');reApp()},'',own.length<2))}
-      else{const r=ST.cr<v.p?'cash':own.length>=h.g?'space':'';acts.push(btn(v.p?`Buy for ${v.p.toLocaleString('en-US')}`:'Take it free',()=>{const x=LF.buyCar(v.id);flashTip(x==='ok'?`The ${v.n} is yours, and you are driving it.`:x==='space'?'Your home has no free parking space. Sell a vehicle or move somewhere bigger.':'You need more credits for that.');reApp()},'pri',!!r))}
-      const why=!have&&atDealer?(ST.cr<v.p?` · You need ${(v.p-ST.cr).toLocaleString('en-US')} more credits`:own.length>=h.g?' · No free parking space at home':''):'';
+      else{const r=ST.debt>0&&v.p>0?'debt':ST.cr<v.p?'cash':own.length>=h.g?'space':'';acts.push(btn(v.p?`Buy for ${v.p.toLocaleString('en-US')}`:'Take it free',()=>{const x=LF.buyCar(v.id);flashTip(x==='ok'?`The ${v.n} is yours, and you are driving it.`:x==='debt'?'Pay your unpaid fines at City Police HQ first.':x==='space'?'Your home has no free parking space. Sell a vehicle or move somewhere bigger.':'You need more credits for that.');reApp()},'pri',!!r))}
+      const why=!have&&atDealer?(ST.debt>0&&v.p>0?' · Pay your unpaid fines at City Police HQ first':ST.cr<v.p?` · You need ${(v.p-ST.cr).toLocaleString('en-US')} more credits`:own.length>=h.g?' · No free parking space at home':''):'';
       b.append(row((ST.paints&&ST.paints[v.id])||v.col,v.n,`${v.kmh} km/h top speed · ${v.k}${why}`,acts,cur))}
     const cv=LF.vehOf(ST.car),pr=el('div',{className:'swr'},el('em',{textContent:'Paint'}));
     for(const c of['#c2452d','#e8b62e','#c8d33a','#2f5d8a','#2f5d50','#6b4c9a','#f1f1ec','#1e1611','#8a8f96',cv.col]){const on=((ST.paints&&ST.paints[ST.car])||cv.col)===c;pr.append(el('button',{type:'button','--c':c,className:on?'on':'',title:'Paint '+cv.n,on:()=>{(ST.paints=ST.paints||{})[ST.car]=c;LF.applyCar();LF.save();reApp()}}))}
     b.append(note(`Paint for the ${cv.n}, free of charge:`),pr);
     if(!atDealer)b.append(el('div',{className:'bt',style:'justify-content:flex-start'},btn('Show the way to Northline Motors',()=>{closeApp();setRoute(LF.DEAL.x,LF.DEAL.z,LF.DEAL.n)},'act pri')))})}
   /* homes */
-  function renderHomes(){openApp('Homes',()=>`${credSub()} Rent is paid each morning. Owning a home costs nothing more.`,b=>{
+  function renderHomes(){openApp('Homes',()=>`${credSub()} Rent is paid as each new day starts. Owning a home costs nothing more.`,b=>{
     const own=ST.homes||[],cars=LF.owned().length;
     for(const h of LF.HOMES){const cur=ST.home===h.id,ow=own.includes(h.id),re=ST.rentH===h.id,acts=[];let st;
       if(h.id==='hostel'){st='Free'}else if(ow)st='You own it';else if(re)st=`You rent it for ${h.r} a day`;else st=`Rent ${h.r} a day or buy for ${h.p.toLocaleString('en-US')}`;
       if(cur)acts.push(btn('Your home',null,'',true));
       else if(h.id==='hostel'||ow||re)acts.push(btn('Move in',()=>{const r=LF.moveIn(h.id);flashTip(r==='ok'?`You moved into the ${h.n}.`:'It has too few parking spaces for your vehicles. Sell one first.');reApp()},'pri',cars>h.g));
       if(!ow&&!re&&h.id!=='hostel'){acts.push(btn(`Rent`,()=>{const r=LF.rentHome(h.id);flashTip(r==='ok'?`You rent the ${h.n}. Today's ${h.r} credits are paid.`:r==='space'?'It has too few parking spaces for your vehicles.':'You need more credits for that.');reApp()},'',ST.cr<h.r||cars>h.g));
-        acts.push(btn('Buy',()=>{const r=LF.buyHome(h.id);flashTip(r==='ok'?`The ${h.n} is yours, and you have moved in.`:r==='bought'?`The ${h.n} is yours. Sell a vehicle to fit them all, then move in.`:'You need more credits for that.');reApp()},'pri',ST.cr<h.p))}
+        acts.push(btn('Buy',()=>{const r=LF.buyHome(h.id);flashTip(r==='ok'?`The ${h.n} is yours, and you have moved in.`:r==='bought'?`The ${h.n} is yours. Sell a vehicle to fit them all, then move in.`:r==='debt'?'Pay your unpaid fines at City Police HQ first.':'You need more credits for that.');reApp()},'pri',ST.cr<h.p||ST.debt>0))}
       if(re&&!ow)acts.push(btn('Stop renting',()=>{LF.endRent();flashTip(`You no longer rent the ${h.n}.`);reApp()}));
       acts.push(btn('Show the way',()=>{closeApp();setRoute(h.x,h.z,h.n)}));
       b.append(row(cur?'#21c37a':ow?'#2f6b58':re?'#7ab8a0':'#d9d6cf',h.n,`${h.d} · ${st} · ${h.k}`,acts,cur))}
@@ -4341,9 +4345,10 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
   function renderLic(atHQ){openApp(atHQ?LF.HQ.n:'Driving licence',()=>`${credSub()} The speed limit in town is ${LF.LIMIT} km/h.`,b=>{
     const pts=ST.pts||0,su=LF.susp(),wa=LF.wanted();
     b.append(el('p',{className:'note',textContent:`${pts} of 12 points. At 12 points your licence is suspended for 6 hours. One point comes off for every 3 hours without an offence.`}),el('div',{className:'bar'},el('i',{style:`width:${Math.min(100,pts/12*100)}%`})));
-    if(su)b.append(note(`Your licence is suspended until ${su}. Walk, ride the maglev or take a ride share. Driving now costs 250 credits.`));
+    if(su)b.append(note(`Your licence is suspended for another ${su} of game time. Walk, ride the maglev or take a ride share. Driving now costs 250 credits.`));
     if(wa)b.append(note(`The police are chasing you, level ${wa} of 3. Stay out of their sight to lose them. If they catch you, it costs ${500+250*(wa-1)} credits and your car is towed. You can settle it for ${300*wa} at City Police HQ.`));
-    const sc=300*(wa||1);if(atHQ){b.append(row('#4a8cff','Settle the chase',`${sc} credits. The police call off the chase.`,[btn('Pay '+sc,()=>{const r=LF.hqPay('wanted');flashTip(r==='ok'?'Settled. The police called off the chase.':r==='cash'?`You need ${sc} credits.`:'Nobody is chasing you.');reApp()},'pri',!wa||ST.cr<sc)]),
+    const ow=ST.debt|0;if(ow>0&&!atHQ)b.append(note(`You owe ${fmtCr(ow)} in unpaid fines. Until you pay them at City Police HQ, you cannot buy vehicles or homes.`));
+    const sc=300*(wa||1);if(atHQ){if(ow>0)b.append(row('#c2452d','Pay unpaid fines',`You owe ${fmtCr(ow)}. You pay what you can now, and the rest stays owed.`,[btn(ST.cr>=ow?'Pay '+ow.toLocaleString('en-US'):'Pay '+Math.max(0,ST.cr|0).toLocaleString('en-US'),()=>{const r=LF.hqPay('debt');flashTip(r==='ok'?'Paid. You owe nothing now.':r==='part'?`Paid what you had. You still owe ${fmtCr(ST.debt)}.`:r==='cash'?'You have no credits to pay with.':'You owe nothing.');reApp()},'pri',!(ST.cr>0))]));b.append(row('#4a8cff','Settle the chase',`${sc} credits. The police call off the chase.`,[btn('Pay '+sc,()=>{const r=LF.hqPay('wanted');flashTip(r==='ok'?'Settled. The police called off the chase.':r==='cash'?`You need ${sc} credits.`:'Nobody is chasing you.');reApp()},'pri',!wa||ST.cr<sc)]),
       row('#4a8cff','Road safety class','150 credits. Takes 3 points off your licence.',[btn('Take the class',()=>{const r=LF.hqPay('class');flashTip(r==='ok'?'Class done. 3 points are off your licence.':r==='cash'?'You need 150 credits.':'Your licence has no points.');reApp()},'pri',!pts||ST.cr<150)]))}
     const log=ST.log||[];b.append(note(log.length?'Recent fines':'No fines yet. Keep it that way.'));
     for(const f of log.slice(0,6))b.append(row('#c2452d',f.n,`${f.at} · ${f.f} credits · ${f.p} ${f.p===1?'point':'points'} · ${BY[f.by]||f.by}`,[]));
@@ -4351,7 +4356,7 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
     if(!atHQ)b.append(el('div',{className:'bt',style:'justify-content:flex-start'},btn('Show the way to City Police HQ',()=>{closeApp();setRoute(LF.HQ.x,LF.HQ.z,LF.HQ.n)},'act pri')))})}
   /* your home */
   function renderHome(){const h=LF.home();openApp(h?h.n:'Home',()=>`${credSub()} It is ${GM.hhmm(GM.clock.h)}.`,b=>{
-    b.append(row('#21c37a','Go inside','Park, get out and walk around your rooms.',[btn('Go in',goIn,'pri')]),row('#21c37a','Sleep until morning','Wakes you at 07:00. Rent is paid when the day starts.',[btn('Sleep',()=>{const t=LF.sleep();closeApp();flashTip(`Good morning. It is ${t}.`)})]),
+    b.append(row('#21c37a','Go inside','Park, get out and walk around your rooms.',[btn('Go in',goIn,'pri')]),row('#21c37a','Sleep until morning','Wakes you at 07:00. Rent is paid as each new day starts.',[btn('Sleep',()=>{const t=LF.sleep();closeApp();flashTip(t==='wanted'?'The police are after you, so you cannot sleep now. Lose them first, or settle at City Police HQ.':`Good morning. It is ${t}.`)})]),
       row('#21c37a','Change your look','Name, clothes and stats.',[btn('Open',renderChar)]),
       row('#21c37a','Your garage','Swap vehicles and paint.',[btn('Open',()=>renderGarage(false))]),
       row('#21c37a','Find another home','Rent or buy with your credits.',[btn('Open',renderHomes)]))})}
@@ -4360,8 +4365,8 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
     if(k==='home'){if(t&&!t.walk)renderHome();else goIn()}else if(k==='deal')renderGarage(true);else if(k==='hq')renderLic(true);
     else if(k==='i-door'){closeAll();LF.leave();flashTip('You step back outside.')}else if(k==='i-bed')renderBed();else if(k==='i-desk')renderDesk();else if(k==='i-ward')renderChar();else if(k==='i-tv')renderNews();else if(k==='i-keys')renderGarage(false);else if(k==='food')renderFood(p);else if(k==='race')renderRace(p.i)}
   function renderBed(){openApp('Your bed',()=>`It is ${GM.hhmm(GM.clock.h)}. ${credSub()}`,b=>{b.append(
-    row('#21c37a','Sleep until morning','Wakes you at 07:00. Rent is paid when the day starts.',[btn('Sleep',()=>{const t=LF.sleep();closeApp();flashTip(`Good morning. It is ${t}.`)},'pri')]),
-    row('#21c37a','Nap for an hour','The clock moves on one hour.',[btn('Nap',()=>{const t=LF.nap();reApp();flashTip(`You wake up at ${t}.`)})]))})}
+    row('#21c37a','Sleep until morning','Wakes you at 07:00. Rent is paid as each new day starts.',[btn('Sleep',()=>{const t=LF.sleep();closeApp();flashTip(t==='wanted'?'The police are after you, so you cannot sleep now. Lose them first, or settle at City Police HQ.':`Good morning. It is ${t}.`)},'pri')]),
+    row('#21c37a','Nap for an hour','The clock moves on one hour.',[btn('Nap',()=>{const t=LF.nap();reApp();flashTip(t==='wanted'?'The police are after you, so you cannot sleep now. Lose them first, or settle at City Police HQ.':`You wake up at ${t}.`)})]))})}
   function renderDesk(){openApp('Your desk',()=>`${credSub()} ${ST.hrs||0} hours of study so far.`,b=>{const pay=ST.perk==='student'?15:5;b.append(
     row('#f3a614','Study online for an hour',`Adds to your study hours and pays a ${pay} credit study grant.`,[btn('Study',()=>{const h=LF.studyHome();reApp();flashTip(`An hour of study done. ${h} hours in total.`)},'pri')]),
     row('#f3a614','Saves','Save slots, export and import.',[btn('Open',renderSaves)]),
@@ -4679,15 +4684,15 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
   function boot(){startDrive('plaza');title(null);if(window.__bootDone)window.__bootDone()}
   const PL={food:'Buy food',race:'Start the race',home:'Go into your home',deal:'Open the showroom',hq:'Talk to the front desk','i-door':'Go outside','i-bed':'Use the bed','i-desk':'Sit at the desk','i-ward':'Open the wardrobe','i-tv':'Watch the city news','i-keys':'Pick your vehicle'};
   function lifeHUD(t){
-    const lic=t.susp?'Suspended to '+t.susp:'Licence '+t.pts+'/12';if(lic!==lastPts){lastPts=lic;const d=$('dlic');hset('dlic',t.susp?'Suspended':t.pts+'/12');d.title=t.susp?'Licence suspended to '+t.susp:'Points on your driving licence, 12 means a suspension';d.classList.toggle('warn',!!t.susp||t.pts>=8)}
+    const lic=t.susp?'Suspended for '+t.susp:'Licence '+t.pts+'/12';if(lic!==lastPts){lastPts=lic;const d=$('dlic');hset('dlic',t.susp?'Suspended':t.pts+'/12');d.title=t.susp?'Licence suspended for another '+t.susp+' of game time':'Points on your driving licence, 12 means a suspension';d.classList.toggle('warn',!!t.susp||t.pts>=8)}
     const W=t.want,ws=W?'\u2605\u2605\u2605\u2606\u2606\u2606'.slice(3-W.h,6-W.h)+' '+(W.seen?'Seen':'Hiding '+W.left+' s'):'';if(ws!==lastWant){const dw=$('dwant');if(W&&!lastWant)LF.beep(660,990,.3);lastWant=ws;dw.hidden=!ws;dw.textContent=ws;dw.title=W?(W.seen?'The police can see you.':'Stay out of sight until the count ends.'):''}
     if(t.saved!==lastSv){if(lastSv>=0&&performance.now()-svT>25000){svT=performance.now();const s=$('dsave');s.hidden=false;setTimeout(()=>s.hidden=true,1800)}lastSv=t.saved}
     const sl=t.walk||t.watch||t.ride?'':t.kmh>LF.LIMIT+3?'o':'n';if(sl!==lastSlim){lastSlim=sl;const e=$('slim');e.hidden=!sl;e.classList.toggle('over',sl==='o')}
     const pu=t.pull!=null?`Police: pull over and stop. ${t.pull} s`:W&&W.bust?'The police are boxing you in. Keep moving or you will be caught.':t.flat?`Flat tyres. Your top speed is cut for ${t.flat} s.`:'';if(pu!==lastPull){lastPull=pu;$('pull').hidden=!pu;$('pull').textContent=pu}
     if(t.ticket&&t.ticket!==lastTk){lastTk=t.ticket;const T=t.ticket,by=BY[T.by]||T.by;
       if(T.pull){$('tk1').textContent='The police flashed you';$('tk2').textContent=T.n;$('tk3').textContent=`Stop within 9 seconds and pay ${T.f} credits, or they will look for you.`}
-      else if(T.susp){$('tk1').textContent='Licence suspended';$('tk2').textContent=`${T.n}: ${T.f} credits`;$('tk3').textContent=`You reached 12 points. No driving until ${T.susp}.`}
-      else{$('tk1').textContent='Traffic fine';$('tk2').textContent=`${T.n}: ${T.f} credits`;$('tk3').textContent=`${T.p?'+'+T.p+(T.p===1?' point':' points')+' · ':''}by ${by==='witness'?'a witness report':by==='police'?'the police':'a speed camera'}`}
+      else if(T.susp){$('tk1').textContent='Licence suspended';$('tk2').textContent=`${T.n}: ${T.f} credits`;$('tk3').textContent=`You reached 12 points. No driving for ${T.susp} of game time.`+(T.owed?` ${T.owed} credits are owed.`:'')}
+      else{$('tk1').textContent='Traffic fine';$('tk2').textContent=`${T.n}: ${T.f} credits`;$('tk3').textContent=T.owed?`You could not pay ${T.owed} of it. Pay what you owe at City Police HQ.`:`${T.p?'+'+T.p+(T.p===1?' point':' points')+' · ':''}by ${by==='witness'?'a witness report':by==='police'?'the police':'a speed camera'}`}
       LF.beep(880,520,.25);$('tkt').hidden=false;clearTimeout(tktTO);tktTO=setTimeout(()=>$('tkt').hidden=true,5500)}
     hud15(t);
     const pl=t.place?t.place.k:'';if(pl!==lastPl){lastPl=pl;const b=$('dplace');b.hidden=!pl;if(pl)b.textContent=(PL[pl]||'Use')+(coarse?'':' (E)')}}
