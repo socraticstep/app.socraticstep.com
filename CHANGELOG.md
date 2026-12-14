@@ -2,6 +2,12 @@
 
 Player-visible changes and anything that affects running the game. Versions match `src/shared/version.js`.
 
+## v42
+
+Fixed
+
+- People near the camera no longer have a courier robot at their feet. Every person drawn in full detail near you also drew a delivery robot, because the flag that hides the simple body used the same bit as the robot. Seen since v18.
+
 ## v41
 
 People in the streets, second pass.
