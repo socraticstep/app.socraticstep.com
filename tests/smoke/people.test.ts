@@ -35,6 +35,7 @@ describe('people in the street', () => {
       };
       const audit = w.__pplAudit!;
       expect(audit(1e9).o.spotBld).toBe(0);
+      expect(audit(1e9).o.robots).toBe(0);
       const tot = { stuck: 0, walkers: 0, n: 0, inBld: 0, road: 0, inCar: 0, overlap: 0, legBld: 0, legRoad: 0 };
       type Key = keyof typeof tot;
       const places = game.map.places.slice(0, 6);

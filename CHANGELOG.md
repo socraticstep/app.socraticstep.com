@@ -2,6 +2,10 @@
 
 Player-visible changes and anything that affects running the game. Versions match `src/shared/version.js`.
 
+## v43
+
+- No more courier robots. The little delivery robots that rolled along the pavements are gone from the whole city. Their places in the street go to people: residents, couriers, students and workers.
+
 ## v42
 
 Fixed

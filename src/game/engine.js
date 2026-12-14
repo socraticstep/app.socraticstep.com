@@ -2090,7 +2090,7 @@ async function buildExterior(THREE,{renderer,low}){
     {n:'Construction worker',w:7,top:'#e0812a',bot:'#3c4f6b',pr:[[HAT|VEST,1]],bound:1},{n:'Traffic officer',w:2,top:'#1f3557',bot:'#1d2633',pr:[[CAP|VEST,1]]},{n:'Gardener',w:3,top:'#4f7a3a',bot:'#3b4a2e',pr:[[BROOM|CAP,1]]},
     {n:'Food vendor',w:3,top:'#f2efe8',bot:'#2b2e31',pr:[[CHEF,1]],bound:1},{n:'Busker',w:2,pr:[[GUIT,1]],bound:1},{n:'Security guard',w:3,top:'#2a2d33',bot:'#2a2d33',pr:[[CAP,1]],bound:1},{n:'Dog walker',w:4,pr:[[DOG,1]]},
     {n:'Parent',w:4},{n:'Elderly',w:4,pr:[[CANE,.7]]},{n:'Cyclist',w:4,pr:[[BIKE,1],[PACK,.4]]},{n:'Mail carrier',w:2,top:'#3a6ea5',bot:'#1d2633',pr:[[BAG|CAP,1]]},{n:'Technician',w:2,top:'#3c4f6b',bot:'#2b2e31',pr:[[WHAT|VEST,1]]},
-    {n:'Firefighter',w:2,top:'#2b2b2b',bot:'#2b2b2b',pr:[[RED|VEST,1]],bound:1},{n:'Delivery robot',w:4,pr:[[ROB,1]]},{n:'Librarian',w:2,top:'#5a4a8a',bound:1},{n:'Child',w:0}];
+    {n:'Firefighter',w:2,top:'#2b2b2b',bot:'#2b2b2b',pr:[[RED|VEST,1]],bound:1},{n:'Delivery robot',w:0,pr:[[ROB,1]]},{n:'Librarian',w:2,top:'#5a4a8a',bound:1},{n:'Child',w:0}];
   const RI=n=>ROLE.findIndex(r=>r.n===n);
   const NAMES=['Ayaan','Nadia','Rafi','Tania','Imran','Sadia','Arif','Mitu','Farhan','Lamia','Zara','Omar','Priya','Leo','Mina','Kenji','Sara','Noah','Ana','Tariq','Rumi','Hasan','Joya','Sami','Elena','Ibrahim','Nusrat','Tom','Lina','Arjun','Maya','Yusuf','Ria','Daniel','Fatima','Kabir','Sofia','Rahim','Anika','Jamal','Sumaiya','Tahsin','Mehedi','Ishrat','Kai','Amara','Riya','Shuvo','Nabil','Tasnim','Rehan','Aisha','Luca','Mei','Ola','Sabbir','Puja','Hiro','Nina','Fahim','Ines','Rakib','Lea','Zubair','Tanvir','Mira','Ezra','Dina'];
   const BOTN=['Pip','Rolo','Bix','Dot','Nib','Zed','Quill','Tock'];
@@ -2119,8 +2119,7 @@ async function buildExterior(THREE,{renderer,low}){
    add(bs(.13,.09,.08,0,1.36,.15),15,0,'#1e1611');
    add(rod([.33,.84,.06],[.37,0,.17],.016),16,0,'#4a3424');add(bs(.12,.03,.03,.31,.85,.06),16,0,'#4a3424');
    add(cap(.142,1.69),17,0,'#c4241c');add(bs(.2,.03,.14,0,1.68,-.12),17,0,'#c4241c');
-   add(bs(.56,.5,.74,0,.42,0),18,0,'#e8e6e0');add(bs(.57,.05,.75,0,.69,0),18,0,'#f3a614');add(bs(.32,.07,.02,0,.55,.38),18,0,'#2fd2ff');
-   {const w=new THREE.CylinderGeometry(.1,.1,.07,8);w.rotateZ(Math.PI/2);for(const x of[-.29,.29])for(const z of[-.25,0,.25]){const g=w.clone();g.translate(x,.1,z);add(g,18,0,'#1e1611')}}add(rod([-.2,.67,-.3],[-.2,1.3,-.3],.01),18,0,'#cccccc');add(bs(.02,.12,.18,-.2,1.24,-.38),18,0,'#ff7a1a');
+   /* part 18 was a delivery robot; the city has none (v43), so it has no mesh */
    add(cap(.138,1.69),19,0,'#f4f4f0');{const g=new THREE.CylinderGeometry(.17,.17,.02,10,1,true);g.translate(0,1.7,0);add(g,19,0,'#f4f4f0')}
    {const g=new THREE.CylinderGeometry(.11,.1,.2,8,1,true);g.translate(0,1.83,0);add(g,20,0,'#f6f6f2');const t=new THREE.SphereGeometry(.13,8,3);t.scale(1,.55,1);t.translate(0,1.94,0);add(t,20,0,'#f6f6f2')}
    let n=0;for(const p of parts)n+=p.attributes.position.count;const G0=new THREE.BufferGeometry();
@@ -3427,7 +3426,7 @@ async function buildExterior(THREE,{renderer,low}){
      const m=new THREE.Mesh(mg,a[0].material);m.castShadow=a[0].castShadow;m.receiveShadow=a[0].receiveShadow;scene.add(m);for(const o of a)o.parent.remove(o)}}
 
   /* test builds only: what the street crowd is doing wrong right now, counted so the people test can hold it to zero */
-  if(import.meta.env.MODE==='test')window.__pplAudit=(R=44)=>{const cx=cam.position.x,cz=cam.position.z,o={n:0,inBld:0,road:0,inCar:0,overlap:0,legBld:0,legRoad:0,spotBld:0},vis=[];
+  if(import.meta.env.MODE==='test')window.__pplAudit=(R=44)=>{const cx=cam.position.x,cz=cam.position.z,o={n:0,inBld:0,road:0,inCar:0,overlap:0,legBld:0,legRoad:0,spotBld:0,robots:AG.filter(a=>a.pr&ROB||ROLE[a.ro].n==='Delivery robot').length},vis=[];
     const big=c=>!c.c&&Math.min(c.hw,c.hd)>1.2&&!SITES.some(S=>S.cx===c.x&&S.cz===c.z),bldAt=(x,z,r)=>{for(const c of COL)if(big(c)&&Math.abs(c.x-x)<c.r+r+1&&Math.abs(c.z-z)<c.r+r+1&&hit(c,x,z,r))return true;return false};
     const inRoad=(x,z)=>RDS.some(r=>segD(x,z,r)<r[4]-.4);
     for(let i=0;i<pplOn;i++){const a=AG[i];if(a.off||a.hid||a.ctl||(a.pr&BIKE))continue;if(Math.abs(a.x-cx)>R||Math.abs(a.z-cz)>R)continue;o.n++;vis.push(i);
