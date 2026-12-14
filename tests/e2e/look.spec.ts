@@ -62,18 +62,25 @@ test('look at taxi and bus work', async ({ page }) => {
   console.log(
     '@@STAT body ' + (await page.evaluate(() => (window as unknown as W).__stacks!.game().dbg.v47.curBody()))
   );
+  await page.waitForTimeout(60000);
   await shot(page, 'bus-1');
-  await page.keyboard.down('KeyW');
-  await page.waitForTimeout(8000);
-  await page.keyboard.up('KeyW');
-  await shot(page, 'bus-2');
-  await page.keyboard.press('KeyC');
-  await page.waitForTimeout(6000);
-  await shot(page, 'bus-cam');
+  await page.evaluate(() => {
+    const g = (window as unknown as W).__stacks!.game() as unknown as {
+      stats: Record<string, unknown>;
+      dbg: { v17: { CAMX: { oy: number } } };
+    };
+    g.stats.cauto = 0;
+    g.dbg.v17.CAMX.oy = 1.3;
+  });
+  await page.waitForTimeout(30000);
+  await shot(page, 'bus-side');
+  await page.evaluate(() => {
+    const g = (window as unknown as W).__stacks!.game() as unknown as { dbg: { v17: { CAMX: { oy: number } } } };
+    g.dbg.v17.CAMX.oy = 2.6;
+  });
+  await page.waitForTimeout(30000);
+  await shot(page, 'bus-front');
   await page.evaluate(() => (window as unknown as W).__stacks!.game().jobStop());
   await page.waitForTimeout(4000);
   await shot(page, 'after');
-  await page.keyboard.press('KeyB');
-  await page.waitForTimeout(3000);
-  await shot(page, 'goals');
 });

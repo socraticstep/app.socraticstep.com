@@ -2618,7 +2618,7 @@ async function buildExterior(THREE,{renderer,low}){
   function taxiStep(J,dt,d,slow){const px=ppos.x,pz=ppos.z;
     if(J.stage===2){if((J.wait-=dt)<=0&&!taxiPick(J))J.wait=2;return}
     const a=AG[J.pass];if(!a){taxiPick(J);return}
-    if(J.stage===0){if(G.walk)return;if(d>10||!slow)return;a.hid=1;pplI.setMatrixAt(J.pass,ZERO);const D2=taxiDest(a.x,a.z),dist=Math.hypot(D2.x-a.x,D2.z-a.z);
+    if(J.stage===0){J.x=a.x;J.z=a.z;if(G.walk)return;if(d>10||!slow)return;a.hid=1;pplI.setMatrixAt(J.pass,ZERO);const D2=taxiDest(a.x,a.z),dist=Math.hypot(D2.x-a.x,D2.z-a.z);
       Object.assign(J,{stage:1,x:D2.x,z:D2.z,sx:D2.sx,sz:D2.sz,dn:D2.n,dist,lim:taxiLimit(dist),el:0,h0:WKH.n});flash=`${a.name} got in. Take them to ${D2.n}`;return}
     J.el+=dt;if(G.walk){a.x=px+2;a.z=pz;a.hid=0;a.ctl=0;a.st='idle';a.act='';J.pass=null;shiftEnd('Your passenger got out when you left the car, so the fare was lost');return}
     const left=Math.max(0,Math.ceil(J.lim-J.el)),hits=WKH.n-J.h0,meter=Math.round(TAXI.flag+J.dist*TAXI.perM);
@@ -2634,7 +2634,7 @@ async function buildExterior(THREE,{renderer,low}){
     if(J.stage===0){if(G.walk||d>12||Math.abs(G.vf)>1.5)return;if(!busTake(J)){shiftEnd('That bus is not ready yet. Try again in a moment');return}flash=`You took over the ${Ln.n} bus (${BOPS[Ln.op].n}). Stop at the next ${J.q.length} stops`;return}
     if(G.walk){shiftEnd('You left the bus, so the shift ended');return}if(curBody!==J.body){shiftEnd('The bus shift ended');return}
     J.el+=dt;const s=Ln.S[J.q[J.n]],left=Math.max(0,Math.ceil(J.lim-J.el));
-    if(d<10&&Math.abs(G.vf)<1){J.dw+=dt;J.t=`Bus ${Ln.n}: doors open at ${s.n}`}else{J.dw=0;J.t=`Bus ${Ln.n}: stop ${J.n+1} of ${J.q.length}, ${s.n}`+(left?` · ${left} s to be on time`:' · running late')}
+    if(d<10&&Math.abs(G.vf)<1){J.dw+=dt;J.t=`${Ln.n} bus: doors open at ${s.n}`}else{J.dw=0;J.t=`${Ln.n} bus: stop ${J.n+1} of ${J.q.length}, ${s.n}`+(left?` · ${left} s to be on time`:' · running late')}
     if(J.dw<2)return;const onT=J.el<=J.lim,p=Math.round(busStopPay(onT,LIVE.pay)*wkMult('bus'));STATS.cr+=ecoI('job_bus',p);J.earned+=p;J.on+=onT?1:0;J.fx=s.rx;J.fz=s.rz;J.n++;
     if(J.n<J.q.length){flash=`${s.n}: ${onT?'on time':'late'}, +${p} credits`;busLeg(J);saveStats();return}
     const hits=WKH.n-J.h0,b=Math.round(busBonus(J.q.length,J.on,hits,LIVE.pay)*wkMult('bus'));STATS.cr+=ecoI('job_bus',b);J.earned+=b;STATS.jobs++;cev('job',{k:'bus',n:J.earned,on:J.on,h:hits});
@@ -3427,7 +3427,7 @@ async function buildExterior(THREE,{renderer,low}){
     CAMX.sc=null;const far=m===1,big=heroCol.hw>4?(heroCol.hw+5)/6.4:1;let back=(far?12.5:6.4)*CDM[cv('camd',3,1)]*big;const up=Math.max(.9,(far?5.4:2.35)*CHM[cv('camh',3,1)]*big+CAMX.op*3);
     const yaw=G.cy+CAMX.oy+(CAMX.back?Math.PI:0),cx=-Math.cos(yaw),cz=Math.sin(yaw);
     gather(G.x,G.z,back+1.5);let want=back;for(let s=1.2;s<=back;s+=.3)if(camBlock(G.x+cx*s,G.z+cz*s)){want=Math.max(1,s-.5);break}
-    CAMX.bk=want<CAMX.bk?want:Math.min(want,CAMX.bk+dt*5);P.set(G.x+cx*CAMX.bk,up+Math.max(0,2.6-CAMX.bk)*.9,G.z+cz*CAMX.bk);if(camBlock(P.x,P.z)){P.x=G.x+cx*.6;P.z=G.z+cz*.6;P.y=Math.max(P.y,3.2)}
+    CAMX.bk=want<CAMX.bk?want:Math.min(want,CAMX.bk+dt*5);P.set(G.x+cx*CAMX.bk,up+Math.max(0,2.6-CAMX.bk)*.9,G.z+cz*CAMX.bk);if(camBlock(P.x,P.z)){P.x=G.x+cx*.6;P.z=G.z+cz*.6;P.y=Math.max(P.y,3.2*big)}
     const la=CAMX.back?-4.5:4.5,lk=Math.min(1,Math.abs(CAMX.oy)*1.5);L.set(G.x+fx*la*(1-lk),1.2,G.z+fz*la*(1-lk));
     const pr=Math.hypot(P.x,P.z);if(pr<12.5){P.x*=12.5/pr;P.z*=12.5/pr}}
   function camLook(dx,dy){CAMX.oy=Math.max(-Math.PI,Math.min(Math.PI,CAMX.oy-dx*.005));CAMX.op=Math.max(-.35,Math.min(.6,CAMX.op-dy*.003));CAMX.idle=0}
