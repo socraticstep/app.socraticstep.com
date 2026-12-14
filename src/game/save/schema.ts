@@ -93,7 +93,8 @@ export interface SaveData extends Partial<Record<SettingKey, number>> {
   log: Offence[];
   cond: Record<string, number>;
   en: number;
-  race: Record<string, { best: number; m: number }>;
+  /** Per race: best time, best medal, and the game day of the last finish with how many finishes that day. */
+  race: Record<string, { best: number; m: number; d?: number; n?: number }>;
   goals: string[];
   gx: Record<string, 1>;
   radio: number;
@@ -230,7 +231,17 @@ export function sanitizeSave(raw: unknown, cat: SaveCatalog, now: number = Date.
   if (isObj(s.race))
     for (const k of ['0', '1', '2']) {
       const r = s.race[k];
-      if (isObj(r)) o.race[k] = { best: clampNum(r.best, 0, 1e5, 0), m: int(r.m, 0, 3, 0) };
+      if (isObj(r)) {
+        const rec: { best: number; m: number; d?: number; n?: number } = {
+          best: clampNum(r.best, 0, 1e5, 0),
+          m: int(r.m, 0, 3, 0)
+        };
+        if (typeof r.d === 'number' && typeof r.n === 'number') {
+          rec.d = int(r.d, 0, 1e6, 0);
+          rec.n = int(r.n, 0, 1000, 0);
+        }
+        o.race[k] = rec;
+      }
     }
   if (isObj(s.gx)) for (const k of [...cat.goals, 'repair']) if (s.gx[k]) o.gx[k] = 1;
   for (const [k, n] of Object.entries(SETTING_RANGES) as Array<[SettingKey, number]>) {

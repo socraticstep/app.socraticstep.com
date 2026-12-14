@@ -17,6 +17,13 @@ type Game = {
     NPC: { kind?: string; off?: boolean; p: { x: number; z: number } }[];
     ppos: { x: number; z: number };
     v20: { LIFE: { wchk: number } };
+    v46: {
+      RACES: { x: number; z: number; par: number[]; pay: number[] }[];
+      V5: { race: null | { go: boolean; t: number; rv: { rv: null | { clock: number; fin: number } }[] } };
+      raceStart: (i: number) => string;
+      raceEnd: (R: unknown, T: number) => void;
+      raceStop: (why?: string) => void;
+    };
   };
 };
 const w = window as unknown as { __stacks?: { started: Promise<void>; game: () => Game | null } };
@@ -166,6 +173,38 @@ describe('game boot', () => {
       for (let i = 0; i < 3; i++) frames.loop?.();
       expect(st.debtAt).toBeUndefined();
       expect(life.overdue!()).toBeNull();
+      // v46: three rivals race you, places pay, and repeats the same day pay less.
+      const rc = game!.dbg.v46;
+      const R0 = rc.RACES[0]!;
+      G.x = R0.x;
+      G.z = R0.z;
+      expect(rc.raceStart(0)).toBe('ok');
+      const rivals = rc.V5.race!.rv;
+      expect(rivals.length).toBe(3);
+      for (let i = 0; i < 5; i++) frames.loop?.();
+      expect(rivals.every(n => n.rv && n.rv.clock === 0)).toBe(true);
+      rc.V5.race!.go = true;
+      for (let i = 0; i < 10; i++) frames.loop?.();
+      expect(rc.V5.race).toBeTruthy();
+      expect(rivals.every(n => n.rv && n.rv.clock > 0)).toBe(true);
+      const crA = st.cr as number;
+      rc.raceEnd(R0, R0.par[2]! - 1);
+      expect(rivals.every(n => n.rv === null)).toBe(true);
+      const won = (st.cr as number) - crA;
+      expect(won).toBe(
+        Math.round(120 * (lf.live as { race: number }).race) +
+          Math.round(R0.pay[2]! * (lf.live as { race: number }).race)
+      );
+      const rec = (st.race as unknown as Record<string, { n: number; m: number }>)['0']!;
+      expect(rec.n).toBe(1);
+      expect(rec.m).toBe(3);
+      G.x = R0.x;
+      G.z = R0.z;
+      expect(rc.raceStart(0)).toBe('ok');
+      const crB = st.cr as number;
+      rc.raceEnd(R0, R0.par[2]! - 1);
+      expect((st.cr as number) - crB).toBe(Math.round(120 * 0.6 * (lf.live as { race: number }).race));
+      expect((st.race as unknown as Record<string, { n: number }>)['0']!.n).toBe(2);
       for (let i = 0; i < 5; i++) frames.loop?.();
     } finally {
       console.error = orig;

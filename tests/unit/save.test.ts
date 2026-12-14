@@ -75,6 +75,19 @@ describe('sanitizeSave', () => {
     expect(sanitizeSave({ ...base, imp: '<x>', warnAt: -5 }, cat)!).toMatchObject({ imp: null });
   });
 
+  it('keeps the runs of each race for the day (v46)', () => {
+    const s = sanitizeSave(
+      {
+        ...base,
+        race: { '0': { best: 80.5, m: 2, d: 3, n: 2 }, '1': { best: 90, m: 1 }, '2': { best: 70, m: 9, d: -4, n: 'x' } }
+      },
+      cat
+    )!;
+    expect(s.race['0']).toEqual({ best: 80.5, m: 2, d: 3, n: 2 });
+    expect(s.race['1']).toEqual({ best: 90, m: 1 });
+    expect(s.race['2']).toEqual({ best: 70, m: 3 });
+  });
+
   it('gives a starter car when none is known', () => {
     expect(sanitizeSave({ ...base, cars: [], car: '' }, cat)!.cars).toEqual(['arc']);
   });

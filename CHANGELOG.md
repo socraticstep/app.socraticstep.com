@@ -2,6 +2,15 @@
 
 Player-visible changes and anything that affects running the game. Versions match `src/shared/version.js`.
 
+## v46
+
+Street races, third step of the audit.
+
+- Rival drivers. Three cars from the traffic line up beside and behind you at the start of a race, painted pink, teal and amber, and drive the course against you. Their pace is set from the course's medal times, so a gold medal time usually wins. They slow through turns, slow down behind you or any vehicle in their way and pull out to pass, and lose time when you knock them. After the race they go back to the traffic.
+- Finishing places. The race line shows your place as you drive, and the finish message gives your place out of four.
+- Pay by place. 1st pays 120 credits, 2nd 70, 3rd 40 and 4th nothing. The medal prizes (100, 180 and 300) still pay once, the first time you reach each medal, on top. A race you have already finished the same game day pays less each time: 60 percent of the place pay on the second finish, then 35, then 20. The count starts again the next game day. Replays used to pay a flat 20 credits for any medal and nothing without one.
+- The race screen lists the rivals, pay by place and how many times you have finished that race today.
+
 ## v45
 
 The police, second step of the audit.

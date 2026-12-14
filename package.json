@@ -1,6 +1,6 @@
 {
   "name": "app.socraticstep.com",
-  "version": "45.0.0",
+  "version": "46.0.0",
   "description": "Stacks City: a 3D open-world city with a course library inside, built with Three.js",
   "private": true,
   "type": "module",

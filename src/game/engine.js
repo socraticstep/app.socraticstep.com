@@ -6,6 +6,7 @@
 import { Sharpness } from './core/sharpness';
 import { FINES, fineAmount, mayFine, recordFine, decayPoints } from './rules/offences';
 import { playMinute, advancePlay, daysDue, minutesUntil, timeLeft, payDebt, settleNegative, owes } from './rules/life';
+import { PLACE_PAY, REPEAT, RIVALS, makeCourse, ordinal, posAt, racePay, rivalTimes, runsToday } from './rules/races';
 import { IMPOUND_FEE, WARRANT_GRACE, canRespray, holdCar, impounded, newPaint, payImpound, resprayCost, trackDebt, warrant, warrantIn } from './rules/police';
 import { sanitizeSave, parseSave, envelope as saveEnvelope, saveCode as toSaveCode } from './save/schema';
 {
@@ -1473,7 +1474,7 @@ async function buildExterior(THREE,{renderer,low}){
   function sparkStep(dt){let any=0;SPRK.forEach((s,i)=>{if(s.t<=0)return;s.t-=dt;any=1;if(s.t<=0){SPRK.I.setMatrixAt(i,ZERO0);return}s.vy-=9.8*dt;s.x+=s.vx*dt;s.y=Math.max(.03,s.y+s.vy*dt);s.z+=s.vz*dt;
       m4.makeTranslation(s.x,s.y,s.z);SPRK.I.setMatrixAt(i,m4)});if(any||SPRK.was)SPRK.I.instanceMatrix.needsUpdate=true;SPRK.was=any}
   /* a knock: the vehicle stops, slides and spins with what it was hit with, then rolls back into its lane */
-  function vKnock(n,dvx,dvz,cx,cz){if(n.bus)return;if(n.ch){n.p.x+=dvx*.12;n.p.z+=dvz*.12;n.v=(n.v||0)*.5;return}
+  function vKnock(n,dvx,dvz,cx,cz){if(n.bus)return;if(n.rv){n.rv.rate*=.35;n.rv.hit=1.2;return}if(n.ch){n.p.x+=dvx*.12;n.p.z+=dvz*.12;n.v=(n.v||0)*.5;return}
     n.kvx+=dvx+n.fx*n.spd*.8;n.kvz+=dvz+n.fz*n.spd*.8;n.spd=0;const on=(cx-n.p.x)*n.fx+(cz-n.p.z)*n.fz;n.kav=Math.max(-3,Math.min(3,n.kav+on*(n.fz*dvx-n.fx*dvz)*.5));
     const dv=Math.hypot(dvx,dvz);n.kt=Math.max(n.kt,1.2+Math.min(1.6,dv*.18));n.hold=Math.max(n.hold,2.5);rollKick(n,dvx,dvz)}
   /* a spatial grid of every vehicle, rebuilt each frame, for following and knocks */
@@ -2968,7 +2969,7 @@ async function buildExterior(THREE,{renderer,low}){
     if((n.ck+=dt)>1.5){if(!n.back&&n.mode==="chase"&&vt>2&&n.rev<=0&&Math.hypot(p.x-n.cx,p.z-n.cz)<3&&Math.hypot(ppos.x-p.x,ppos.z-p.z)>10){n.rev=1.1;n.sk=(n.sk||0)+1}else if(Math.hypot(p.x-n.cx,p.z-n.cz)>6)n.sk=0;n.ck=0;n.cx=p.x;n.cz=p.z}
     clampB(p);q4.setFromAxisAngle(Y,n.ry);m4.compose(_v.set(p.x,0,p.z),q4,n.sc||one);n.y=0;vPut(n,m4,true);
     n.col.x=p.x;n.col.z=p.z;n.col.co=Math.cos(n.ry);n.col.si=Math.sin(n.ry);n.spd=Math.max(0,n.v)}
-  CHU.f=unitStep;
+  CHU.f=(n,dt)=>n.rv?rivalStep(n,dt):unitStep(n,dt);
   function clearBlock(){const B=v4CH.block;if(B&&B.n&&B.n.mode==='block')B.n.mode='chase';v4CH.block=null;v4CH.spike=null;SPK.visible=false}
   function blockStep(now){const B=v4CH.block;if(B&&(now>B.t||Math.hypot(B.x-ppos.x,B.z-ppos.z)>320))clearBlock();
     if(v4CH.block||now<v4CH.nb||G.walk||Math.abs(G.vf)<6)return;v4CH.nb=now+20;const sp=Math.hypot(G.vx,G.vz)||1,fx=G.vx/sp,fz=G.vz/sp;let j=null,bd=1e9;
@@ -3143,14 +3144,14 @@ async function buildExterior(THREE,{renderer,low}){
     const P=path.map(j=>RG[j]),cps=[];let L=0,since=0;
     for(let j=1;j<P.length;j++){const d=Math.hypot(P[j].x-P[j-1].x,P[j].z-P[j-1].z);L+=d;since+=d;const last=j===P.length-1;let turn=0;
       if(!last){const a=Math.atan2(P[j].z-P[j-1].z,P[j].x-P[j-1].x),b=Math.atan2(P[j+1].z-P[j].z,P[j+1].x-P[j].x);turn=Math.abs(Math.atan2(Math.sin(b-a),Math.cos(b-a)))}
-      if(last||(turn>.5&&since>=45)||since>=170){cps.push({x:P[j].x,z:P[j].z});since=0}}
-    const s=P[0],f=cps[0];return{i,n:R.n,x:s.x,z:s.z,h:Math.atan2(-(f.z-s.z),f.x-s.x),cps,L:Math.round(L),par:[Math.round(L/13),Math.round(L/17),Math.round(L/21)],pay:[100,180,300]}}
+      if(last||(turn>.5&&since>=45)||since>=170){cps.push({x:P[j].x,z:P[j].z,s:L});since=0}}
+    const s=P[0],f=cps[0];return{i,n:R.n,x:s.x,z:s.z,h:Math.atan2(-(f.z-s.z),f.x-s.x),cps,P:P.map(q=>({x:q.x,z:q.z})),Lx:L,L:Math.round(L),par:[Math.round(L/13),Math.round(L/17),Math.round(L/21)],pay:[100,180,300]}}
   const RACES=RDEF.map(buildRace).filter(Boolean);
   const raceRings=RACES.map(()=>({r:mkRing('#e64d8a',4.4,5.4),b:mkBeam('#e64d8a',1.2,40)})),cRing=mkRing('#ff4f8a',5.6,7),cBeam=mkBeam('#ff4f8a',2,70);
   const raceAt=(x,z)=>RACES.find(r=>Math.hypot(r.x-x,r.z-z)<9);
   function raceStart(i){const R=RACES[i];if(!R)return'bad';if(G.walk)return'car';if(v4CH.on||LIFE.pull)return'police';if(V5.race)return'busy';if(Math.hypot(G.x-R.x,G.z-R.z)>40)return'far';
-    G.x=R.x;G.z=R.z;G.h=R.h;G.cy=R.h;G.vx=G.vz=G.vf=G.steer=0;LIFE.route=null;V5.race={i,cp:0,cd:3.2,t:0,go:false};V5.lastCd=4;return'ok'}
-  function raceStop(why){if(!V5.race)return;V5.race=null;cRing.visible=cBeam.visible=false;if(why)flash=why}
+    G.x=R.x;G.z=R.z;G.h=R.h;G.cy=R.h;G.vx=G.vz=G.vf=G.steer=0;LIFE.route=null;V5.race={i,cp:0,cd:3.2,t:0,go:false,rv:rivalsIn(R)};V5.lastCd=4;return'ok'}
+  function raceStop(why){if(!V5.race)return;rivalsOut(V5.race);V5.race=null;cRing.visible=cBeam.visible=false;if(why)flash=why}
   const fmtT=s=>Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0');
   function raceStep(dt){const r=V5.race,show=STATS.started&&G.on&&!INSIDE.on;raceRings.forEach((o,k)=>{const v=show&&!r;o.r.visible=o.b.visible=v;if(v){o.r.position.set(RACES[k].x,.1,RACES[k].z);o.b.position.set(RACES[k].x,20,RACES[k].z);o.r.material.opacity=.5+.25*Math.sin(performance.now()/300)}});
     if(!r){cRing.visible=cBeam.visible=false;return}const R=RACES[r.i];
@@ -3160,9 +3161,44 @@ async function buildExterior(THREE,{renderer,low}){
     const c=R.cps[r.cp];cRing.visible=cBeam.visible=true;cRing.position.set(c.x,.12,c.z);cBeam.position.set(c.x,35,c.z);cRing.material.opacity=.6+.3*Math.sin(performance.now()/160);
     if(!r.go)return;const d=Math.hypot(ppos.x-c.x,ppos.z-c.z);if(d>700)return raceStop('Race abandoned: you went too far off the course');if(r.t>R.par[0]*3)return raceStop('Race abandoned: out of time');
     if(d<12){r.cp++;beep(720,1040,.12);if(r.cp>=R.cps.length)raceEnd(R,r.t)}}
-  function raceEnd(R,T){const m=T<=R.par[2]?3:T<=R.par[1]?2:T<=R.par[0]?1:0;STATS.race=STATS.race||{};const old=STATS.race[R.i]||{best:0,m:0};const best=!old.best||T<old.best;
-    let pay=0;if(m>old.m)pay=R.pay[m-1];else if(m)pay=20;pay=Math.round(pay*LIVE.race);cev('race',{r:R.i,m,t:Math.round(T*10)/10});STATS.race[R.i]={best:best?Math.round(T*10)/10:old.best,m:Math.max(m,old.m)};STATS.cr+=ecoI('race',pay);if(m)gMark('race');saveStats();if((best||m>old.m)&&CLOUDH.race)try{CLOUDH.race(R.i,STATS.race[R.i].best,STATS.race[R.i].m)}catch(e){}V5.race=null;cRing.visible=cBeam.visible=false;
-    flash=`Finished ${R.n} in ${fmtT(T)}. ${m?['Bronze','Silver','Gold'][m-1]+' medal'+(pay?': +'+pay+' credits':''):'No medal this time'}${best?'. New best time':''}`}
+  function raceEnd(R,T){const r=V5.race,m=T<=R.par[2]?3:T<=R.par[1]?2:T<=R.par[0]?1:0;STATS.race=STATS.race||{};const old=STATS.race[R.i]||{best:0,m:0};const best=!old.best||T<old.best;
+    const field=r&&r.rv?r.rv.length+1:1,place=field>1?1+r.rv.filter(n=>n.rv&&n.rv.fin).length:1,day=Math.floor(gmin()/1440),runs=runsToday(old,day);
+    const pay=field>1?racePay({place,medal:m,oldMedal:old.m||0,medalPay:R.pay,runs,live:LIVE.race}):racePay({place:1,medal:m,oldMedal:old.m||0,medalPay:R.pay,runs,live:LIVE.race});
+    cev('race',{r:R.i,m,t:Math.round(T*10)/10,p:place,n:field});STATS.race[R.i]={best:best?Math.round(T*10)/10:old.best,m:Math.max(m,old.m||0),d:day,n:runs+1};STATS.cr+=ecoI('race',pay.total);if(m||place===1&&field>1)gMark('race');saveStats();if((best||m>old.m)&&CLOUDH.race)try{CLOUDH.race(R.i,STATS.race[R.i].best,STATS.race[R.i].m)}catch(e){}
+    if(r)rivalsOut(r);V5.race=null;cRing.visible=cBeam.visible=false;V5.lastRace={place,field,pay,m,runs,T};
+    const bits=[`Finished ${R.n} in ${fmtT(T)}`+(field>1?`, ${ordinal(place)} of ${field}`:'')+(pay.place?`: +${pay.place} credits`:'')];
+    if(pay.medal)bits.push(`${['Bronze','Silver','Gold'][m-1]} medal: +${pay.medal} credits`);else if(m)bits.push(`${['Bronze','Silver','Gold'][m-1]} time`);
+    if(best)bits.push('New best time');if(runs>=1&&pay.place)bits.push('Races repeated today pay less');flash=bits.join('. ')}
+  /* rival racers: three traffic cars drive the course against you, then go back to traffic */
+  const RIVC=['#e64d8a','#2fb6c9','#f0a020'],RVOK=new Set(['sport','hatch','sedan','lux','suv','taxi']);
+  function rivalsIn(R){const out=[],times=rivalTimes(R.par,Math.random),grid=[[0,2.7],[0,-2.7],[10,0]];
+    const pool=NPC.filter(n=>!n.off&&!n.ch&&!n.bus&&!n.kind&&!n.nt&&!n.y&&!n.wr&&!n.wk&&!n.tip&&n.T&&RVOK.has(n.T.id)&&n.p);
+    pool.sort((a,b)=>(a.T.id==='sport'?0:1)-(b.T.id==='sport'?0:1)||(seenBy(a.p.x,a.p.z)?1:0)-(seenBy(b.p.x,b.p.z)?1:0));
+    const fx=Math.cos(R.h),fz=-Math.sin(R.h);
+    for(let k=0;k<Math.min(RIVALS,pool.length);k++){const n=pool[k],[gap,lat]=grid[k],P=gap?[{x:R.x-fx*gap,z:R.z-fz*gap},...R.P]:R.P,T=times[k]*(R.Lx+gap)/R.Lx;
+      n.ch=1;n.back=0;n.rev=0;n.path=null;n.mode='race';n.v=0;n.kx=n.kz=n.ka=n.kvx=n.kvz=n.kav=n.kt=0;n.y=0;n.col.y=0;n.hold=0;
+      n.c0=new THREE.Color();vGetPaint(n,n.c0);vPaint(n,new THREE.Color(RIVC[k]));
+      n.rv={k,c:makeCourse(P,T),gap,clock:0,rate:1,lat,want:lat,blk:0,hit:0,fin:0,s:0};rivalPut(n,0);out.push(n)}
+    return out}
+  function rivalsOut(r){for(const n of r.rv||[]){if(!n.rv)continue;n.fx=Math.cos(n.ry);n.fz=-Math.sin(n.ry);vSnap(n);n.ch=0;n.rv=null;n.mode=undefined;n.v=0;n.spd=0;n.hold=2;n.rt=20+Math.random()*60;if(n.c0)vPaint(n,n.c0);n.c0=null}r.rv=[]}
+  function rivalPos(n,t){const c=n.rv.c,a=posAt(c,Math.max(0,t-.6)),b=posAt(c,Math.min(c.T,t+.6)),p=posAt(c,t);let dx=b.x-a.x,dz=b.z-a.z;const l=Math.hypot(dx,dz);
+    if(l>.01){dx/=l;dz/=l}else{dx=Math.cos(n.ry||0);dz=-Math.sin(n.ry||0)}return{x:p.x-dz*n.rv.lat,z:p.z+dx*n.rv.lat,dx,dz,s:p.s,done:p.done}}
+  function rivalPut(n,dt){const q=rivalPos(n,n.rv.clock),ox=n.p.x,oz=n.p.z;n.p.x=q.x;n.p.z=q.z;n.ry=Math.atan2(-q.dz,q.dx);n.fx=q.dx;n.fz=q.dz;n.rv.s=q.s;
+    n.v=dt>0?Math.min(60,Math.hypot(q.x-ox,q.z-oz)/dt):0;n.spd=n.v;clampB(n.p);
+    q4.setFromAxisAngle(Y,n.ry);m4.compose(_v.set(n.p.x,0,n.p.z),q4,n.sc||one);vPut(n,m4,false);n.col.x=n.p.x;n.col.z=n.p.z;n.col.co=Math.cos(n.ry);n.col.si=Math.sin(n.ry);return q}
+  function rivalStep(n,dt){const r=V5.race,v=n.rv;if(!r||!r.rv||!r.rv.includes(n)){rivalsOut({rv:[n]});return}
+    if(!r.go){rivalPut(n,0);n.v=n.spd=0;return}
+    /* anything just ahead in its path: you, another rival or traffic. It slows, then pulls out to pass */
+    const fx=n.fx,fz=n.fz;let ahead=99,who=0;const look=(x,z,w)=>{const dx=x-n.p.x,dz=z-n.p.z,al=dx*fx+dz*fz,la=Math.abs(dx*fz-dz*fx);if(al>.5&&al<11&&la<2.3&&al<ahead){ahead=al;who=w}};
+    if(!G.walk)look(G.x,G.z,1);vNear(n.p.x,n.p.z,m=>{if(m!==n&&!m.off&&Math.abs(m.y||0)<1.5)look(m.p.x,m.p.z,2)});
+    if(v.hit>0)v.hit-=dt;const want=v.fin?.55:v.hit>0?.3:ahead<5?0:ahead<11?.35+.06*(ahead-5):1;v.rate+=(want-v.rate)*Math.min(1,dt*(want<v.rate?5:1.6));
+    if(ahead<11){v.blk+=dt;if(v.blk>.9){v.want=v.lat>=0?-2.7:2.7;v.blk=0}}else v.blk=Math.max(0,v.blk-dt);
+    const lv=v.want-v.lat;v.lat+=Math.sign(lv)*Math.min(Math.abs(lv),2.2*dt);
+    v.clock+=dt*v.rate;if(v.clock>=v.c.T){if(!v.fin){v.fin=r.t||1;beep(330,330,.08)}v.clock-=v.c.T-(v.gap?v.c.t[1]:0)}
+    rivalPut(n,dt)}
+  /* how far round the course you and each rival are, for your live place */
+  function racePlace(r,R){if(!r||!r.rv||!r.rv.length)return null;const c=R.cps[Math.min(r.cp,R.cps.length-1)],me=r.cp>=R.cps.length?1e9:c.s-Math.hypot(ppos.x-c.x,ppos.z-c.z);
+    let pl=1;for(const n of r.rv){if(!n.rv)continue;const s=n.rv.fin?1e9+1:n.rv.s-n.rv.gap;if(s>me)pl++}return{pl,nf:r.rv.length+1}}
   /* horn */
   function hornSnd(){const C=SND.ctx;if(!C||STATS.snd===0)return;try{const t=C.currentTime,g=C.createGain(),lp=C.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1700;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.13,t+.02);g.gain.setValueAtTime(.13,t+.34);g.gain.linearRampToValueAtTime(0,t+.42);lp.connect(g);g.connect(AUD.on?AUD.fx:C.destination);
     for(const f of[392,494]){const o=C.createOscillator();o.type='square';o.frequency.value=f;o.connect(lp);o.start(t);o.stop(t+.45)}}catch(e){}}
@@ -3316,8 +3352,8 @@ async function buildExterior(THREE,{renderer,low}){
   function v5place(px,pz){if(!G.walk&&!V5.race){const r=raceAt(px,pz);if(r)return{k:'race',n:r.n,i:r.i}}if(G.walk){const f=foodAt(px,pz);if(f)return f}return null}
   function v5out(){const r=V5.race,R=r&&RACES[r.i],c=R&&R.cps[Math.min(r.cp,R.cps.length-1)];
     return{cond:Math.round(condOf()),en:Math.round(STATS.en??100),hl:STATS.hl|0,radio:STNS[STATS.radio|0].n,goal:STATS.started?goalNext():null,
-      race:r?{n:R.n,cp:r.cp,of:R.cps.length,t:r.t,cd:r.go?0:Math.max(0,Math.ceil(r.cd)),d:Math.round(Math.hypot(c.x-ppos.x,c.z-ppos.z)),b:Math.atan2(c.z-ppos.z,c.x-ppos.x),x:c.x,z:c.z,par:R.par}:null}}
-  const raceInfo=()=>RACES.map(R=>({i:R.i,n:R.n,x:R.x,z:R.z,L:R.L,par:R.par,pay:R.pay,cps:R.cps.length,best:(STATS.race&&STATS.race[R.i]||{}).best||0,m:(STATS.race&&STATS.race[R.i]||{}).m||0}));
+      race:r?{...(racePlace(r,R)||{}),n:R.n,cp:r.cp,of:R.cps.length,t:r.t,cd:r.go?0:Math.max(0,Math.ceil(r.cd)),d:Math.round(Math.hypot(c.x-ppos.x,c.z-ppos.z)),b:Math.atan2(c.z-ppos.z,c.x-ppos.x),x:c.x,z:c.z,par:R.par}:null}}
+  const raceInfo=()=>RACES.map(R=>{const rec=STATS.race&&STATS.race[R.i]||{};return{i:R.i,n:R.n,x:R.x,z:R.z,L:R.L,par:R.par,pay:R.pay,cps:R.cps.length,best:rec.best||0,m:rec.m||0,today:runsToday(rec,Math.floor(gmin()/1440)),place:[...PLACE_PAY],repeat:[...REPEAT],rivals:RIVALS}});
   /* v17: camera and light controls. Views by car: close, far, front (roof), street cameras. Drag to look around, Z to look back. */
   const CAMX={lowDef:low,oy:0,op:0,idle:9,back:0,bk:6.4,sc:null,scT:0,bon:null,bonFor:null,occT:0};
   const CDM=[.78,1,1.3],CHM=[.7,1,1.4],CFV=[-6,0,10],BRI=[.75,.88,1,1.15,1.3];
@@ -3453,7 +3489,7 @@ async function buildExterior(THREE,{renderer,low}){
   return{scene,cam,update,refl:()=>{try{RFL.draw()}catch(e){RFL.off=true;console.warn('Wet road reflections turned off:',e&&e.message)}},game:{begin,end,tick,reset,cam:()=>{if(G.walk)G.fp=!G.fp;else{G.cm=((G.cm|0)+1)%4;CAMX.sc=null;CAMX.oy=CAMX.op=0}return G.walk?(G.fp?'first person':'over the shoulder'):['close chase','far chase','front view','street cameras'][G.cm]},lookBack:v=>{CAMX.back=v?1:0},camx:CAMX,lampMode:()=>lampMode,map,G,walk:toggleWalk,look,travel:(x,z)=>{if(impounded(STATS,STATS.car))return'impound';travel(x,z);return'ok'},visit,visited:VIS,hubs:HUBS,
     clock:CLK,setClock,setSpeed:s=>{CLK.sp=s},setWeather,setTraffic:f=>{trafF=f;return setTraffic(f)},setCrowd,signals:o=>{sigOn=o},transit:(m,b,mt=true)=>{mgOn=m;busOn=b;mtOn=mt;setTraffic(trafF)},lamps:m=>{lampMode=m;lightAt(CLK.h)},
     life:{live:LIVE,ecoFlush,credits:()=>STATS.cr|0,where:()=>{const x=ppos.x,z=ppos.z;let pl='',bd=3600;for(const q of map.places){const d=(q[1]-x)**2+(q[2]-z)**2;if(d<bd){bd=d;pl=q[0]}}return{x,z,m:INSIDE.on?'inside':G.ride?String(G.ride.k||'maglev'):G.walk?'walk':'drive',car:STATS.car,place:pl}},gift:n=>{n=Math.round(+n||0);if(!(n>0)||!STATS.started)return false;STATS.cr+=ecoI('gift',n);saveStats();return true},cloud:{H:CLOUDH,out:cloudOut,in:cloudIn,raceBests},CHARS,LOOKS,PICKS:RBPICK,VEH,HOMES,DEAL,HQ,LIMIT,CAMS,newGame,applyAll,buyCar,sellCar,setCar,buyHome,rentHome,moveIn,endRent,sleep,hqPay,respray,resprayCheck,resprayCost:()=>resprayCost(v4CH.heat),IMPOUND_FEE,overdue:()=>{if(!owes(STATS))return null;const m=warrantIn(STATS,gmin());return m?later(gmin()+m):'now'},owned,homeOf,vehOf,chOf,route:(x,z,n)=>{LIFE.route=x==null?null:{x,z,n}},susp:()=>susp()?later(STATS.susp):null,wanted:()=>v4CH.on?v4CH.heat:0,enter:intEnter,leave:intLeave,nap:napHour,studyHome,preview,sndInit,beep,aui:audUi,audApply,units:()=>v4CH.u.filter(n=>!n.back&&!n.off).map(n=>n.p),slotInfo,useSlot,pickSlot,saveTo,delSlot,exportSave,saveCode,importSave,slot:()=>SLOT,chase:v4CH,int:INT,home:()=>LIFE.home,save:saveStats,applyCar,cond:condOf,repairCost,repair:repairCar,tow:towCar,eat,FOOD,races:raceInfo,raceStart,raceStop,horn,lights:setLights,radio:setRadio,stations:STNS.map(s=>s.n),goals:goalList,gMark},
-    event:cityEvent,watch,takeover,callCar,ride:rideStart,rideToggle,metroFirst:i=>{const S=MNET[i]&&MNET[i].ST[0],T=S&&S.T[0];return T?{n:S.n,x:T.x,z:T.z}:null},mtEta,busFirst:i=>{const s=BUSL[i]&&BUSL[i].S[0];return s?{n:s.n,x:s.B.T.x,z:s.B.T.z}:null},busEta,jobStart,jobStop,study,stats:STATS,hhmm,roles:ROLE,census,find:ro=>{const i=findRole(ro);if(i>=0)watch(i);return i},dbg:{v28:{PN,PE,PS,PX,PG,PSIG,RDS,AG,crossRoad,pRoute,pSeg,go:(i,x,z)=>go(AG[i],x,z),sigPh,redLeft,SJ,sgT:()=>sgT,NPC,ROLE},v26:{MNET,MSTA,MTR,MXS,MZ,MCR,MBD,MI,mtEta,mtP,metroD,mtOn:()=>mtOn},v25:{BUSL,BSTOP,BSV,busEta},v24:{RFL,GLW,WX,ENVB},v22:{det:DET,str:STR,trees:()=>TREES&&{n:TREES.n,cnt:TREES.cnt,st:TREES.st,kinds:TREES.kinds}},v21:{DMG:()=>DMG,npcHurt,heroKB:()=>heroKB(),DEB,PUF,wreck},v20:{TG,TL,TY,VT,VF:()=>!!VF,vRelocate,SPRK,LIFE,hero:()=>({body:curBody,heroM,hw:heroCol.hw,CO:[...CO],spin:G.spin,slip:G.slip,vis:hero.body.children.filter(c=>c.visible).length})},v19:{TXS,PLN,SHIPS,FER,XC,FLY,TUN,BUSL,FARE,yAt,BOARD,stationAt},v17:{renderer,chaseStart,chaseEnd,IX,IZ,CAMX,carCam,colAt,COL,RIV,INT,INSIDE,sun,hemi,lightAt,intStep,BRI,camBlock,bonnet,STATS},RG,gather,nearL:()=>near,hit,hN,W,ppos,AG,SIG,PN,PE,SPOT,SEAT,STALL,NPC,TRAINS,BOARD,WX,EVT,SITES,CARTS,BUSK,POSTS,FIRE,PARKW,FOC}}}}
+    event:cityEvent,watch,takeover,callCar,ride:rideStart,rideToggle,metroFirst:i=>{const S=MNET[i]&&MNET[i].ST[0],T=S&&S.T[0];return T?{n:S.n,x:T.x,z:T.z}:null},mtEta,busFirst:i=>{const s=BUSL[i]&&BUSL[i].S[0];return s?{n:s.n,x:s.B.T.x,z:s.B.T.z}:null},busEta,jobStart,jobStop,study,stats:STATS,hhmm,roles:ROLE,census,find:ro=>{const i=findRole(ro);if(i>=0)watch(i);return i},dbg:{v46:{RACES,V5,raceStart,raceEnd,raceStop},v28:{PN,PE,PS,PX,PG,PSIG,RDS,AG,crossRoad,pRoute,pSeg,go:(i,x,z)=>go(AG[i],x,z),sigPh,redLeft,SJ,sgT:()=>sgT,NPC,ROLE},v26:{MNET,MSTA,MTR,MXS,MZ,MCR,MBD,MI,mtEta,mtP,metroD,mtOn:()=>mtOn},v25:{BUSL,BSTOP,BSV,busEta},v24:{RFL,GLW,WX,ENVB},v22:{det:DET,str:STR,trees:()=>TREES&&{n:TREES.n,cnt:TREES.cnt,st:TREES.st,kinds:TREES.kinds}},v21:{DMG:()=>DMG,npcHurt,heroKB:()=>heroKB(),DEB,PUF,wreck},v20:{TG,TL,TY,VT,VF:()=>!!VF,vRelocate,SPRK,LIFE,hero:()=>({body:curBody,heroM,hw:heroCol.hw,CO:[...CO],spin:G.spin,slip:G.slip,vis:hero.body.children.filter(c=>c.visible).length})},v19:{TXS,PLN,SHIPS,FER,XC,FLY,TUN,BUSL,FARE,yAt,BOARD,stationAt},v17:{renderer,chaseStart,chaseEnd,IX,IZ,CAMX,carCam,colAt,COL,RIV,INT,INSIDE,sun,hemi,lightAt,intStep,BRI,camBlock,bonnet,STATS},RG,gather,nearL:()=>near,hit,hN,W,ppos,AG,SIG,PN,PE,SPOT,SEAT,STALL,NPC,TRAINS,BOARD,WX,EVT,SITES,CARTS,BUSK,POSTS,FIRE,PARKW,FOC}}}}
 
 
 let GM_REF=null;
@@ -4290,7 +4326,7 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
     const P2=t.watch||t.person,ck=P2?(t.watch?'w':'p')+P2.i+P2.a:t.ride||'';
     if(ck!==lastCard){lastCard=ck;const pc=$('pcard');if(P2){pc.hidden=false;$('pcr').textContent=P2.r;$('pcn').textContent=P2.n;$('pca').textContent=P2.a;$('pcq').textContent=coarse?'Become them':'Become them (Q)';$('pcf').hidden=!!t.watch;$('pcnx').hidden=$('pcx').hidden=!t.watch}
       else if(t.ride){pc.hidden=false;$('pcr').textContent=t.rideK||'Maglev';$('pcn').textContent=t.ride.startsWith('Riding')?'On board':'Waiting';$('pca').textContent=t.ride;$('pcq').hidden=$('pcf').hidden=$('pcnx').hidden=$('pcx').hidden=true}else pc.hidden=true;if(P2)$('pcq').hidden=false}
-    if(!t.route&&curRoute)curRoute=null;const V5=t.v5||{},ob=(V5.race?{t:'Race checkpoint '+(V5.race.cp+1)+' of '+V5.race.of,d:V5.race.d,b:V5.race.b}:null)||t.job||(t.route?{t:'Go to '+t.route.n,d:t.route.d,b:t.route.b}:null)||(t.inside||t.watch?null:V5.goal);const oj=ob?ob.t+'|'+(ob.d==null?'':Math.round(ob.d/10)):'';if(oj!==lastObj){lastObj=oj;$('dobj').hidden=!ob;$('darr').hidden=!ob||ob.d==null;if(ob){$('dobjt').textContent=ob.t;$('dobjd').textContent=ob.d==null?'':ob.d<1000?ob.d+' m away':(ob.d/1000).toFixed(1)+' km away'}}
+    if(!t.route&&curRoute)curRoute=null;const V5=t.v5||{},ob=(V5.race?{t:'Race checkpoint '+(V5.race.cp+1)+' of '+V5.race.of+(V5.race.pl?' · Place '+V5.race.pl+' of '+V5.race.nf:''),d:V5.race.d,b:V5.race.b}:null)||t.job||(t.route?{t:'Go to '+t.route.n,d:t.route.d,b:t.route.b}:null)||(t.inside||t.watch?null:V5.goal);const oj=ob?ob.t+'|'+(ob.d==null?'':Math.round(ob.d/10)):'';if(oj!==lastObj){lastObj=oj;$('dobj').hidden=!ob;$('darr').hidden=!ob||ob.d==null;if(ob){$('dobjt').textContent=ob.t;$('dobjd').textContent=ob.d==null?'':ob.d<1000?ob.d+' m away':(ob.d/1000).toFixed(1)+' km away'}}
     if(ob&&ob.d!=null)$('darr').style.transform=`rotate(${ob.b+t.h}rad)`;
     lifeHUD(t);if((mapI++&1)===0)drawMap(t)}
   /* ---------- the game around you: menu, garage, homes, character, licence, title screen ---------- */
@@ -4663,8 +4699,10 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
     for(const k of['snack','drink']){const f=LF.FOOD[k],dr=/^(Coffee|Tea|Fresh juice|Lemonade)$/.test(p.item),n=k==='snack'?(dr||p.item==='Snacks'?'A snack':p.item):(dr?p.item:'Bottled water');
       b.append(row(k==='snack'?'#e8b62e':'#21c37a',n,`${f.c} credits · +${f.e} energy`,[btn('Buy',()=>{const r=LF.eat(k);flashTip(r==='cash'?'You do not have enough credits.':'Tasty. Energy is now '+r+'.');reApp()},'pri',ST.cr<f.c||en>=100)]))}})}
   function renderRace(i){const R=LF.races()[i];if(!R)return;openApp(R.n,`Street race · ${(R.L/1000).toFixed(1)} km · ${R.cps} checkpoints`,b=>{
-    b.append(note('Drive through each pink ring in order and come back to the start. Speed limits and red lights are not fined during a race, but crashes still damage your car.'));
-    for(let m=3;m>=1;m--)b.append(row(['','#b08d57','#b8bcc2','#e8b62e'][m],MED[m],`Under ${fT(R.par[m-1])} · ${R.m>=m?'won':fmtCr(R.pay[m-1])+' the first time'}`,[]));
+    b.append(note(`Drive through each pink ring in order and come back to the start, against ${R.rivals} rival drivers in pink, teal and amber cars. Speed limits and red lights are not fined during a race, but crashes still damage your car.`));
+    b.append(row('#e64d8a','Pay by place',`1st ${fmtCr(R.place[0])}, 2nd ${fmtCr(R.place[1])}, 3rd ${fmtCr(R.place[2])}, 4th nothing`,[]));
+    for(let m=3;m>=1;m--)b.append(row(['','#b08d57','#b8bcc2','#e8b62e'][m],MED[m],`Under ${fT(R.par[m-1])} · ${R.m>=m?'won':'+'+fmtCr(R.pay[m-1])+' the first time'}`,[]));
+    b.append(note(R.today?`You have finished this race ${R.today===1?'once':R.today+' times'} today, so places pay ${Math.round(R.repeat[Math.min(R.today,R.repeat.length-1)]*100)}% next time. The count starts again tomorrow.`:'Places pay in full on your first finish of the day, then less each time you repeat this race the same day.'));
     b.append(note(R.best?`Your best: ${fT(R.best)} (${MED[R.m]}).`:'You have not raced here yet.'));b.append(boardUI(i));
     b.append(el('div',{className:'bt'},btn('Start the race',()=>{const r=LF.raceStart(i);if(r==='ok'){closeApp();flashTip('Get ready. Go on green.')}else flashTip(r==='car'?'You need to be in your car.':r==='police'?'Not while the police want you.':'Drive to the start first.')},'pri'),btn('Not now',closeApp)))})}
   /* v34: every control in one place */
