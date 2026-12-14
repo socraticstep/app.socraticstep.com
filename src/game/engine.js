@@ -1909,13 +1909,15 @@ async function buildExterior(THREE,{renderer,low}){
       else if(e&&e[0]===2){const X=e[1],su=PS[u].s,sv=PS[v].s,k=X.hw+.55,nx=X.tz,nz=-X.tx,cx=X.x+X.tx*(PN[X.n].ty==='J'?jt:0),cz=X.z+X.tz*(PN[X.n].ty==='J'?jt:0);
         put(cx+nx*su*k,cz+nz*su*k);out.push(cx+nx*sv*k,cz+nz*sv*k);xo[(out.length>>1)-1]=X;const q=sPos(v,dw,jt);put(q[0],q[1])}
       else{const q=sPos(v,dw,jt);put(q[0],q[1])}u=v}
-    out.push(tx,tz);return true}
+    {const L=out.length;legX(out[L-2],out[L-1],tx,tz,out,xo)}out.push(tx,tz);return true}
   /* a pavement leg that runs over a lane (where the library lane cuts across a street corner, or out to a spot in the road) becomes a crossing too */
   function legX(ax,az,bx,bz,out,xo){const L=Math.hypot(bx-ax,bz-az);if(L<.3||!crossRoad(ax,az,bx,bz,.15))return;
-    for(const r of RDS){if(ssd(ax,az,bx,bz,r)>=r[4]-.15)continue;const n=Math.ceil(L/.25),k=r[4]+.5;let t0=-1,t1=-1;for(let i=0;i<=n;i++){const t=i/n,x=ax+(bx-ax)*t,z=az+(bz-az)*t;if(segD(x,z,r)<k){if(t0<0)t0=t;t1=t}}if(t0<0)continue;
-      const ex=ax+(bx-ax)*t0,ez=az+(bz-az)*t0,fx=ax+(bx-ax)*t1,fz=az+(bz-az)*t1,key=RDS.indexOf(r)+':'+Math.round((ex+fx)/4)+','+Math.round((ez+fz)/4);let X=PXT.get(key);
+    /* every lane this leg runs over, in the order the walker meets them (a leg can cross two), each one its own crossing */
+    const hits=[];for(const r of RDS){if(ssd(ax,az,bx,bz,r)>=r[4]-.15)continue;const n=Math.ceil(L/.25),k=r[4]+.5;let t0=-1,t1=-1;for(let i=0;i<=n;i++){const t=i/n,x=ax+(bx-ax)*t,z=az+(bz-az)*t;if(segD(x,z,r)<k){if(t0<0)t0=t;t1=t}}if(t0>=0)hits.push([t0,t1,r])}
+    hits.sort((p,q)=>p[0]-q[0]);const run=[];for(const h of hits){const c=run[run.length-1];if(c&&h[0]<=c[1]+.02){c[1]=Math.max(c[1],h[1])}else run.push(h.slice())}
+    for(const[t0,t1,r]of run){const ex=ax+(bx-ax)*t0,ez=az+(bz-az)*t0,fx=ax+(bx-ax)*t1,fz=az+(bz-az)*t1,key=RDS.indexOf(r)+':'+Math.round((ex+fx)/4)+','+Math.round((ez+fz)/4);let X=PXT.get(key);
       if(!X){const dx=r[2]-r[0],dz=r[3]-r[1],l=Math.hypot(dx,dz)||1;X={n:-1,x:(ex+fx)/2,z:(ez+fz)/2,tx:dx/l,tz:dz/l,hw:r[4],L:Math.hypot(fx-ex,fz-ez)+.6,ax:-1,zeb:false,J:null,on:0};PXT.set(key,X)}
-      const Lo=out.length;if(!(Lo>=2&&Math.abs(out[Lo-2]-ex)<.15&&Math.abs(out[Lo-1]-ez)<.15))out.push(ex,ez);out.push(fx,fz);xo[(out.length>>1)-1]=X;return}}
+      const Lo=out.length;if(!(Lo>=2&&Math.abs(out[Lo-2]-ex)<.15&&Math.abs(out[Lo-1]-ez)<.15))out.push(ex,ez);out.push(fx,fz);xo[(out.length>>1)-1]=X}}
   /* may this walker step off the kerb now? signals where there are any, otherwise a gap in the traffic */
   const redLeft=(J,ax)=>{const c=(sgT+J.off)%26,o=ax?c-13<0?c+13:c-13:c;return o>=13?26-o:0};
   function pCan(a,X,dt){a.wq=(a.wq||0)+dt;const N=PN[X.n];
@@ -1932,7 +1934,7 @@ async function buildExterior(THREE,{renderer,low}){
   const SPOT={home:[],work:[],shop:[],any:[]};
   for(const e of PE){if(e.w<6.5)continue;const A=PN[e.a],lx=e.tz,lz=-e.tx;for(let s=16;s<e.L-16;s+=22)for(const sd of[-1,1]){
       const wx=A.x+e.tx*s+lx*6.9*sd,wz=A.z+e.tz*s+lz*6.9*sd,dx=A.x+e.tx*s+lx*8.7*sd,dz=A.z+e.tz*s+lz*8.7*sd;if(dx<-450||dx>990)continue;
-      const sp={x:wx,z:wz,dx,dz,nx:lx*sd,nz:lz*sd,d:distAt(dx,dz)};SPOT.any.push(sp);
+      if(colAt(wx,wz,.45))continue;const sp={x:wx,z:wz,dx,dz,nx:lx*sd,nz:lz*sd,d:distAt(dx,dz)};SPOT.any.push(sp);
       if(!colAt(dx+lx*sd*3.4,dz+lz*sd*3.4,1.6))continue;sp.bld=1;
       if(/Garden|Village/.test(sp.d))SPOT.home.push(sp);else if(/Tech|Downtown|Innovation|Medical|Station|Knowledge/.test(sp.d))SPOT.work.push(sp);
       if(/Old Town|Arts|Station|Downtown|Knowledge/.test(sp.d))SPOT.shop.push(sp)}}
@@ -2226,10 +2228,36 @@ async function buildExterior(THREE,{renderer,low}){
       case'Child':return{k:'follow',p:{x:a.x,z:a.z},t:5,s:'Out with '+(a.kid?a.kid.name:'family')};
       default:{if(!between(h,8.5,23))return home();if(h>=19)return treat()||(r3()<.5?sitAt(r3()<.5?'plaza':'park','Out for the evening',q3(20,45)):wander('Out for the evening'));
         return treat()||(r3()<.35?sitAt(r3()<.5?'park':'plaza',r3()<.5?'Sitting in Central Park':'People-watching at the plaza',q3(20,45)):wander())}}}
+  /* walking round things: a leg of a walk that would pass through a stair tower, a kiosk or a building corner bends round the side that is free */
+  let BXG=null;const BXC=16,bxk=(x,z)=>x*8192+z;
+  function bxGrid(){BXG=new Map();for(const o of COL){if(o.c||(o.hw<.1&&o.hd<.1))continue;const R=o.r+.6;
+      for(let x=Math.floor((o.x-R)/BXC);x<=Math.floor((o.x+R)/BXC);x++)for(let z=Math.floor((o.z-R)/BXC);z<=Math.floor((o.z+R)/BXC);z++){const k=bxk(x,z);let l=BXG.get(k);if(!l)BXG.set(k,l=[]);l.push(o)}}}
+  const _bxs=new Set();
+  function bxNear(x0,z0,x1,z1){if(!BXG)bxGrid();_bxs.clear();const cx0=Math.floor(Math.min(x0,x1)/BXC),cx1=Math.floor(Math.max(x0,x1)/BXC),cz0=Math.floor(Math.min(z0,z1)/BXC),cz1=Math.floor(Math.max(z0,z1)/BXC);
+    if((cx1-cx0+1)*(cz1-cz0+1)>400)return _bxs;for(let x=cx0;x<=cx1;x++)for(let z=cz0;z<=cz1;z++){const l=BXG.get(bxk(x,z));if(l)for(const o of l)_bxs.add(o)}return _bxs}
+  const loc=(o,x,z)=>{const dx=x-o.x,dz=z-o.z;return[dx*o.co-dz*o.si,dx*o.si+dz*o.co]},wld=(o,lx,lz)=>[o.x+lx*o.co+lz*o.si,o.z-lx*o.si+lz*o.co];
+  const inBox=(o,x,z,m)=>{const[lx,lz]=loc(o,x,z);return Math.abs(lx)<o.hw+m&&Math.abs(lz)<o.hd+m};
+  /* where a straight walk from P to Q first enters a box grown by m, as a fraction of the way, or -1 */
+  function segBox(o,px,pz,qx,qz,m){const[ax,az]=loc(o,px,pz),[bx,bz]=loc(o,qx,qz),ew=o.hw+m,ed=o.hd+m;let t0=0,t1=1;
+    for(const[p,d,e]of[[ax,bx-ax,ew],[az,bz-az,ed]]){if(Math.abs(d)<1e-9){if(p<-e||p>e)return -1;continue}let u=(-e-p)/d,v=(e-p)/d;if(u>v)[u,v]=[v,u];t0=Math.max(t0,u);t1=Math.min(t1,v);if(t0>t1)return -1}return t0}
+  const footOK=(x,z,skip)=>{if(RDS.some(r=>segD(x,z,r)<r[4]+.2))return false;for(const o of bxNear(x,z,x,z))if(o!==skip&&inBox(o,x,z,.3))return false;return true};
+  const PM=.45,kidWall=(x,z)=>{for(const o of bxNear(x,z,x,z))if(inBox(o,x,z,.25))return true;return false};
+  function detour(a){const P=[a.x,a.z],pts=[];for(let k=0;k<a.wp.length;k+=2)pts.push({x:a.wp[k],z:a.wp[k+1],X:a.wx[k>>1]});
+    let px=a.x,pz=a.z,po=null,adds=0;
+    for(let k=0;k<pts.length&&adds<16;k++){const Q=pts[k];if(Q.X){px=Q.x;pz=Q.z;po=null;continue}
+      let best=null,bt=2;for(const o of bxNear(px,pz,Q.x,Q.z)){if(o===po||o===Q.o||inBox(o,px,pz,.05)||inBox(o,Q.x,Q.z,.05))continue;const t=segBox(o,px,pz,Q.x,Q.z,PM-.12);if(t>=0&&t<bt){bt=t;best=o}}
+      if(!best){px=Q.x;pz=Q.z;po=Q.o;continue}
+      const o=best,ew=o.hw+PM,ed=o.hd+PM,[ax,az]=loc(o,px,pz),[bx,bz]=loc(o,Q.x,Q.z),dx=bx-ax,dz=bz-az;let opt=null;
+      for(const sd of[1,-1]){const cs=[[-ew,-ed],[ew,-ed],[ew,ed],[-ew,ed]].filter(([cx,cz])=>((cx-ax)*dz-(cz-az)*dx)*sd>0).sort((p,q)=>(p[0]*dx+p[1]*dz)-(q[0]*dx+q[1]*dz));
+        if(!cs.length)continue;const w=cs.map(([cx,cz])=>wld(o,cx,cz));let L=0,lx=px,lz=pz,bad=0;for(const[x,z]of w){L+=Math.hypot(x-lx,z-lz);lx=x;lz=z;if(!footOK(x,z,o))bad++}L+=Math.hypot(Q.x-lx,Q.z-lz);
+        if(!bad&&(!opt||L<opt.L))opt={L,w}}
+      if(!opt){px=Q.x;pz=Q.z;po=Q.o;continue}
+      pts.splice(k,0,...opt.w.map(([x,z])=>({x,z,X:undefined,o})));adds+=opt.w.length;k--}
+    if(!adds)return;a.wp.length=0;a.wx.length=0;for(let k=0;k<pts.length;k++){a.wp.push(pts[k].x,pts[k].z);if(pts[k].X)a.wx[k]=pts[k].X}}
   function go(a,tx,tz){a.wp.length=0;a.wi=0;a.cg=-1;a.wq=0;if(a.wt){a.wt=0}if(a.xg){a.xg.on=Math.max(0,a.xg.on-1);a.xg=null;a.spd=a.sp0||a.spd}if(!a.wx)a.wx=[];a.wx.length=0;
     if(a.dw==null){a.dw=(Math.random()-.45)*1.5;a.jt=(Math.random()-.5)*2}
-    if(Math.hypot(tx-a.x,tz-a.z)<35&&!crossRoad(a.x,a.z,tx,tz)){a.wp.push(tx,tz);return}
-    if(!pRoute(a.x,a.z,tx,tz,a.wp,a.wx,a.dw,a.jt))a.wp.push(tx,tz)}
+    if(Math.hypot(tx-a.x,tz-a.z)<35&&!crossRoad(a.x,a.z,tx,tz))a.wp.push(tx,tz);
+    else if(!pRoute(a.x,a.z,tx,tz,a.wp,a.wx,a.dw,a.jt)){legX(a.x,a.z,tx,tz,a.wp,a.wx);a.wp.push(tx,tz)}detour(a)}
   const POSEK={carry:3,sweep:2,ride:6};
   function startPlan(a){if(a.kid){a.st='follow';a.act='Out with '+a.kid.name;return}const P=plan(a);a.P=P;a.act=P.s;a.hid=0;a.mv=P.k==='roll'?0:1;a.pose=POSEK[P.k]||0;if(P.k==='jog')a.mv=2;
     const tgt=P.seat?{x:P.seat.x+Math.sin(P.seat.ry)*.15,z:P.seat.z+Math.cos(P.seat.ry)*.15}:P.p;if(P.seat)P.seat.busy=1,a.seat=P.seat;a.st='walk';
@@ -2263,14 +2291,22 @@ async function buildExterior(THREE,{renderer,low}){
   /* personal space: people near the camera never stand or walk inside each other. Two who pick the same spot end up side by side */
   const SPG=new Map(),SPL=[];let spT=0;
   function space(dt){if((spT+=dt)<.05)return;const h=spT;spT=0;const cx=cam.position.x,cz=cam.position.z,R=low?45:70;SPG.clear();SPL.length=0;
-    for(let i=0;i<pplOn;i++){const a=AG[i];if(a.off||a.hid||a.ctl||a.kid||a.pose===1||a.pose===6||a.seat)continue;if(Math.abs(a.x-cx)>R||Math.abs(a.z-cz)>R)continue;
-      const k=Math.floor(a.x)*8192+Math.floor(a.z);let l=SPG.get(k);if(!l)SPG.set(k,l=[]);l.push(i);SPL.push(i)}
-    const mx=Math.min(.12,h*1.6);
-    for(const i of SPL){const a=AG[i],gx=Math.floor(a.x),gz=Math.floor(a.z),ra=.34*(a.sc||1);
+    for(let i=0;i<pplOn;i++){const a=AG[i];if(a.off||a.hid||a.ctl||a.pose===1||a.pose===6||a.seat)continue;if(Math.abs(a.x-cx)>R||Math.abs(a.z-cz)>R)continue;
+      const k=Math.floor(a.x/2.5)*8192+Math.floor(a.z/2.5);let l=SPG.get(k);if(!l)SPG.set(k,l=[]);l.push(i);SPL.push(i)}
+    const mx=Math.min(.12,h*1.6),sd=Math.min(.06,h*.9);
+    for(const i of SPL){const a=AG[i];if(a.kid)continue;const gx=Math.floor(a.x/2.5),gz=Math.floor(a.z/2.5),ra=.34*(a.sc||1),wa=a.st==='walk'&&!a.wt,va=wa?a.spd||1.2:0,avx=Math.sin(a.ry)*va,avz=Math.cos(a.ry)*va;
       for(let ox=-1;ox<=1;ox++)for(let oz=-1;oz<=1;oz++){const l=SPG.get((gx+ox)*8192+gz+oz);if(!l)continue;
-        for(const j of l){if(j<=i)continue;const b=AG[j],m=ra+.34*(b.sc||1);let dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);if(d>=m)continue;
+        for(const j of l){const b=AG[j];if(b.kid?b.kid===a:j<=i)continue;const m=ra+.34*(b.sc||1);let dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);if(d>2.6)continue;
+          const wb=b.st==='walk'&&!b.wt;
+          /* about to walk into each other: both ease sideways a little, each to their own right, well before they meet */
+          if(d>=m){if(!wa&&!wb)continue;const vb=wb?b.spd||1.2:0,wx=Math.sin(b.ry)*vb-avx,wz=Math.cos(b.ry)*vb-avz,w2=wx*wx+wz*wz,dw=dx*wx+dz*wz;if(dw>=0||w2<.04)continue;
+            const t=Math.min(1.6,-dw/w2),qx=dx+wx*t,qz=dz+wz*t,q=Math.hypot(qx,qz),need=m+.12;if(q>=need)continue;
+            let ux,uz;if(q>.05){ux=qx/q;uz=qz/q}else{const wl=Math.sqrt(w2);ux=wz/wl;uz=-wx/wl}
+            const f=sd*(need-q)/need,ka=wa?(wb&&!b.kid?.5:1):0,kb=wb&&!b.kid?(wa?.5:1):0;a.x-=ux*f*ka*2;a.z-=uz*f*ka*2;b.x+=ux*f*kb*2;b.z+=uz*f*kb*2;continue}
           if(d<1e-3){const t=(i*2.399+j*.7)%6.283;dx=Math.cos(t);dz=Math.sin(t)}else{dx/=d;dz/=d}
-          const push=Math.min(mx,m-d),wa=a.st==='walk'?1:.4,wb=b.st==='walk'?1:.4,f=push/(wa+wb);a.x-=dx*f*wa;a.z-=dz*f*wa;b.x+=dx*f*wb;b.z+=dz*f*wb}}}}
+          const push=Math.min(mx,m-d),pa=wa?1:.4,pb=b.kid?0:wb?1:.4,f=push/(pa+pb);a.x-=dx*f*pa;a.z-=dz*f*pa;b.x+=dx*f*pb;b.z+=dz*f*pb}}
+      /* and nobody is ever pushed into a wall, a stair tower or a kiosk */
+      if(BXG)for(const o of bxNear(a.x,a.z,a.x,a.z)){if(a.st==='walk'&&a.wi<a.wp.length&&inBox(o,a.wp[a.wi],a.wp[a.wi+1],.4))continue;if(hit(o,a.x,a.z,.22)&&hN.d<.6){a.x+=hN.x*hN.d;a.z+=hN.z*hN.d}}}}
   /* your car coming: people in its way step aside instead of being driven through */
   function dodge(dt,me){if(me.v<.8)return;const fx=me.fx,fz=me.fz,ahead=2.6+me.v*1.3;
     for(let i=0;i<pplOn;i++){const a=AG[i];if(a.off||a.hid||a.ctl||a.kid)continue;const dx=a.x-me.x,dz=a.z-me.z;if(Math.abs(dx)>ahead+3||Math.abs(dz)>ahead+3)continue;
@@ -2283,14 +2319,16 @@ async function buildExterior(THREE,{renderer,low}){
     space(dt);if(me&&me.on&&!me.w&&!me.rd)dodge(dt,me);
     for(let i=0;i<AG.length;i++){const a=AG[i];if(i>=pplOn){if(!a.off){a.off=1;pplI.setMatrixAt(i,ZERO);if(a.seat){a.seat.busy=0;a.seat=null}}continue}if(a.off){a.off=0;if(!a.kid)startPlan(a)}
       if(a.ctl){continue}
-      if(a.kid){const p=a.kid;if(p.off){a.hid=1}else{const sx=Math.cos(p.ry),sz=-Math.sin(p.ry);a.x=p.x+sx*.62-Math.sin(p.ry)*.05;a.z=p.z+sz*.62-Math.cos(p.ry)*.05;a.ry=p.ry;a.hid=p.hid;a.mv=p.mv;a.pose=p.pose===1||p.pose===4||p.pose>4?0:p.pose===3?0:p.pose;a.st=p.st==='walk'?'walk':'do';a.act=p.ctl?'Waiting for '+p.name:'Out with '+p.name}}
+      if(a.kid){const p=a.kid;if(p.off){a.hid=1}else{const sx=Math.cos(p.ry),sz=-Math.sin(p.ry);const kb=a.kb=BXG&&kidWall(p.x+sx*.62,p.z+sz*.62)?-1:1;a.x=p.x+sx*.62*kb-Math.sin(p.ry)*.05;a.z=p.z+sz*.62*kb-Math.cos(p.ry)*.05;a.ry=p.ry;a.hid=p.hid;a.mv=p.mv;a.pose=p.pose===1||p.pose===4||p.pose>4?0:p.pose===3?0:p.pose;a.st=p.st==='walk'?'walk':'do';a.act=p.ctl?'Waiting for '+p.name:'Out with '+p.name}}
       else if(a.st==='idle'){startPlan(a)}
       else if(a.st==='walk'){let step=a.spd*dt;while(step>0&&a.wi<a.wp.length){const tx=a.wp[a.wi],tz=a.wp[a.wi+1],dx=tx-a.x,dz=tz-a.z,d=Math.hypot(dx,dz);
           const X=a.wx&&a.wx[a.wi>>1];if(X&&a.cg!==a.wi){if(!pCan(a,X,dt)){if(!a.wt){a.wt=1;a.mv0=a.mv;a.mv=0}if(d>.05)a.ry=Math.atan2(dx,dz);break}
             a.cg=a.wi;a.xg=X;X.on++;a.sp0=a.spd;a.spd=Math.max(a.spd,1.45);step=Math.max(step,a.spd*dt);if(a.wt){a.wt=0;a.mv=a.mv0||1}}
-          if(d<.05){a.wi+=2;continue}
+          if(d<(a.wi+2<a.wp.length?.3:.05)){a.wi+=2;continue}
           const s=Math.min(step,d);a.x+=dx/d*s;a.z+=dz/d*s;step-=s;a.ry=Math.atan2(dx,dz);if(s>=d-1e-6)a.wi+=2}
         if(a.xg&&a.wi>a.cg){a.xg.on=Math.max(0,a.xg.on-1);a.xg=null;a.spd=a.sp0||a.spd}
+        /* never stall: a walker held in place by the crowd for 2.5 s moves on to the next point */
+        if(a.wt||a.xg){a.sk=0}else if((a.sk=(a.sk||0)+dt)>2.5){if(Math.hypot(a.x-a.skx,a.z-a.skz)<.3&&a.wi<a.wp.length&&!(a.wx&&a.wx[(a.wi>>1)+1]))a.wi+=2;a.sk=0;a.skx=a.x;a.skz=a.z}
         if(a.wi>=a.wp.length)arrive(a)}
       else if(CLK.tm>=a.until){if(a.st==='do'&&a.P&&(a.P.k==='jog'||a.P.k==='sweep')&&CLK.tm<(a.P.end||(a.P.end=a.until+(a.P.k==='jog'?q3(25,50):q3(60,140))))){const sp=nearPick(SPOT.any.filter(s=>a.P.k!=='jog'||!a.loc?true:true),a.x,a.z,160)||pk3(SPOT.any);a.st='walk';a.mv=a.P.k==='jog'?2:1;go(a,sp.x,sp.z)}
         else{a.hid=0;startPlan(a)}}
@@ -2454,11 +2492,14 @@ async function buildExterior(THREE,{renderer,low}){
     if(!AV.visible)return;const s=RB.me,sp=W.sp,C=rbClips(id);
     if(sp>3)rbPlay(s,'run',Math.max(.6,Math.min(2.1,sp/C.run.s)));else if(sp>.25)rbPlay(s,'walk',Math.max(.4,Math.min(1.9,sp/C.walk.s)));else rbPlay(s,W.idleK||'idle',1);
     s.mx.update(dt);AV.position.y=0}
+  const PPC=[];
   function walkStep(dt,inp){const run=inp.sprint?6.2:inp.run?4.6:1.75,fw=(inp.thr>0?1:0)-(inp.brk>0?1:0),sd=inp.strafe||0;
     W.h+=(inp.turn||0)*2.1*dt;const fx=Math.cos(W.h),fz=-Math.sin(W.h),rx=Math.sin(W.h),rz=Math.cos(W.h);let mx=fx*fw+rx*sd,mz=fz*fw+rz*sd;const ml=Math.hypot(mx,mz);
     const tgt=ml>0?run:0;W.sp+=(tgt-W.sp)*Math.min(1,dt*8);if(ml>0){W.mx=mx/ml;W.mz=mz/ml}
     if(W.sp>.02){W.x+=W.mx*W.sp*dt;W.z+=W.mz*W.sp*dt;W.bob+=W.sp*dt*2.2}
     gather(W.x,W.z,1.2);heroCol.x=G.x;heroCol.z=G.z;heroCol.co=Math.cos(G.h);heroCol.si=Math.sin(G.h);near.push(heroCol);
+    /* people standing, working or waiting are solid too: you step round them, not through them */
+    {let n=0;for(let i=0;i<pplOn&&n<8;i++){const a=AG[i];if(a.off||a.hid||a.ctl||a.seat||(a.st==='walk'&&!a.wt))continue;if(Math.abs(a.x-W.x)>1.2||Math.abs(a.z-W.z)>1.2)continue;const c=PPC[n]||(PPC[n]={c:1,x:0,z:0,r:.28});c.x=a.x;c.z=a.z;near.push(c);n++}}
     for(let it=0;it<2;it++)for(const c of near)if(hit(c,W.x,W.z,.35)){W.x+=hN.x*hN.d;W.z+=hN.z*hN.d}
     if(INSIDE.on)intWalk();else{noGo(W);clampB(W)}
     if(W.sp>.1){const tf=Math.atan2(W.mx,W.mz);let d=tf-W.face;d=Math.atan2(Math.sin(d),Math.cos(d));W.face+=d*Math.min(1,dt*10)}
@@ -3385,6 +3426,20 @@ async function buildExterior(THREE,{renderer,low}){
      const mg=new THREE.BufferGeometry();mg.setAttribute('position',new THREE.BufferAttribute(P,3));mg.setAttribute('normal',new THREE.BufferAttribute(N,3));mg.setAttribute('uv',new THREE.BufferAttribute(U,2));mg.computeBoundingSphere();
      const m=new THREE.Mesh(mg,a[0].material);m.castShadow=a[0].castShadow;m.receiveShadow=a[0].receiveShadow;scene.add(m);for(const o of a)o.parent.remove(o)}}
 
+  /* test builds only: what the street crowd is doing wrong right now, counted so the people test can hold it to zero */
+  if(import.meta.env.MODE==='test')window.__pplAudit=(R=44)=>{const cx=cam.position.x,cz=cam.position.z,o={n:0,inBld:0,road:0,inCar:0,overlap:0,legBld:0,legRoad:0,spotBld:0},vis=[];
+    const big=c=>!c.c&&Math.min(c.hw,c.hd)>1.2&&!SITES.some(S=>S.cx===c.x&&S.cz===c.z),bldAt=(x,z,r)=>{for(const c of COL)if(big(c)&&Math.abs(c.x-x)<c.r+r+1&&Math.abs(c.z-z)<c.r+r+1&&hit(c,x,z,r))return true;return false};
+    const inRoad=(x,z)=>RDS.some(r=>segD(x,z,r)<r[4]-.4);
+    for(let i=0;i<pplOn;i++){const a=AG[i];if(a.off||a.hid||a.ctl||(a.pr&BIKE))continue;if(Math.abs(a.x-cx)>R||Math.abs(a.z-cz)>R)continue;o.n++;vis.push(i);
+      if(bldAt(a.x,a.z,.15))o.inBld++;
+      if(inRoad(a.x,a.z)&&!(a.xg||a.wt||(a.kid&&(a.kid.xg||a.kid.wt))))o.road++;
+      for(const n of NPC)if(!n.off&&(n.y||0)<1&&Math.abs(n.p.x-a.x)<5&&Math.abs(n.p.z-a.z)<5&&hit(n.col,a.x,a.z,.2)){o.inCar++;break}
+      if(a.st==='walk'&&a.wi<a.wp.length&&!(a.P&&a.P.k==='in'&&a.wi>=a.wp.length-2)){const tx=a.wp[a.wi],tz=a.wp[a.wi+1],L=Math.hypot(tx-a.x,tz-a.z),m=Math.ceil(L/.5);
+        for(let k=1;k<m;k++){const t=k/m;if(bldAt(a.x+(tx-a.x)*t,a.z+(tz-a.z)*t,.15)){o.legBld++;break}}
+        if(crossRoad(a.x,a.z,tx,tz,.4)&&!(a.wx&&a.wx[a.wi>>1])&&!a.xg)o.legRoad++}}
+    for(let p=0;p<vis.length;p++)for(let q=p+1;q<vis.length;q++){const A=AG[vis[p]],B=AG[vis[q]];if(A.seat||B.seat||A.kid===B||B.kid===A)continue;if(Math.abs(A.x-B.x)<.45&&Math.abs(A.z-B.z)<.45&&Math.hypot(A.x-B.x,A.z-B.z)<.45)o.overlap++}
+    for(const s of SPOT.any)if(bldAt(s.x,s.z,.15))o.spotBld++;
+    return{o,walkers:vis.filter(i=>AG[i].st==='walk'&&!AG[i].wt&&!AG[i].kid).map(i=>[i,AG[i].x,AG[i].z])}};
   return{scene,cam,update,refl:()=>{try{RFL.draw()}catch(e){RFL.off=true;console.warn('Wet road reflections turned off:',e&&e.message)}},game:{begin,end,tick,reset,cam:()=>{if(G.walk)G.fp=!G.fp;else{G.cm=((G.cm|0)+1)%4;CAMX.sc=null;CAMX.oy=CAMX.op=0}return G.walk?(G.fp?'first person':'over the shoulder'):['close chase','far chase','front view','street cameras'][G.cm]},lookBack:v=>{CAMX.back=v?1:0},camx:CAMX,lampMode:()=>lampMode,map,G,walk:toggleWalk,look,travel,visit,visited:VIS,hubs:HUBS,
     clock:CLK,setClock,setSpeed:s=>{CLK.sp=s},setWeather,setTraffic:f=>{trafF=f;return setTraffic(f)},setCrowd,signals:o=>{sigOn=o},transit:(m,b,mt=true)=>{mgOn=m;busOn=b;mtOn=mt;setTraffic(trafF)},lamps:m=>{lampMode=m;lightAt(CLK.h)},
     life:{live:LIVE,ecoFlush,credits:()=>STATS.cr|0,where:()=>{const x=ppos.x,z=ppos.z;let pl='',bd=3600;for(const q of map.places){const d=(q[1]-x)**2+(q[2]-z)**2;if(d<bd){bd=d;pl=q[0]}}return{x,z,m:INSIDE.on?'inside':G.ride?String(G.ride.k||'maglev'):G.walk?'walk':'drive',car:STATS.car,place:pl}},gift:n=>{n=Math.round(+n||0);if(!(n>0)||!STATS.started)return false;STATS.cr+=ecoI('gift',n);saveStats();return true},cloud:{H:CLOUDH,out:cloudOut,in:cloudIn,raceBests},CHARS,LOOKS,PICKS:RBPICK,VEH,HOMES,DEAL,HQ,LIMIT,CAMS,newGame,applyAll,buyCar,sellCar,setCar,buyHome,rentHome,moveIn,endRent,sleep,hqPay,owned,homeOf,vehOf,chOf,route:(x,z,n)=>{LIFE.route=x==null?null:{x,z,n}},susp:()=>susp()?until(STATS.susp):null,wanted:()=>v4CH.on?v4CH.heat:0,enter:intEnter,leave:intLeave,nap:napHour,studyHome,preview,sndInit,beep,aui:audUi,audApply,units:()=>v4CH.u.filter(n=>!n.back&&!n.off).map(n=>n.p),slotInfo,useSlot,pickSlot,saveTo,delSlot,exportSave,saveCode,importSave,slot:()=>SLOT,chase:v4CH,int:INT,home:()=>LIFE.home,save:saveStats,applyCar,cond:condOf,repairCost,repair:repairCar,tow:towCar,eat,FOOD,races:raceInfo,raceStart,raceStop,horn,lights:setLights,radio:setRadio,stations:STNS.map(s=>s.n),goals:goalList,gMark},

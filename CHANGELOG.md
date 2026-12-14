@@ -2,6 +2,18 @@
 
 Player-visible changes and anything that affects running the game. Versions match `src/shared/version.js`.
 
+## v41
+
+People in the streets, second pass.
+
+- Walkers go around the metro stair and lift towers, kiosks and building corners instead of through them. Before, about a third of the people walking near you were heading straight through one, and some stood inside a tower.
+- People cross every road they meet at a crossing. A walk that crossed two roads used to get a crossing only at the first, and the last stretch to where someone was going was never checked.
+- Walkers see each other coming and both ease aside, instead of meeting head on and passing through.
+- On foot, you bump into people who are standing, waiting or working instead of walking through them.
+- Children walking beside a parent switch to the other side when a wall or tower is in the way.
+- Nobody stalls in a crowd: someone held in place for a few seconds moves on to their next point.
+- A people test in the boot tests checks, at three times of day and six places, that nobody stands in a building or road and nobody walks through one.
+
 ## v40
 
 People in the streets.
