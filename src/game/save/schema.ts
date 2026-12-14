@@ -11,6 +11,8 @@
    16  v39: keeps the volume and the v38 Screen settings (sharpness, frame rate, crash buzz),
        which earlier versions dropped when a save went through the cloud or an export code. */
 
+import { cleanMissions, type MissionState } from '../rules/work';
+
 export const SAVE_FORMAT = 16;
 export const SAVE_APP = 'stacks-city';
 export const CODE_PREFIX = 'SC1.';
@@ -78,6 +80,8 @@ export interface SaveData extends Partial<Record<SettingKey, number>> {
   pm?: number;
   /** Play minute when the current unpaid fines began (v45). */
   debtAt?: number;
+  /** Where the player is in the mission chain (v47). Missing on older saves. */
+  ms?: MissionState;
   /** Play minute before which officers leave unpaid fines alone (v45). */
   warnAt?: number;
   /** Vehicle held at City Police HQ until the impound fee is paid, or null (v45). */
@@ -252,6 +256,7 @@ export function sanitizeSave(raw: unknown, cat: SaveCatalog, now: number = Date.
   const minute = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
   if (o.debt > 0 && minute(s.debtAt)) o.debtAt = Math.min(s.debtAt, 1.44e8);
   if (minute(s.warnAt)) o.warnAt = Math.min(s.warnAt, 1.44e8);
+  if (isObj(s.ms)) o.ms = cleanMissions(s.ms);
   o.imp = typeof s.imp === 'string' && o.cars.includes(s.imp) ? s.imp : null;
   if (typeof s.vol === 'number' && Number.isFinite(s.vol)) o.vol = Math.round(clampNum(s.vol, 0, 1, 1) * 20) / 20;
   return o;

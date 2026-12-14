@@ -24,7 +24,17 @@ type Game = {
       raceEnd: (R: unknown, T: number) => void;
       raceStop: (why?: string) => void;
     };
+    v47: {
+      WKH: { n: number };
+      curBody: () => string;
+      heroM: () => number;
+      VP: { top: number };
+      BOPS: { ms: number }[];
+    };
   };
+  jobStart: (k: string) => string | null;
+  jobStop: () => void;
+  jobWhy: () => string;
 };
 const w = window as unknown as { __stacks?: { started: Promise<void>; game: () => Game | null } };
 
@@ -205,6 +215,88 @@ describe('game boot', () => {
       rc.raceEnd(R0, R0.par[2]! - 1);
       expect((st.cr as number) - crB).toBe(Math.round(120 * 0.6 * (lf.live as { race: number }).race));
       expect((st.race as unknown as Record<string, { n: number }>)['0']!.n).toBe(2);
+      for (let i = 0; i < 5; i++) frames.loop?.();
+      // v47: taxi fares, a bus shift and the mission chain.
+      type Job = {
+        k: string;
+        stage: number;
+        x: number;
+        z: number;
+        wait?: number;
+        dw?: number;
+        fares?: number;
+        earned: number;
+        drv?: number;
+        q?: number[];
+        n?: number;
+      };
+      const job = () => G.job as unknown as Job | null;
+      const goTo = (x: number, z: number) => {
+        G.x = x;
+        G.z = z;
+        G.vf = 0;
+        G.vx = 0;
+        G.vz = 0;
+        for (let i = 0; i < 3; i++) frames.loop?.();
+      };
+      type Ms = { id: string; done: boolean; now: boolean; c: number }[];
+      const missions = () => life.missions!() as Ms;
+      expect(missions().find(m => m.now)!.id).toBe('fares');
+      expect(game!.jobStart('taxi')).toMatch(/Taxi shift started/);
+      const crT = st.cr as number;
+      for (let f = 0; f < 3; f++) {
+        for (let tries = 0; tries < 20 && job()!.stage === 2; tries++) {
+          job()!.wait = 0;
+          frames.loop?.();
+        }
+        expect(job()!.stage).toBe(0);
+        goTo(job()!.x, job()!.z);
+        expect(job()!.stage).toBe(1);
+        goTo(job()!.x, job()!.z);
+        expect(job()!.stage).toBe(2);
+        expect(job()!.fares).toBe(f + 1);
+      }
+      // Two fares finish the first mission and a clean third finishes the second.
+      expect(
+        missions()
+          .filter(m => m.done)
+          .map(m => m.id)
+      ).toEqual(['fares', 'smooth']);
+      expect((st.cr as number) - crT).toBeGreaterThan(300);
+      game!.jobStop();
+      expect(job()).toBeNull();
+      // The police end a shift.
+      expect(game!.jobStart('taxi')).toBeTruthy();
+      game!.dbg.v17.chaseStart(1, 'test');
+      frames.loop?.();
+      expect(job()).toBeNull();
+      expect(game!.jobStart('bus')).toBeNull();
+      expect(game!.jobWhy()).toMatch(/police/);
+      game!.dbg.v17.chaseEnd();
+      // A bus shift: take over at the nearest stop, serve six stops, get your car back.
+      const v47 = game!.dbg.v47;
+      expect(game!.jobStart('bus')).toMatch(/take over/);
+      goTo(job()!.x, job()!.z);
+      expect(job()!.drv).toBe(1);
+      expect(v47.curBody()).toMatch(/^m:bus/);
+      expect(v47.heroM()).toBeGreaterThan(3);
+      expect(v47.VP.top).toBe(15);
+      const crB2 = st.cr as number;
+      const jobsB = st.jobs as number;
+      for (let k = 0; k < 6; k++) {
+        goTo(job()!.x, job()!.z);
+        job()!.dw = 3;
+        frames.loop?.();
+      }
+      expect(job()).toBeNull();
+      expect(v47.curBody()).toBe('arc');
+      expect(st.jobs).toBe(jobsB + 1);
+      const pay = (lf.live as { pay: number }).pay;
+      const shift = (st.cr as number) - crB2;
+      // 6 stops on time, the bonus, and the Learn the line mission (200), all without knocks.
+      if (v47.WKH.n === 0) expect(shift).toBe(6 * Math.round(25 * pay) + Math.round(160 * pay) + 200);
+      else expect(shift).toBeGreaterThan(200);
+      expect(missions().find(m => m.now)!.id).toBe('kits');
       for (let i = 0; i < 5; i++) frames.loop?.();
     } finally {
       console.error = orig;

@@ -2,6 +2,16 @@
 
 Player-visible changes and anything that affects running the game. Versions match `src/shared/version.js`.
 
+## v47
+
+Missions, bus and taxi work, the last step of the audit.
+
+- Taxi shift (Jobs app). Drive any car; people wave you down nearby and you take each one to a stop across town. The meter pays 18 credits plus 4.5 credits per 100 metres. Arrive within the time shown on the screen with no knocks for a 20 percent tip, a little late for 10 percent, and nothing after a knock. The next fare comes a few seconds after each drop-off, until you end the shift. The Cab, the driver character and a taxi borrowed from the traffic earn more, as before.
+- Bus shift (Jobs app). Drive to the nearest bus stop and take over that line's bus, in its company's design and the line's colour. Serve the next six stops in order: stop with the doors open for two seconds at each. A stop pays 25 credits on time and 15 late, and a full shift adds 60, or 160 with every stop on time and no knocks. Three knocks lose the bonus. The bus is heavier and slower (top speed 54 km/h), the camera sits further back, and knocks dent the bus, not your car. You get your own car back when the shift ends.
+- Missions. Six missions come one at a time after the goals: First fares, Smooth ride, Learn the line, Courier round, Podium and Rush hour, paying 150 to 400 credits each. The current one shows on the screen once the goals are done, and the Goals app lists them all.
+- Shifts end when you leave the vehicle, when a race starts or when the police come after you, and you keep what you earned. No one takes a ride or medic job from you during a chase.
+- The admin portal's Economy page names the new credit sources: taxi driving pay, bus driving pay and mission rewards.
+
 ## v46
 
 Street races, third step of the audit.

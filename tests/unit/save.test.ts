@@ -88,6 +88,13 @@ describe('sanitizeSave', () => {
     expect(s.race['2']).toEqual({ best: 70, m: 3 });
   });
 
+  it('keeps the place in the mission chain (v47)', () => {
+    expect(sanitizeSave({ ...base, ms: { i: 2, c: 0 } }, cat)!.ms).toEqual({ i: 2, c: 0 });
+    expect(sanitizeSave({ ...base, ms: { i: 0, c: 9 } }, cat)!.ms).toEqual({ i: 0, c: 1 });
+    expect(sanitizeSave({ ...base, ms: { i: 'x' } }, cat)!.ms).toEqual({ i: 0, c: 0 });
+    expect(sanitizeSave(base, cat)!.ms).toBeUndefined();
+  });
+
   it('gives a starter car when none is known', () => {
     expect(sanitizeSave({ ...base, cars: [], car: '' }, cat)!.cars).toEqual(['arc']);
   });

@@ -30,7 +30,7 @@ The engine began as one 4,600-line script inside `index.html`. Rewriting it in o
 3. `engine.js` imports it and the old code is deleted.
 4. The boot smoke test and the browser tests prove the game still starts and plays.
 
-Done so far: save format (`save/schema.ts`), render sharpness (`core/sharpness.ts`), traffic fines and licence points (`rules/offences.ts`), play time, rent days and unpaid fines (`rules/life.ts`), respray, impound and the unpaid-fines warrant (`rules/police.ts`), race rivals and pay by place (`rules/races.ts`). Next in line: settings store, economy (prices, pay, rent), device helpers, then the simulation systems (traffic, transit, people) behind interfaces so they can move to a web worker.
+Done so far: save format (`save/schema.ts`), render sharpness (`core/sharpness.ts`), traffic fines and licence points (`rules/offences.ts`), play time, rent days and unpaid fines (`rules/life.ts`), respray, impound and the unpaid-fines warrant (`rules/police.ts`), race rivals and pay by place (`rules/races.ts`), taxi and bus pay and missions (`rules/work.ts`). Next in line: settings store, economy (prices, pay, rent), device helpers, then the simulation systems (traffic, transit, people) behind interfaces so they can move to a web worker.
 
 Rules for the migration:
 

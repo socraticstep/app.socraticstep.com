@@ -7,6 +7,7 @@ import { Sharpness } from './core/sharpness';
 import { FINES, fineAmount, mayFine, recordFine, decayPoints } from './rules/offences';
 import { playMinute, advancePlay, daysDue, minutesUntil, timeLeft, payDebt, settleNegative, owes } from './rules/life';
 import { PLACE_PAY, REPEAT, RIVALS, makeCourse, ordinal, posAt, racePay, rivalTimes, runsToday } from './rules/races';
+import { BUS, MISSIONS, TAXI, busBonus, busStopPay, cleanMissions, currentMission, legLimit, missionEvents, shiftStops, taxiLimit, taxiPay } from './rules/work';
 import { IMPOUND_FEE, WARRANT_GRACE, canRespray, holdCar, impounded, newPaint, payImpound, resprayCost, trackDebt, warrant, warrantIn } from './rules/police';
 import { sanitizeSave, parseSave, envelope as saveEnvelope, saveCode as toSaveCode } from './save/schema';
 {
@@ -2588,20 +2589,65 @@ async function buildExterior(THREE,{renderer,low}){
   const STATS={cr:0,hrs:0,jobs:0};try{Object.assign(STATS,JSON.parse(localStorage.getItem(SLOTK(SLOT))||'{}'))}catch(e){}
   const SAVEI={n:0},CLOUDH={save:null,del:null,race:null,ev:null};const saveStats=()=>{try{STATS.at=Date.now();localStorage.setItem(SLOTK(SLOT),JSON.stringify(STATS));localStorage.setItem('stacks-city-last',String(SLOT));SAVEI.n++}catch(e){}if(CLOUDH.save&&STATS.started)try{CLOUDH.save(SLOT)}catch(e){}};let flash='';
   const DEST=()=>{const h=pk3(HUBS);return r3()<.25?{x:ZC.x,z:ZC.z+6,n:'the library'}:{x:h.x,z:h.z,n:'the '+SUBN(h.i)+' hub',hub:h.i}};
-  function jobStart(k){jobStop(true);const px=ppos.x,pz=ppos.z;let J;
+  /* v47: taxi and bus shifts, and the mission chain (rules/work.ts). A shift keeps going until you end it; each fare or stop pays as you go. */
+  const WKH={n:0,why:''};
+  function msEv(evs){const r=missionEvents(cleanMissions(STATS.ms),evs);STATS.ms=r.st;if(!r.done)return'';STATS.cr+=ecoI('mission',r.done.r);cev('mission',{id:r.done.id});saveStats();return`Mission done: ${r.done.n}. +${r.done.r} credits`}
+  const wkMult=k=>{const v=vehOf(STATS.car),own=!(curBody&&curBody.startsWith('m:'));return(STATS.perk==='driver'?1.25:1)*(k==='taxi'?own?v.ride||1:curBody==='m:taxi'?1.3:1:1)};
+  const roadAt=(x,z)=>{const b=roadNear(x,z);return{x:b.p.x,z:b.p.z}};
+  function taxiPick(J){const px=ppos.x,pz=ppos.z,c=[],c2=[];for(let i=0;i<pplOn;i++){const a=AG[i];if(a.hid||a.ctl||a.kid||a.child||a.pr&ROB)continue;const d=Math.hypot(a.x-px,a.z-pz);if(d>TAXI.pick[0]&&d<TAXI.pick[1])c.push(i);else if(d>25&&d<600)c2.push(i)}if(!c.length)c.push(...c2);
+    if(!c.length){Object.assign(J,{stage:2,wait:2,t:'Taxi shift: waiting for someone to hail you'});return false}const i=pk3(c),a=AG[i];a.ctl=1;a.st='do';a.mv=0;a.pose=4;a.act='Waiting for a taxi';
+    Object.assign(J,{stage:0,pass:i,x:a.x,z:a.z,t:`Taxi: ${a.name} is waving near ${distAt(a.x,a.z)}. Pick them up`});return true}
+  function taxiDest(x,z){const c=SPOT.any.filter(s=>{const d=Math.hypot(s.x-x,s.z-z);return d>TAXI.trip[0]&&d<TAXI.trip[1]});if(c.length){const s=pk3(c),r=roadAt(s.x,s.z);return{x:r.x,z:r.z,sx:s.x,sz:s.z,n:s.d}}const D=DEST();return{x:D.x,z:D.z,sx:D.x,sz:D.z,n:D.n}}
+  function busNearest(px,pz){let best=null,bd=1e18;BUSL.forEach((Ln,li)=>Ln.S.forEach((s,si)=>{const d=(s.rx-px)**2+(s.rz-pz)**2;if(d<bd){bd=d;best={li,si,d:Math.sqrt(d)}}}));return best}
+  function jobStart(k){jobStop(true);WKH.why='';const px=ppos.x,pz=ppos.z;let J;
+    if((k==='taxi'||k==='bus')&&(G.walk||INSIDE.on)){WKH.why=k==='bus'?'Get in your car first: you drive to the bus stop to take over a bus':'Get in your car first: taxi work needs a car';return null}
+    if((k==='taxi'||k==='bus'||k==='ride'||k==='medic')&&(v4CH.on||LIFE.pull)){WKH.why='No one will ride with you while the police are after you';return null}
+    if((k==='taxi'||k==='bus')&&V5.race){WKH.why='Finish or leave the race first';return null}
+    if(k==='taxi'){J={k,shift:1,car:1,fares:0,earned:0,t0:performance.now()};G.job=J;if(!taxiPick(J))J.wait=.1;jBeam.visible=jRing.visible=true;return'Taxi shift started. '+J.t}
+    if(k==='bus'){const b=busNearest(px,pz);if(!b){WKH.why='No bus stop found nearby';return null}const Ln=BUSL[b.li],s=Ln.S[b.si];
+      J={k,shift:1,car:1,li:b.li,si:b.si,stage:0,x:s.rx,z:s.rz,t:`Bus: drive to ${s.n} to take over the ${Ln.n} bus`,earned:0,t0:performance.now()};G.job=J;jBeam.visible=jRing.visible=true;return J.t}
     if(k==='ride'){const c=[];for(let i=0;i<pplOn;i++){const a=AG[i];if(a.hid||a.ctl||a.kid||a.child||a.pr&ROB)continue;const d=Math.hypot(a.x-px,a.z-pz);if(d>120&&d<520)c.push(i)}if(!c.length)return null;const i=pk3(c),a=AG[i];a.ctl=1;a.st='do';a.mv=0;a.pose=4;
       J={k,stage:0,pass:i,x:a.x,z:a.z,t:'Pick up '+a.name+' near '+distAt(a.x,a.z),car:1}}
     else if(k==='kit')J={k,stage:0,x:ZC.x,z:ZC.z,t:'Collect a course kit at the library'};
     else{const s=pk3(SPOT.any.filter(s=>{const d=Math.hypot(s.x-px,s.z-pz);return d>150&&d<600}));if(!s)return null;J={k,stage:0,x:s.x,z:s.z,t:'Someone feels unwell near '+s.d+'. Drive there',car:1}}
     J.t0=performance.now();G.job=J;jBeam.visible=jRing.visible=true;return J.t}
-  function jobStop(quiet){const J=G.job;if(!J)return;if(J.pass!=null){const a=AG[J.pass];a.ctl=0;a.hid=0;a.st='idle'}G.job=null;jBeam.visible=jRing.visible=false}
-  function pay(n){const k=G.job&&G.job.k,v=vehOf(STATS.car),pk=STATS.perk;n=Math.round(LIVE.pay*n*(k==='kit'?(pk==='courier'?1.25:1)*(v.kit||1):k==='ride'?(pk==='driver'?1.25:1)*(v.ride||1):k==='medic'&&pk==='medic'?1.25:1));STATS.cr+=ecoI('job_'+(k||'x'),n);STATS.jobs++;saveStats();cev('job',{k:k||'',n});flash='Job done: +'+n+' credits';jobStop()}
-  function jobStep(){const J=G.job;if(!J)return;const px=ppos.x,pz=ppos.z,d=Math.hypot(px-J.x,pz-J.z),slow=G.walk||Math.abs(G.vf)<2,inCar=!G.walk;
-    jBeam.position.set(J.x,30,J.z);jRing.position.set(J.x,.09,J.z);if(d>(J.car?8:6)||!slow)return;if(J.car&&!inCar&&J.stage<2){flash='This job needs your car';return}
+  function jobStop(quiet){const J=G.job;if(!J)return;if(J.pass!=null){const a=AG[J.pass];a.ctl=0;a.hid=0;a.st='idle';a.act=''}G.job=null;jBeam.visible=jRing.visible=false;if(J.drv)applyCar();
+    if(!quiet&&J.shift&&J.earned>0&&!flash)flash=`Shift over: you earned ${J.earned} credits`}
+  function pay(n,evs){const k=G.job&&G.job.k,v=vehOf(STATS.car),pk=STATS.perk;n=Math.round(LIVE.pay*n*(k==='kit'?(pk==='courier'?1.25:1)*(v.kit||1):k==='ride'?(pk==='driver'?1.25:1)*(v.ride||1):k==='medic'&&pk==='medic'?1.25:1));STATS.cr+=ecoI('job_'+(k||'x'),n);STATS.jobs++;saveStats();cev('job',{k:k||'',n});flash='Job done: +'+n+' credits';const mt=evs?msEv(evs):'';if(mt)flash+='. '+mt;jobStop(true)}
+  function shiftEnd(why){const J=G.job;if(!J)return;flash=why+(J.earned>0?`. You earned ${J.earned} credits this shift`:'');jobStop(true)}
+  function taxiStep(J,dt,d,slow){const px=ppos.x,pz=ppos.z;
+    if(J.stage===2){if((J.wait-=dt)<=0&&!taxiPick(J))J.wait=2;return}
+    const a=AG[J.pass];if(!a){taxiPick(J);return}
+    if(J.stage===0){if(G.walk)return;if(d>10||!slow)return;a.hid=1;pplI.setMatrixAt(J.pass,ZERO);const D2=taxiDest(a.x,a.z),dist=Math.hypot(D2.x-a.x,D2.z-a.z);
+      Object.assign(J,{stage:1,x:D2.x,z:D2.z,sx:D2.sx,sz:D2.sz,dn:D2.n,dist,lim:taxiLimit(dist),el:0,h0:WKH.n});flash=`${a.name} got in. Take them to ${D2.n}`;return}
+    J.el+=dt;if(G.walk){a.x=px+2;a.z=pz;a.hid=0;a.ctl=0;a.st='idle';a.act='';J.pass=null;shiftEnd('Your passenger got out when you left the car, so the fare was lost');return}
+    const left=Math.max(0,Math.ceil(J.lim-J.el)),hits=WKH.n-J.h0,meter=Math.round(TAXI.flag+J.dist*TAXI.perM);
+    J.t=`Taxi: take ${a.name} to ${J.dn} · meter ${meter}`+(hits?' · no tip after the knock':left?` · ${left} s for a full tip`:' · running late');
+    if(d>10||!slow)return;const P=taxiPay(J.dist,J.el,hits,LIVE.pay,wkMult('taxi'));a.x=J.sx;a.z=J.sz;a.ctl=0;a.hid=0;a.st='idle';a.act='';J.pass=null;
+    STATS.cr+=ecoI('job_taxi',P.total);STATS.jobs++;J.fares++;J.earned+=P.total;cev('job',{k:'taxi',n:P.total});
+    flash=`Fare done: +${P.total} credits`+(P.tip?` with a ${P.clean?'full ':''}tip`:hits?'. No tip after the knock':'. No tip, the ride ran late');const mt=msEv(P.clean?['taxi','taxi_clean']:['taxi']);if(mt)flash+='. '+mt;saveStats();
+    Object.assign(J,{stage:2,wait:2.5,x:px,z:pz,t:'Taxi shift: looking for the next fare'})}
+  function busTake(J){const Ln=BUSL[J.li],O=BOPS[Ln.op];if(STATS.dent)delete STATS.dent['m:'+O.k];setBody('m:'+O.k);if(curBody!=='m:'+O.k)return false;heroM=O.ms;paintM.color.set(Ln.c);VP.grip=6.5;
+    Object.assign(J,{drv:1,body:curBody,stage:1,q:shiftStops(Ln.S.length,J.si+1),n:0,on:0,el:0,dw:0,h0:WKH.n,fx:Ln.S[J.si].rx,fz:Ln.S[J.si].rz});busLeg(J);return true}
+  function busLeg(J){const Ln=BUSL[J.li],s=Ln.S[J.q[J.n]];J.x=s.rx;J.z=s.rz;J.lim=legLimit(Math.abs(s.rx-J.fx)+Math.abs(s.rz-J.fz));J.el=0;J.dw=0}
+  function busStep(J,dt,d){const Ln=BUSL[J.li];
+    if(J.stage===0){if(G.walk||d>12||Math.abs(G.vf)>1.5)return;if(!busTake(J)){shiftEnd('That bus is not ready yet. Try again in a moment');return}flash=`You took over the ${Ln.n} bus (${BOPS[Ln.op].n}). Stop at the next ${J.q.length} stops`;return}
+    if(G.walk){shiftEnd('You left the bus, so the shift ended');return}if(curBody!==J.body){shiftEnd('The bus shift ended');return}
+    J.el+=dt;const s=Ln.S[J.q[J.n]],left=Math.max(0,Math.ceil(J.lim-J.el));
+    if(d<10&&Math.abs(G.vf)<1){J.dw+=dt;J.t=`Bus ${Ln.n}: doors open at ${s.n}`}else{J.dw=0;J.t=`Bus ${Ln.n}: stop ${J.n+1} of ${J.q.length}, ${s.n}`+(left?` · ${left} s to be on time`:' · running late')}
+    if(J.dw<2)return;const onT=J.el<=J.lim,p=Math.round(busStopPay(onT,LIVE.pay)*wkMult('bus'));STATS.cr+=ecoI('job_bus',p);J.earned+=p;J.on+=onT?1:0;J.fx=s.rx;J.fz=s.rz;J.n++;
+    if(J.n<J.q.length){flash=`${s.n}: ${onT?'on time':'late'}, +${p} credits`;busLeg(J);saveStats();return}
+    const hits=WKH.n-J.h0,b=Math.round(busBonus(J.q.length,J.on,hits,LIVE.pay)*wkMult('bus'));STATS.cr+=ecoI('job_bus',b);J.earned+=b;STATS.jobs++;cev('job',{k:'bus',n:J.earned,on:J.on,h:hits});
+    const clean=J.on>=J.q.length&&!hits;flash=`Bus shift done: ${J.on} of ${J.q.length} stops on time, +${J.earned} credits`+(b?` with a ${b} credit bonus`:hits>=BUS.maxHits?'. No bonus after too many knocks':'');const mt=msEv(clean?['bus_shift','bus_clean']:['bus_shift']);if(mt)flash+='. '+mt;saveStats();jobStop(true)}
+  function jobStep(dt){const J=G.job;if(!J)return;dt=dt||0;const px=ppos.x,pz=ppos.z,d=Math.hypot(px-J.x,pz-J.z),slow=G.walk||Math.abs(G.vf)<2,inCar=!G.walk;
+    jBeam.position.set(J.x,30,J.z);jRing.position.set(J.x,.09,J.z);jBeam.visible=jRing.visible=!(J.k==='taxi'&&J.stage===2);
+    if(J.shift&&(v4CH.on||LIFE.pull)){if(J.pass!=null&&J.stage===1){const a=AG[J.pass];a.x=px+2;a.z=pz}shiftEnd(J.k==='bus'?'The bus shift ended when the police came after you':'Your passenger left when the police came after you');return}
+    if(J.k==='taxi'){taxiStep(J,dt,d,slow&&inCar);return}if(J.k==='bus'){busStep(J,dt,d);return}
+    if(d>(J.car?8:6)||!slow)return;if(J.car&&!inCar&&J.stage<2){flash='This job needs your car';return}
     const el=(performance.now()-J.t0)/1000;
     if(J.k==='ride'){const a=AG[J.pass];if(J.stage===0){a.hid=1;pplI.setMatrixAt(J.pass,ZERO);const D2=DEST();Object.assign(J,{stage:1,x:D2.x,z:D2.z,dn:D2.n,t:'Take '+a.name+' to '+D2.n,dist:Math.hypot(D2.x-px,D2.z-pz),t1:performance.now()})}
       else{a.x=px+3;a.z=pz;a.ctl=0;a.hid=0;a.st='idle';J.pass=null;pay(Math.round(30+J.dist/12+Math.max(0,120-(performance.now()-J.t1)/1000)/3))}}
-    else if(J.k==='kit'){if(J.stage===0){const h=pk3(HUBS);Object.assign(J,{stage:1,x:h.x,z:h.z,hub:h.i,t:'Deliver the '+SUBN(h.i)+' kit to its hub'})}else{visit(J.hub);pay(Math.round(45+el/8))}}
+    else if(J.k==='kit'){if(J.stage===0){const h=pk3(HUBS);Object.assign(J,{stage:1,x:h.x,z:h.z,hub:h.i,t:'Deliver the '+SUBN(h.i)+' kit to its hub'})}else{visit(J.hub);pay(Math.round(45+el/8),['kit'])}}
     else{if(J.stage===0)Object.assign(J,{stage:1,x:160,z:-160,t:'Drive them to the hospital',t1:performance.now()});else pay(Math.round(60+Math.max(0,150-(performance.now()-J.t1)/1000)/2))}}
   function study(i){STATS.hrs++;passTime(60);if(STATS.perk==='student')STATS.cr+=ecoI('study',15);saveStats();if(CLK.run){CLK.h=(CLK.h+1)%24;lightAt(CLK.h,true)}return STATS.hrs}
   /* ---------- your life in the city: who you are, what you drive, where you live, and the rules of the road ---------- */
@@ -2903,9 +2949,11 @@ async function buildExterior(THREE,{renderer,low}){
       const m=new THREE.Mesh(ge,[heroAM,LM.h,LM.t][c]);m.castShadow=!low;g.add(m);if(c===1)hlm=m;if(c===2)tlm=m});
     let DP=null;if(R.p){DP=dgMake(R.p,true);const m=new THREE.Mesh(DP.g,heroPM);m.castShadow=!low;g.add(m)}
     let gm=null;if(md.g){gm=new THREE.Mesh(md.g,VM.g);gm.renderOrder=2;g.add(gm)}
+    /* buses carry their wheels in the model (v47) */
+    if(md.w&&!md.hl){const m=new THREE.Mesh(md.w,heroAM);m.castShadow=!low;g.add(m)}
     return{g,md,DA,DP,hlm,tlm,gm}}
   function wheelsK(md){hero.wheels.forEach((w,i)=>{if(!w.userData.old)w.userData.old=[...w.children];for(const o of w.userData.old)o.visible=!md;
-    if(!md){if(w.userData.k)w.userData.k.visible=false;return}
+    if(!md||!md.hl){if(w.userData.k)w.userData.k.visible=false;return}
     if(!w.userData.k){w.userData.k=new THREE.Mesh(md.hl,heroAM);w.userData.k.castShadow=!low;w.add(w.userData.k)}const k=w.userData.k;k.visible=true;k.geometry=i%2?md.hr:md.hl;
     w.position.set(i<2?md.wx[0]:md.wx[1],md.r,(i%2?1:-1)*md.wz);w.scale.setScalar(md.r/.35)})}
   function setBody(id){const mo=id&&id.startsWith('m:')?id.slice(2):HB[id],md=VF&&mo&&VF.MD[mo];
@@ -3115,7 +3163,7 @@ async function buildExterior(THREE,{renderer,low}){
   const V5={smT:0,hornT:0,lastM:null,race:null,gT:0,warnE:0,lastCd:0,gpad:0};
   const condOf=id=>{const c=STATS.cond&&STATS.cond[id||STATS.car];return typeof c==='number'?c:100};
   function setCond(v){STATS.cond=STATS.cond||{};STATS.cond[STATS.car]=Math.max(0,Math.min(100,Math.round(v*10)/10))}
-  function hurtCar(imp){if(G.walk||!STATS.started||imp<3.2)return;const v=vehOf(STATS.car),was=condOf();if(was<=0)return;setCond(was-(imp-2.4)*2.4*(v.tough?.5:1));const c=condOf();
+  function hurtCar(imp){if(!G.walk&&imp>=3.2)WKH.n++;if(G.job&&G.job.drv)return;if(G.walk||!STATS.started||imp<3.2)return;const v=vehOf(STATS.car),was=condOf();if(was<=0)return;setCond(was-(imp-2.4)*2.4*(v.tough?.5:1));const c=condOf();
     if(was>0&&c<=0)flash='Your car is wrecked and can only crawl. Call a tow in the Car app';else if(was>=40&&c<40)flash='Your car is badly damaged and slower. Northline Motors can repair it';saveStats()}
   const repairCost=()=>{const c=condOf();return c>=100&&!LIFE.flat?0:Math.max(20,Math.round((100-c)*3))};
   function repairCar(){const cost=repairCost();if(!cost)return'fine';if(Math.hypot((G.walk?W.x:G.x)-DEAL.x,(G.walk?W.z:G.z)-DEAL.z)>40)return'far';if(STATS.cr<cost)return'cash';STATS.cr-=ecoO('repair',cost);setCond(100);dmgClear();LIFE.flat=0;gMark('repair');saveStats();return'ok'}
@@ -3124,7 +3172,7 @@ async function buildExterior(THREE,{renderer,low}){
   const resprayCheck=()=>canRespray({chased:v4CH.on,seen:v4CH.seen,inCar:!G.walk&&!G.ride&&G.watch<0&&!INSIDE.on,dist:Math.hypot(G.x-DEAL.x,G.z-DEAL.z),cr:STATS.cr,heat:v4CH.heat});
   function respray(){const r=resprayCheck();if(r!=='ok')return r;const c=resprayCost(v4CH.heat),h=v4CH.heat;STATS.cr-=ecoO('respray',c);STATS.paints=STATS.paints||{};STATS.paints[STATS.car]=newPaint(STATS.paints[STATS.car]||vehOf(STATS.car).col,PAINTS,Math.random());applyCar();cev('respray',{h,f:c,...pxz()});chaseEnd();gMark('lose');saveStats();return'ok'}
   function towCar(){if(v4CH.on||LIFE.pull)return'police';if(impounded(STATS,STATS.car))return'impound';if(STATS.cr<250)return'cash';STATS.cr-=ecoO('tow',250);if(INSIDE.on)intLeave();travel(DEAL.x,DEAL.z);saveStats();return'ok'}
-  function topStep(){const v=vehOf(STATS.car),c=condOf();let k=c<=0?.12:c<40?.75:1;if(LIFE.flat)k*=.45;if(STATS.started&&(STATS.en??100)<=0)k*=.7;VP.top=v.top*k;VP.acc=v.a*(c<=0?.5:1)}
+  function topStep(){if(G.job&&G.job.drv){VP.top=15;VP.acc=3.8;return}const v=vehOf(STATS.car),c=condOf();let k=c<=0?.12:c<40?.75:1;if(LIFE.flat)k*=.45;if(STATS.started&&(STATS.en??100)<=0)k*=.7;VP.top=v.top*k;VP.acc=v.a*(c<=0?.5:1)}
   /* smoke from a damaged engine */
   const SMK=[];{const g=new THREE.SphereGeometry(.45,8,6);for(let i=0;i<14;i++){const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:'#4d4d4d',transparent:true,opacity:0,depthWrite:false}));m.visible=false;m.userData.dyn=1;m.userData.l=0;scene.add(m);SMK.push(m)}}
   function smokeStep(dt){const c=condOf(),on=STATS.started&&!G.walk&&c<40&&!PV.on;V5.smT-=dt;
@@ -3149,7 +3197,7 @@ async function buildExterior(THREE,{renderer,low}){
   const RACES=RDEF.map(buildRace).filter(Boolean);
   const raceRings=RACES.map(()=>({r:mkRing('#e64d8a',4.4,5.4),b:mkBeam('#e64d8a',1.2,40)})),cRing=mkRing('#ff4f8a',5.6,7),cBeam=mkBeam('#ff4f8a',2,70);
   const raceAt=(x,z)=>RACES.find(r=>Math.hypot(r.x-x,r.z-z)<9);
-  function raceStart(i){const R=RACES[i];if(!R)return'bad';if(G.walk)return'car';if(v4CH.on||LIFE.pull)return'police';if(V5.race)return'busy';if(Math.hypot(G.x-R.x,G.z-R.z)>40)return'far';
+  function raceStart(i){const R=RACES[i];if(!R)return'bad';if(G.walk)return'car';if(v4CH.on||LIFE.pull)return'police';if(V5.race)return'busy';if(Math.hypot(G.x-R.x,G.z-R.z)>40)return'far';if(G.job&&G.job.shift)shiftEnd('Your shift ended when the race started');
     G.x=R.x;G.z=R.z;G.h=R.h;G.cy=R.h;G.vx=G.vz=G.vf=G.steer=0;LIFE.route=null;V5.race={i,cp:0,cd:3.2,t:0,go:false,rv:rivalsIn(R)};V5.lastCd=4;return'ok'}
   function raceStop(why){if(!V5.race)return;rivalsOut(V5.race);V5.race=null;cRing.visible=cBeam.visible=false;if(why)flash=why}
   const fmtT=s=>Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0');
@@ -3168,7 +3216,7 @@ async function buildExterior(THREE,{renderer,low}){
     if(r)rivalsOut(r);V5.race=null;cRing.visible=cBeam.visible=false;V5.lastRace={place,field,pay,m,runs,T};
     const bits=[`Finished ${R.n} in ${fmtT(T)}`+(field>1?`, ${ordinal(place)} of ${field}`:'')+(pay.place?`: +${pay.place} credits`:'')];
     if(pay.medal)bits.push(`${['Bronze','Silver','Gold'][m-1]} medal: +${pay.medal} credits`);else if(m)bits.push(`${['Bronze','Silver','Gold'][m-1]} time`);
-    if(best)bits.push('New best time');if(runs>=1&&pay.place)bits.push('Races repeated today pay less');flash=bits.join('. ')}
+    if(best)bits.push('New best time');if(runs>=1&&pay.place)bits.push('Races repeated today pay less');if(place<=2){const mt=msEv(['race_top2']);if(mt)bits.push(mt)}flash=bits.join('. ')}
   /* rival racers: three traffic cars drive the course against you, then go back to traffic */
   const RIVC=['#e64d8a','#2fb6c9','#f0a020'],RVOK=new Set(['sport','hatch','sedan','lux','suv','taxi']);
   function rivalsIn(R){const out=[],times=rivalTimes(R.par,Math.random),grid=[[0,3.1],[0,-3.1],[10,0]];
@@ -3239,8 +3287,9 @@ async function buildExterior(THREE,{renderer,low}){
     {id:'lose',t:'Get away from a police chase',r:100,ok:()=>GX('lose')}];
   function goalStep(dt){if(!STATS.started)return;if(G.place&&G.place.k==='deal')gMark('deal');if(G.zone)gMark('lib');if((V5.gT-=dt)>0)return;V5.gT=.5;STATS.goals=STATS.goals||[];
     for(const g of GOALS)if(!STATS.goals.includes(g.id)&&g.ok()){STATS.goals.push(g.id);STATS.cr+=ecoI('goal',g.r);cev('goal',{id:g.id});flash=`Goal done: ${g.t}. +${g.r} credits`;saveStats();break}}
+  const missionList=()=>{const s=cleanMissions(STATS.ms);return MISSIONS.map((m,i)=>({id:m.id,n:m.n,t:m.t,r:m.r,need:m.need,c:i===s.i?s.c:0,done:i<s.i,now:i===s.i}))};
   const goalList=()=>GOALS.map(g=>({id:g.id,t:g.t,r:g.r,done:!!(STATS.goals&&STATS.goals.includes(g.id))}));
-  function goalNext(){const g=GOALS.find(g=>!(STATS.goals&&STATS.goals.includes(g.id)));if(!g)return null;const p=g.at&&g.at();return p?{t:'Goal: '+g.t,d:Math.round(Math.hypot(p.x-ppos.x,p.z-ppos.z)),b:Math.atan2(p.z-ppos.z,p.x-ppos.x)}:{t:'Goal: '+g.t}}
+  function goalNext(){const g=GOALS.find(g=>!(STATS.goals&&STATS.goals.includes(g.id)));if(!g){const ms=cleanMissions(STATS.ms),m=currentMission(ms);return m?{t:`Mission: ${m.t}`+(m.need>1?` (${ms.c} of ${m.need})`:'')}:null}const p=g.at&&g.at();return p?{t:'Goal: '+g.t,d:Math.round(Math.hypot(p.x-ppos.x,p.z-ppos.z)),b:Math.atan2(p.z-ppos.z,p.x-ppos.x)}:{t:'Goal: '+g.t}}
   /* v36 sound: every sound is made live by Web Audio from oscillators and noise, nothing is recorded or downloaded. One master volume
      feeds three mixes (effects, city, radio) through a gentle compressor. Effects: the player's engine (a four-cylinder hum with gear
      changes, a deeper V8 for the Vela, a motor whine for the electric Lumen), road roar, tyre squeal, wind, doors, footsteps on
@@ -3375,7 +3424,7 @@ async function buildExterior(THREE,{renderer,low}){
     const fx=Math.cos(G.h),fz=-Math.sin(G.h),m=G.cm|0;
     if(m===2){const B=bonnet(),yy=G.h+CAMX.oy+(CAMX.back?Math.PI:0);P.set(G.x+fx*B.f,B.y,G.z+fz*B.f);L.set(P.x+Math.cos(yy)*10,B.y-.25+Math.sin(CAMX.op)*8,P.z-Math.sin(yy)*10);return}
     if(m===3){streetCam(dt,fx,fz);return}
-    CAMX.sc=null;const far=m===1;let back=(far?12.5:6.4)*CDM[cv('camd',3,1)];const up=Math.max(.9,(far?5.4:2.35)*CHM[cv('camh',3,1)]+CAMX.op*3);
+    CAMX.sc=null;const far=m===1,big=heroCol.hw>4?(heroCol.hw+5)/6.4:1;let back=(far?12.5:6.4)*CDM[cv('camd',3,1)]*big;const up=Math.max(.9,(far?5.4:2.35)*CHM[cv('camh',3,1)]*big+CAMX.op*3);
     const yaw=G.cy+CAMX.oy+(CAMX.back?Math.PI:0),cx=-Math.cos(yaw),cz=Math.sin(yaw);
     gather(G.x,G.z,back+1.5);let want=back;for(let s=1.2;s<=back;s+=.3)if(camBlock(G.x+cx*s,G.z+cz*s)){want=Math.max(1,s-.5);break}
     CAMX.bk=want<CAMX.bk?want:Math.min(want,CAMX.bk+dt*5);P.set(G.x+cx*CAMX.bk,up+Math.max(0,2.6-CAMX.bk)*.9,G.z+cz*CAMX.bk);if(camBlock(P.x,P.z)){P.x=G.x+cx*.6;P.z=G.z+cz*.6;P.y=Math.max(P.y,3.2)}
@@ -3414,7 +3463,7 @@ async function buildExterior(THREE,{renderer,low}){
     else{G.vx*=.8;G.vz*=.8;G.vf*=.8;if(G.ride){if(G.ride.tr)AV.visible=false}else walkStep(dt,busy?idle:v5inp(inp))}
     if(G.ride)rideStep();
     ppos.on=true;ppos.w=G.walk;{const sg=G.vf<0?-1:1;ppos.fx=Math.cos(G.h)*sg;ppos.fz=-Math.sin(G.h)*sg}ppos.y=G.walk?0:G.y;ppos.rd=!!(G.ride&&G.ride.tr);ppos.v=G.walk?0:Math.abs(G.vf);ppos.x=G.walk?W.x:G.x;ppos.z=G.walk?W.z:G.z;
-    govStep();npcStep(dt);dmgFrame(dt);cityStep(dt,t);GLW.step(t);bsStep(t);mbStep(t);jobStep();if(G.on)lifeStep(dt,imp);audStep(dt);
+    govStep();npcStep(dt);dmgFrame(dt);cityStep(dt,t);GLW.step(t);bsStep(t);mbStep(t);jobStep(dt);if(G.on)lifeStep(dt,imp);audStep(dt);
     if(EVT.on&&CLK.tm>EVT.until){EVT.on=false;eRing.visible=false}
     if(imp>2.5)G.shake=Math.min(1,G.shake+imp*.05);if(imp>3&&body.classList.contains('coarse')&&STATS.buzz!==0&&navigator.vibrate&&t-(G.buzzT||0)>.6){G.buzzT=t;try{navigator.vibrate(Math.min(60,Math.round(imp*6)))}catch(e){}}if(imp>6&&t-crashT>4){crashT=t;cev('crash',{...pxz(),v:Math.round(imp)})}G.shake*=Math.exp(-dt*5);
     hero.car.position.set(G.x,G.y,G.z);hero.car.rotation.y=G.h;hero.car.rotation.z=G.dk?Math.atan((yAt(G.dk,G.z+.6)-yAt(G.dk,G.z-.6))/1.2*-Math.sin(G.h)):0;
@@ -3488,8 +3537,8 @@ async function buildExterior(THREE,{renderer,low}){
     return{o,walkers:vis.filter(i=>AG[i].st==='walk'&&!AG[i].wt&&!AG[i].kid).map(i=>[i,AG[i].x,AG[i].z])}};
   return{scene,cam,update,refl:()=>{try{RFL.draw()}catch(e){RFL.off=true;console.warn('Wet road reflections turned off:',e&&e.message)}},game:{begin,end,tick,reset,cam:()=>{if(G.walk)G.fp=!G.fp;else{G.cm=((G.cm|0)+1)%4;CAMX.sc=null;CAMX.oy=CAMX.op=0}return G.walk?(G.fp?'first person':'over the shoulder'):['close chase','far chase','front view','street cameras'][G.cm]},lookBack:v=>{CAMX.back=v?1:0},camx:CAMX,lampMode:()=>lampMode,map,G,walk:toggleWalk,look,travel:(x,z)=>{if(impounded(STATS,STATS.car))return'impound';travel(x,z);return'ok'},visit,visited:VIS,hubs:HUBS,
     clock:CLK,setClock,setSpeed:s=>{CLK.sp=s},setWeather,setTraffic:f=>{trafF=f;return setTraffic(f)},setCrowd,signals:o=>{sigOn=o},transit:(m,b,mt=true)=>{mgOn=m;busOn=b;mtOn=mt;setTraffic(trafF)},lamps:m=>{lampMode=m;lightAt(CLK.h)},
-    life:{live:LIVE,ecoFlush,credits:()=>STATS.cr|0,where:()=>{const x=ppos.x,z=ppos.z;let pl='',bd=3600;for(const q of map.places){const d=(q[1]-x)**2+(q[2]-z)**2;if(d<bd){bd=d;pl=q[0]}}return{x,z,m:INSIDE.on?'inside':G.ride?String(G.ride.k||'maglev'):G.walk?'walk':'drive',car:STATS.car,place:pl}},gift:n=>{n=Math.round(+n||0);if(!(n>0)||!STATS.started)return false;STATS.cr+=ecoI('gift',n);saveStats();return true},cloud:{H:CLOUDH,out:cloudOut,in:cloudIn,raceBests},CHARS,LOOKS,PICKS:RBPICK,VEH,HOMES,DEAL,HQ,LIMIT,CAMS,newGame,applyAll,buyCar,sellCar,setCar,buyHome,rentHome,moveIn,endRent,sleep,hqPay,respray,resprayCheck,resprayCost:()=>resprayCost(v4CH.heat),IMPOUND_FEE,overdue:()=>{if(!owes(STATS))return null;const m=warrantIn(STATS,gmin());return m?later(gmin()+m):'now'},owned,homeOf,vehOf,chOf,route:(x,z,n)=>{LIFE.route=x==null?null:{x,z,n}},susp:()=>susp()?later(STATS.susp):null,wanted:()=>v4CH.on?v4CH.heat:0,enter:intEnter,leave:intLeave,nap:napHour,studyHome,preview,sndInit,beep,aui:audUi,audApply,units:()=>v4CH.u.filter(n=>!n.back&&!n.off).map(n=>n.p),slotInfo,useSlot,pickSlot,saveTo,delSlot,exportSave,saveCode,importSave,slot:()=>SLOT,chase:v4CH,int:INT,home:()=>LIFE.home,save:saveStats,applyCar,cond:condOf,repairCost,repair:repairCar,tow:towCar,eat,FOOD,races:raceInfo,raceStart,raceStop,horn,lights:setLights,radio:setRadio,stations:STNS.map(s=>s.n),goals:goalList,gMark},
-    event:cityEvent,watch,takeover,callCar,ride:rideStart,rideToggle,metroFirst:i=>{const S=MNET[i]&&MNET[i].ST[0],T=S&&S.T[0];return T?{n:S.n,x:T.x,z:T.z}:null},mtEta,busFirst:i=>{const s=BUSL[i]&&BUSL[i].S[0];return s?{n:s.n,x:s.B.T.x,z:s.B.T.z}:null},busEta,jobStart,jobStop,study,stats:STATS,hhmm,roles:ROLE,census,find:ro=>{const i=findRole(ro);if(i>=0)watch(i);return i},dbg:{v46:{RACES,V5,raceStart,raceEnd,raceStop},v28:{PN,PE,PS,PX,PG,PSIG,RDS,AG,crossRoad,pRoute,pSeg,go:(i,x,z)=>go(AG[i],x,z),sigPh,redLeft,SJ,sgT:()=>sgT,NPC,ROLE},v26:{MNET,MSTA,MTR,MXS,MZ,MCR,MBD,MI,mtEta,mtP,metroD,mtOn:()=>mtOn},v25:{BUSL,BSTOP,BSV,busEta},v24:{RFL,GLW,WX,ENVB},v22:{det:DET,str:STR,trees:()=>TREES&&{n:TREES.n,cnt:TREES.cnt,st:TREES.st,kinds:TREES.kinds}},v21:{DMG:()=>DMG,npcHurt,heroKB:()=>heroKB(),DEB,PUF,wreck},v20:{TG,TL,TY,VT,VF:()=>!!VF,vRelocate,SPRK,LIFE,hero:()=>({body:curBody,heroM,hw:heroCol.hw,CO:[...CO],spin:G.spin,slip:G.slip,vis:hero.body.children.filter(c=>c.visible).length})},v19:{TXS,PLN,SHIPS,FER,XC,FLY,TUN,BUSL,FARE,yAt,BOARD,stationAt},v17:{renderer,chaseStart,chaseEnd,IX,IZ,CAMX,carCam,colAt,COL,RIV,INT,INSIDE,sun,hemi,lightAt,intStep,BRI,camBlock,bonnet,STATS},RG,gather,nearL:()=>near,hit,hN,W,ppos,AG,SIG,PN,PE,SPOT,SEAT,STALL,NPC,TRAINS,BOARD,WX,EVT,SITES,CARTS,BUSK,POSTS,FIRE,PARKW,FOC}}}}
+    life:{live:LIVE,ecoFlush,credits:()=>STATS.cr|0,where:()=>{const x=ppos.x,z=ppos.z;let pl='',bd=3600;for(const q of map.places){const d=(q[1]-x)**2+(q[2]-z)**2;if(d<bd){bd=d;pl=q[0]}}return{x,z,m:INSIDE.on?'inside':G.ride?String(G.ride.k||'maglev'):G.walk?'walk':'drive',car:STATS.car,place:pl}},gift:n=>{n=Math.round(+n||0);if(!(n>0)||!STATS.started)return false;STATS.cr+=ecoI('gift',n);saveStats();return true},cloud:{H:CLOUDH,out:cloudOut,in:cloudIn,raceBests},CHARS,LOOKS,PICKS:RBPICK,VEH,HOMES,DEAL,HQ,LIMIT,CAMS,newGame,applyAll,buyCar,sellCar,setCar,buyHome,rentHome,moveIn,endRent,sleep,hqPay,respray,resprayCheck,resprayCost:()=>resprayCost(v4CH.heat),IMPOUND_FEE,overdue:()=>{if(!owes(STATS))return null;const m=warrantIn(STATS,gmin());return m?later(gmin()+m):'now'},owned,homeOf,vehOf,chOf,route:(x,z,n)=>{LIFE.route=x==null?null:{x,z,n}},susp:()=>susp()?later(STATS.susp):null,wanted:()=>v4CH.on?v4CH.heat:0,enter:intEnter,leave:intLeave,nap:napHour,studyHome,preview,sndInit,beep,aui:audUi,audApply,units:()=>v4CH.u.filter(n=>!n.back&&!n.off).map(n=>n.p),slotInfo,useSlot,pickSlot,saveTo,delSlot,exportSave,saveCode,importSave,slot:()=>SLOT,chase:v4CH,int:INT,home:()=>LIFE.home,save:saveStats,applyCar,cond:condOf,repairCost,repair:repairCar,tow:towCar,eat,FOOD,races:raceInfo,raceStart,raceStop,horn,lights:setLights,radio:setRadio,stations:STNS.map(s=>s.n),goals:goalList,missions:missionList,gMark},
+    event:cityEvent,watch,takeover,callCar,ride:rideStart,rideToggle,metroFirst:i=>{const S=MNET[i]&&MNET[i].ST[0],T=S&&S.T[0];return T?{n:S.n,x:T.x,z:T.z}:null},mtEta,busFirst:i=>{const s=BUSL[i]&&BUSL[i].S[0];return s?{n:s.n,x:s.B.T.x,z:s.B.T.z}:null},busEta,jobStart,jobStop,jobWhy:()=>WKH.why,study,stats:STATS,hhmm,roles:ROLE,census,find:ro=>{const i=findRole(ro);if(i>=0)watch(i);return i},dbg:{v47:{BUSL,BOPS,WKH,busNearest,setBody,curBody:()=>curBody,heroM:()=>heroM,VP,G},v46:{RACES,V5,raceStart,raceEnd,raceStop},v28:{PN,PE,PS,PX,PG,PSIG,RDS,AG,crossRoad,pRoute,pSeg,go:(i,x,z)=>go(AG[i],x,z),sigPh,redLeft,SJ,sgT:()=>sgT,NPC,ROLE},v26:{MNET,MSTA,MTR,MXS,MZ,MCR,MBD,MI,mtEta,mtP,metroD,mtOn:()=>mtOn},v25:{BUSL,BSTOP,BSV,busEta},v24:{RFL,GLW,WX,ENVB},v22:{det:DET,str:STR,trees:()=>TREES&&{n:TREES.n,cnt:TREES.cnt,st:TREES.st,kinds:TREES.kinds}},v21:{DMG:()=>DMG,npcHurt,heroKB:()=>heroKB(),DEB,PUF,wreck},v20:{TG,TL,TY,VT,VF:()=>!!VF,vRelocate,SPRK,LIFE,hero:()=>({body:curBody,heroM,hw:heroCol.hw,CO:[...CO],spin:G.spin,slip:G.slip,vis:hero.body.children.filter(c=>c.visible).length})},v19:{TXS,PLN,SHIPS,FER,XC,FLY,TUN,BUSL,FARE,yAt,BOARD,stationAt},v17:{renderer,chaseStart,chaseEnd,IX,IZ,CAMX,carCam,colAt,COL,RIV,INT,INSIDE,sun,hemi,lightAt,intStep,BRI,camBlock,bonnet,STATS},RG,gather,nearL:()=>near,hit,hN,W,ppos,AG,SIG,PN,PE,SPOT,SEAT,STALL,NPC,TRAINS,BOARD,WX,EVT,SITES,CARTS,BUSK,POSTS,FIRE,PARKW,FOC}}}}
 
 
 let GM_REF=null;
@@ -4263,11 +4312,11 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
   seg('cev',v=>{const m=GM.event(v);for(const b of $('cev').querySelectorAll('button'))b.classList.remove('on');closePanel(cityP);flashTip(m);if(v==='rush'){$('ctraf').value='1';$('ctrafv').textContent='All cars'}});
   $('cwatch').onclick=()=>{closePanel(cityP);GM.watch('next')};$('ccam').onclick=()=>{GM.cam()};$('creset').onclick=()=>{GM.reset();closePanel(cityP)};$('ccall').onclick=()=>{closePanel(cityP);callCar()};
   /* jobs */
-  function openJobs(){$('jsum').textContent=`You have ${ST.cr} credits, ${ST.hrs} ${ST.hrs===1?'hour':'hours'} of study and ${ST.jobs} ${ST.jobs===1?'job':'jobs'} done.`;
-    const J=GM.G.job;$('jnow').hidden=$('jstop').hidden=!J;if(J)$('jnow').textContent='Now: '+J.t;openPanel(jobP)}
+  function openJobs(){const mm=LF.missions().find(m=>m.now);$('jsum').textContent=`You have ${ST.cr} credits, ${ST.hrs} ${ST.hrs===1?'hour':'hours'} of study and ${ST.jobs} ${ST.jobs===1?'job':'jobs'} done.`+(mm?` Mission: ${mm.t}.`:'');
+    const J=GM.G.job;$('jnow').hidden=$('jstop').hidden=!J;if(J){$('jnow').textContent='Now: '+J.t+(J.shift&&J.earned?`. Earned this shift: ${J.earned} credits`:'');$('jstop').textContent=J.shift?'End this shift':'Stop this job'}openPanel(jobP)}
   $('djobs').onclick=()=>jobP.hidden?openJobs():closePanel(jobP);$('jpx').onclick=()=>closePanel(jobP);
-  $('jobp').querySelector('.jlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=GM.jobStart(b.dataset.j);closePanel(jobP);flashTip(t?t+'. Follow the blue beacon.':'No one needs that right now. Try again in a moment.')});
-  $('jstop').onclick=()=>{GM.jobStop();closePanel(jobP);flashTip('You stopped the job.')};
+  $('jobp').querySelector('.jlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=GM.jobStart(b.dataset.j);closePanel(jobP);flashTip(t?t+'. Follow the blue beacon.':GM.jobWhy()||'No one needs that right now. Try again in a moment.')});
+  $('jstop').onclick=()=>{const sh=GM.G.job&&GM.G.job.shift;GM.jobStop();closePanel(jobP);flashTip(sh?'You ended the shift.':'You stopped the job.')};
   /* people and cars around you */
   function become(){const t=lastT2;const i=t&&t.watch?t.watch.i:t&&t.person?t.person.i:-1;if(i<0){flashTip('Walk up to someone, then press Q to become them.');return}const r=GM.takeover(i);if(r)flashTip(`You are now ${r.name}, ${r.role.toLowerCase()}. Your old self carries on with their day.`)}
   function callCar(){if(lastT2&&lastT2.inside){flashTip('Go outside first. Your car waits on the street.');return}const d=GM.callCar();if(d==='impound')flashTip(`Your car is held at City Police HQ. Pay the ${LF.IMPOUND_FEE} credit impound fee there to drive it again, or drive another car you own from your garage.`);else if(d===false)flashTip('You are already in your car.');else flashTip(`Your car is parked on the nearest street, ${d} m away.`)}
@@ -4718,7 +4767,9 @@ gl_FragColor.rgb=gl_FragColor.rgb*vec3(1.035,1.0,0.94)+vec3(0.012,0.007,0.0);
     b.append(g)})}
   function renderGoals(){const L=LF.goals(),n=L.filter(g=>g.done).length;openApp('Goals',`${n} of ${L.length} done · ${credSub()}`,b=>{
     b.append(note('Each goal pays credits once. Your next goal shows on the screen when you have no job or route.'));
-    for(const g of L)b.append(Object.assign(row(g.done?'#2f6b58':'#a59e90',g.t,g.done?'Done':`Reward: ${fmtCr(g.r)}`,[]),{className:'row goal'+(g.done?' done':'')}))})}
+    for(const g of L)b.append(Object.assign(row(g.done?'#2f6b58':'#a59e90',g.t,g.done?'Done':`Reward: ${fmtCr(g.r)}`,[]),{className:'row goal'+(g.done?' done':'')}));
+    const M=LF.missions(),mn=M.filter(m=>m.done).length;b.append(el('h4',{className:'apph',textContent:`Missions: ${mn} of ${M.length} done`}),note('Missions come one at a time. Each pays once when you finish it.'));
+    for(const m of M)b.append(Object.assign(row(m.done?'#2f6b58':m.now?'#c98a1b':'#a59e90',m.n,m.done?'Done':m.now?`${m.t}${m.need>1?` (${m.c} of ${m.need})`:''}. Reward: ${fmtCr(m.r)}`:`Later. Reward: ${fmtCr(m.r)}`,[]),{className:'row goal'+(m.done?' done':'')}))})}
   function hud15(t){const V=t.v5;if(!V)return;const low=V.en<25||(!t.walk&&V.cond<40);const vs=`Energy ${V.en}`+(t.walk?'':` · Car ${V.cond}%`);if(vs+low!==lastVit){lastVit=vs+low;const e=$('dvit'),mk=(l,v)=>{const a=document.createElement('small'),b=document.createElement('b');a.textContent=l;b.textContent=v;return[a,b]};e.replaceChildren(...mk('Energy',String(V.en)),...(t.walk?[]:mk('Car',V.cond+'%')));e.classList.toggle('low',low)}
     const r=V.race,rs=r?(r.cd?'c'+r.cd:'r'+Math.floor(r.t*10)+'|'+r.cp+'|'+(r.pl||0)):'';if(rs!==lastRace){lastRace=rs;const e=$('drace');e.hidden=!r;if(r){e.classList.toggle('cd',!!r.cd);$('drc').textContent=r.cd?String(r.cd):fT(r.t);$('drt').textContent=r.cd?r.n:`${r.pl?ordinal(r.pl)+' of '+r.nf:r.n} · checkpoint ${r.cp+1} of ${r.of} · gold under ${fT(r.par[2])}`}}}
   {const hb=$('horn');hb.addEventListener('pointerdown',e=>{e.preventDefault();LF.sndInit();doHorn()})}

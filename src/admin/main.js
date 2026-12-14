@@ -969,7 +969,7 @@ async function retention(arg) {
 
 /* ---------- economy ---------- */
 const SRC = { ride_bus: 'Bus fares', ride_metro: 'Metro fares', ride_taxi: 'Taxi fares', ride_flight: 'Flights', study: 'Study pay', car_buy: 'Buying cars', car_sell: 'Selling cars', home_buy: 'Buying homes', rent: 'Rent',
-  wanted_pay: 'Paying off a chase', driving_class: 'Driving class', repair: 'Repairs', tow: 'Towing', food: 'Food', race: 'Race prizes', goal: 'Goal rewards', gift: 'Staff gifts' };
+  wanted_pay: 'Paying off a chase', driving_class: 'Driving class', repair: 'Repairs', tow: 'Towing', food: 'Food', race: 'Race prizes', goal: 'Goal rewards', mission: 'Mission rewards', job_taxi: 'Taxi driving pay', job_bus: 'Bus driving pay', gift: 'Staff gifts' };
 const srcName = k => SRC[k] || (k.startsWith('job_') ? 'Job: ' + k.slice(4).replace(/_/g, ' ') : k.startsWith('fine_') ? 'Fines: ' + k.slice(5).replace(/_/g, ' ') : k.startsWith('ride_') ? 'Rides: ' + k.slice(5) : k.replace(/_/g, ' '));
 async function economy(arg) {
   const days = argDays(arg), d = await insights(days), E = d.econ || {}, B = E.bal || {}, Fl = E.flows || [];
