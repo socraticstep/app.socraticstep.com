@@ -9,6 +9,15 @@ type Game = {
   begin: (from: string) => void;
   setClock: (h: number) => void;
   ride: (si: number) => unknown;
+  walk: () => unknown;
+  callCar: () => unknown;
+  travel: (x: number, z: number) => unknown;
+  dbg: {
+    v17: { chaseStart: (h: number, why: string) => void; chaseEnd: () => void };
+    NPC: { kind?: string; off?: boolean; p: { x: number; z: number } }[];
+    ppos: { x: number; z: number };
+    v20: { LIFE: { wchk: number } };
+  };
 };
 const w = window as unknown as { __stacks?: { started: Promise<void>; game: () => Game | null } };
 
@@ -94,6 +103,69 @@ describe('game boot', () => {
       const h = game!.clock.h;
       expect(life.sleep!()).toBe('07:00');
       expect((st.pm as number) - before).toBeCloseTo(Math.round(((((7 - h) % 24) + 24) % 24) * 60), 0);
+      for (let i = 0; i < 5; i++) frames.loop?.();
+
+      // v45 police: impound, respray and unpaid fines.
+      const G = game!.G as Record<string, number | boolean | null>;
+      const lf = life as unknown as Record<string, unknown> & {
+        DEAL: { x: number; z: number };
+        chase: { on: boolean; seen: boolean; heat: number };
+        IMPOUND_FEE: number;
+      };
+      st.cr = 2000;
+      G.vx = G.vz = G.vf = 0;
+      if (!G.walk) expect(game!.walk()).toBe('out');
+      (st as unknown as Record<string, unknown>).imp = st.car;
+      expect(game!.walk()).toBe('impound');
+      expect(game!.callCar()).toBe('impound');
+      expect(game!.travel(0, 0)).toBe('impound');
+      expect(life.tow!()).toBe('impound');
+      expect(life.hqPay!('impound')).toBe('ok');
+      expect(st.cr).toBe(2000 - lf.IMPOUND_FEE);
+      expect(game!.walk()).toBe('in');
+      // A respray at Northline Motors ends a chase only out of sight.
+      game!.dbg.v17.chaseStart(2, 'test');
+      expect(lf.chase.on).toBe(true);
+      G.x = lf.DEAL.x + 30;
+      G.z = lf.DEAL.z;
+      expect(life.respray!()).toBe('far');
+      G.x = lf.DEAL.x;
+      lf.chase.seen = true;
+      expect(life.respray!()).toBe('seen');
+      lf.chase.seen = false;
+      const cr0 = st.cr as number;
+      const paint0 = (st as unknown as { paints: Record<string, string> }).paints[st.car as unknown as string];
+      expect(life.respray!()).toBe('ok');
+      expect(lf.chase.on).toBe(false);
+      expect(st.cr).toBe(cr0 - 400);
+      expect((st as unknown as { paints: Record<string, string> }).paints[st.car as unknown as string]).not.toBe(
+        paint0
+      );
+      expect(life.respray!()).toBe('none');
+      // Fines owed for a day put you on the police's list until they are paid.
+      st.debt = 300;
+      for (let i = 0; i < 3; i++) frames.loop?.();
+      expect(typeof st.debtAt).toBe('number');
+      expect(life.overdue!()).not.toBe('now');
+      st.debtAt = (st.pm as number) - 1500;
+      expect(life.overdue!()).toBe('now');
+      // An officer nearby starts the chase; none starts close to City Police HQ.
+      st.warnAt = 0;
+      const hq = (life as unknown as { HQ: { x: number; z: number } }).HQ;
+      const cop = game!.dbg.NPC.find(
+        n => n.kind === 'police' && !n.off && Math.hypot(n.p.x - hq.x, n.p.z - hq.z) > 150
+      );
+      expect(cop).toBeTruthy();
+      G.x = cop!.p.x + 15;
+      G.z = cop!.p.z;
+      game!.dbg.v20.LIFE.wchk = 0;
+      frames.loop?.();
+      expect(lf.chase.on).toBe(true);
+      game!.dbg.v17.chaseEnd();
+      expect(life.hqPay!('debt')).toBe('ok');
+      for (let i = 0; i < 3; i++) frames.loop?.();
+      expect(st.debtAt).toBeUndefined();
+      expect(life.overdue!()).toBeNull();
       for (let i = 0; i < 5; i++) frames.loop?.();
     } finally {
       console.error = orig;

@@ -2,6 +2,14 @@
 
 Player-visible changes and anything that affects running the game. Versions match `src/shared/version.js`.
 
+## v45
+
+The police, second step of the audit.
+
+- Respray to lose the police. Drive into Northline Motors during a chase while no officer can see you, and a respray in a new colour ends it. It costs 200 credits at chase level 1, 400 at level 2 and 600 at level 3. The free paint picker there is closed while the police are after you.
+- Impound fee. When the police catch you, your car is held at City Police HQ until you pay a 200 credit impound fee there, in credits. Until then you cannot get in, call it, tow it, sell it, borrow a car from the traffic or use fast travel with it. Any other car you own can still be driven from your garage.
+- Unpaid fines catch up with you. Fines owed for a full day of game time put you on the police's list, and the next officer who sees you gives chase (never within sight of City Police HQ, where you go to pay). After a chase ends, they leave it for two game hours, and being caught gives you another day. Your licence shows how long you have left to pay.
+
 ## v44
 
 Game rules, first step of the audit.

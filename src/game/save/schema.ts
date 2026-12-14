@@ -76,6 +76,12 @@ export interface SaveData extends Partial<Record<SettingKey, number>> {
   debt: number;
   /** Play time in game minutes; rules run on it, not on the clock (v44). Missing on older saves. */
   pm?: number;
+  /** Play minute when the current unpaid fines began (v45). */
+  debtAt?: number;
+  /** Play minute before which officers leave unpaid fines alone (v45). */
+  warnAt?: number;
+  /** Vehicle held at City Police HQ until the impound fee is paid, or null (v45). */
+  imp?: string | null;
   day: number;
   susp: number;
   wanted: number;
@@ -232,6 +238,10 @@ export function sanitizeSave(raw: unknown, cat: SaveCatalog, now: number = Date.
     if (Number.isInteger(v) && (v as number) >= 0 && (v as number) < n) o[k] = v as number;
   }
   if (typeof s.pm === 'number' && Number.isFinite(s.pm) && s.pm >= 0) o.pm = Math.min(s.pm, 1.44e8);
+  const minute = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+  if (o.debt > 0 && minute(s.debtAt)) o.debtAt = Math.min(s.debtAt, 1.44e8);
+  if (minute(s.warnAt)) o.warnAt = Math.min(s.warnAt, 1.44e8);
+  o.imp = typeof s.imp === 'string' && o.cars.includes(s.imp) ? s.imp : null;
   if (typeof s.vol === 'number' && Number.isFinite(s.vol)) o.vol = Math.round(clampNum(s.vol, 0, 1, 1) * 20) / 20;
   return o;
 }

@@ -66,6 +66,15 @@ describe('sanitizeSave', () => {
     expect(old.debt).toBe(0);
   });
 
+  it('keeps a held car only if you own it, and the debt start only while owing (v45)', () => {
+    const s = sanitizeSave({ ...base, debt: 90, debtAt: 4000, warnAt: 4100, imp: 'arc' }, cat)!;
+    expect(s).toMatchObject({ debtAt: 4000, warnAt: 4100, imp: 'arc' });
+    const t = sanitizeSave({ ...base, debt: 0, debtAt: 4000, imp: 'volt' }, cat)!;
+    expect(t.debtAt).toBeUndefined();
+    expect(t.imp).toBeNull();
+    expect(sanitizeSave({ ...base, imp: '<x>', warnAt: -5 }, cat)!).toMatchObject({ imp: null });
+  });
+
   it('gives a starter car when none is known', () => {
     expect(sanitizeSave({ ...base, cars: [], car: '' }, cat)!.cars).toEqual(['arc']);
   });
