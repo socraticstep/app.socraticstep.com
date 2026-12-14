@@ -58,7 +58,13 @@ test('look at a street race with rivals', async ({ page }) => {
     console.log('@@STAT start ' + i + ' ' + r);
     await page.waitForTimeout(1200);
     await shot(page, `grid${i}`);
-    await page.waitForTimeout(2600);
+    await page.evaluate(() => {
+      const r = (window as unknown as W).__stacks!.game().dbg.v46.V5.race;
+      if (r) {
+        r.go = true;
+        r.t = 0;
+      }
+    });
     const log = async (label: string) => {
       const s = await page.evaluate(() => {
         const g = (window as unknown as W).__stacks!.game();
@@ -87,14 +93,15 @@ test('look at a street race with rivals', async ({ page }) => {
     };
     await log(`go${i}`);
     await page.keyboard.down('KeyW');
-    await page.waitForTimeout(2500);
+    await page.waitForTimeout(6000);
     await shot(page, `race${i}a`);
     await log(`a${i}`);
-    await page.waitForTimeout(3500);
+    await page.waitForTimeout(8000);
     await page.keyboard.up('KeyW');
     await shot(page, `race${i}b`);
     await log(`b${i}`);
     await page.waitForTimeout(12000);
+    await shot(page, `race${i}c`);
     await log(`c${i}`);
     await page.evaluate(
       () =>

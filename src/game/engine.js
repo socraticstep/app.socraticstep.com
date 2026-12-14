@@ -3171,7 +3171,7 @@ async function buildExterior(THREE,{renderer,low}){
     if(best)bits.push('New best time');if(runs>=1&&pay.place)bits.push('Races repeated today pay less');flash=bits.join('. ')}
   /* rival racers: three traffic cars drive the course against you, then go back to traffic */
   const RIVC=['#e64d8a','#2fb6c9','#f0a020'],RVOK=new Set(['sport','hatch','sedan','lux','suv','taxi']);
-  function rivalsIn(R){const out=[],times=rivalTimes(R.par,Math.random),grid=[[0,2.7],[0,-2.7],[10,0]];
+  function rivalsIn(R){const out=[],times=rivalTimes(R.par,Math.random),grid=[[0,3.1],[0,-3.1],[10,0]];
     const pool=NPC.filter(n=>!n.off&&!n.ch&&!n.bus&&!n.kind&&!n.nt&&!n.y&&!n.wr&&!n.wk&&!n.tip&&n.T&&RVOK.has(n.T.id)&&n.p);
     pool.sort((a,b)=>(a.T.id==='sport'?0:1)-(b.T.id==='sport'?0:1)||(seenBy(a.p.x,a.p.z)?1:0)-(seenBy(b.p.x,b.p.z)?1:0));
     const fx=Math.cos(R.h),fz=-Math.sin(R.h);
@@ -3192,7 +3192,7 @@ async function buildExterior(THREE,{renderer,low}){
     const fx=n.fx,fz=n.fz;let ahead=99,who=0;const look=(x,z,w)=>{const dx=x-n.p.x,dz=z-n.p.z,al=dx*fx+dz*fz,la=Math.abs(dx*fz-dz*fx);if(al>.5&&al<11&&la<2.3&&al<ahead){ahead=al;who=w}};
     if(!G.walk)look(G.x,G.z,1);vNear(n.p.x,n.p.z,m=>{if(m!==n&&!m.off&&Math.abs(m.y||0)<1.5)look(m.p.x,m.p.z,2)});
     if(v.hit>0)v.hit-=dt;const want=v.fin?.55:v.hit>0?.3:ahead<5?0:ahead<11?.35+.06*(ahead-5):1;v.rate+=(want-v.rate)*Math.min(1,dt*(want<v.rate?5:1.6));
-    if(ahead<11){v.blk+=dt;if(v.blk>.9){v.want=v.lat>=0?-2.7:2.7;v.blk=0}}else v.blk=Math.max(0,v.blk-dt);
+    if(ahead<11){v.blk+=dt;if(v.blk>.9){v.want=v.lat>=0?-3.1:3.1;v.blk=0}}else v.blk=Math.max(0,v.blk-dt);
     const lv=v.want-v.lat;v.lat+=Math.sign(lv)*Math.min(Math.abs(lv),2.2*dt);
     v.clock+=dt*v.rate;if(v.clock>=v.c.T){if(!v.fin){v.fin=r.t||1;beep(330,330,.08)}v.clock-=v.c.T-(v.gap?v.c.t[1]:0)}
     rivalPut(n,dt)}
