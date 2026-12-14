@@ -2084,7 +2084,7 @@ async function buildExterior(THREE,{renderer,low}){
   function cityLife(dt,t){for(const c of CRANES){c.g.rotation.y=c.ph+Math.sin(t*c.v)*1.4}}
 
   /* people: roles, names and a day plan for each */
-  const PB=p=>2**(p-6),HAT=PB(6),CAP=PB(7),BROOM=PB(8),VEST=PB(9),GUIT=PB(10),PACK=PB(11),BIKE=PB(12),DOG=PB(13),BAG=PB(14),CAM=PB(15),CANE=PB(16),RED=PB(17),ROB=PB(18),WHAT=PB(19),CHEF=PB(20);
+  const PB=p=>2**(p-6),HAT=PB(6),CAP=PB(7),BROOM=PB(8),VEST=PB(9),GUIT=PB(10),PACK=PB(11),BIKE=PB(12),DOG=PB(13),BAG=PB(14),CAM=PB(15),CANE=PB(16),RED=PB(17),ROB=PB(18),WHAT=PB(19),CHEF=PB(20),SKIN=PB(21);/* SKIN: drawn as a skinned person, so the simple body hides; keep it above every prop bit */
   const ROLE=[{n:'Student',w:15,pr:[[PACK,.65]]},{n:'Office worker',w:11,pr:[[BAG,.3]]},{n:'Resident',w:8},{n:'Shopkeeper',w:5},{n:'Courier',w:4,top:'#d8a03a',pr:[[CAP,.5]]},{n:'Street cleaner',w:4,top:'#e0812a',bot:'#2f3e52',pr:[[BROOM|VEST,1]]},
     {n:'Officer',w:5,top:'#1f3557',bot:'#1d2633',pr:[[CAP,1]]},{n:'Medic',w:3,top:'#eef1f2',bot:'#2e6f8e'},{n:'Teacher',w:4,pr:[[BAG,.5]]},{n:'Runner',w:3,top:'#e04a5f'},{n:'Visitor',w:6,pr:[[CAM,.55],[PACK,.3]]},
     {n:'Construction worker',w:7,top:'#e0812a',bot:'#3c4f6b',pr:[[HAT|VEST,1]],bound:1},{n:'Traffic officer',w:2,top:'#1f3557',bot:'#1d2633',pr:[[CAP|VEST,1]]},{n:'Gardener',w:3,top:'#4f7a3a',bot:'#3b4a2e',pr:[[BROOM|CAP,1]]},
@@ -2136,7 +2136,7 @@ async function buildExterior(THREE,{renderer,low}){
       .replace('#include <begin_vertex>',`vec3 transformed=vec3(position);float mv=min(aMv,1.),amp=aMv>1.5?1.35:1.;float sw=sin(uT*aSp*(aMv>1.5?1.6:1.)+aPh);float pb=floor(aPart+.5);
         if(pb>4.5&&pb<5.5&&abs(aPose-3.)>.1)transformed*=0.;
         if(pb>5.5){float bt=exp2(pb-6.);if(mod(floor(aProp/bt+.01),2.)<.5)transformed*=0.;}
-        if(mod(floor(aProp/4096.+.01),2.)>.5&&pb<5.5)transformed*=0.;
+        if(mod(floor(aProp/32768.+.01),2.)>.5&&pb<5.5)transformed*=0.;
         if(pb>.5&&pb<2.5){float sg=pb<1.5?1.:-1.;float hip=sw*.55*sg*mv*amp,kn=max(0.,-sw*sg)*.7*mv*amp;if(aPose>.5&&aPose<1.5){hip=-1.5708;kn=1.5708;}
           if(aPose>5.5&&aPose<6.5){float pd=uT*7.+aPh;hip=-1.05+.42*sin(pd)*sg*mv;kn=1.15+.42*cos(pd)*sg*mv;}
           if(position.y<.48){vec3 q=transformed-vec3(0.,.48,0.);transformed=vec3(q.x,.48+q.y*cos(kn)-q.z*sin(kn),q.y*sin(kn)+q.z*cos(kn));}
@@ -2467,7 +2467,7 @@ async function buildExterior(THREE,{renderer,low}){
     if(walk){const sp=a.kid?(a.kid.spd||1.2):(a.spd||1.2);return run||sp>2.6?['run',sp]:[sp<.9?'slow':'walk',sp]}
     switch(a.pose){case 1:return['sit'];case 2:return[a.P&&a.P.k==='garden'?'crouch':'work'];case 4:return['phone'];case 5:return['wave'];case 8:return['dance'];case 9:return['work'];case 3:return['idle']}
     if(a.st==='do'&&a.P&&a.P.k==='watch')return['clap'];return[RBIDLE[(i*31+(a.P?a.P.s.length:0))%RBIDLE.length]]}
-  function rbProp(i){if(!RB)return;const a=AG[i];aProp.array[i]=a.rbs?(a.pr&RB.keep)|4096:a.pr;aProp.needsUpdate=true}
+  function rbProp(i){if(!RB)return;const a=AG[i];aProp.array[i]=a.rbs?(a.pr&RB.keep)|SKIN:a.pr;aProp.needsUpdate=true}
   function rbFree(s){if(s.ag>=0){const a=AG[s.ag];if(a&&a.rbs===s){a.rbs=null;rbProp(s.ag)}}s.ag=-1;s.w.visible=false}
   function rbAssign(){const MAX=low?10:28,R=low?28:44,cx=cam.position.x,cz=cam.position.z;
     FRU.setFromProjectionMatrix(_fm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));const want=[];
